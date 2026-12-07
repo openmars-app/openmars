@@ -5557,6 +5557,26 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/prop-solar-array",
+      "source": "models/kit/prop_solar_array.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-solar-array-lod1",
+      "source": "models/kit/prop_solar_array_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-solar-field",
+      "source": "models/kit/prop_solar_field.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-solar-field-lod1",
+      "source": "models/kit/prop_solar_field_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/roof-3x3-crown",
       "source": "models/kit/roof_3x3_crown.glb",
       "profile": "kit-model"

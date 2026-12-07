@@ -11557,6 +11557,113 @@
         }
       ]
     },
+    "prop_solar_array": {
+      "file": "prop_solar_array.glb",
+      "category": "prop",
+      "tags": [
+        "solar"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.014142858,
+            -0.014142858
+          ],
+          [
+            0.014142858,
+            -0.014142858
+          ],
+          [
+            0.014142858,
+            0.014142858
+          ],
+          [
+            -0.014142858,
+            0.014142858
+          ]
+        ],
+        "radius": 0.020001022614317847,
+        "swept": null
+      },
+      "height": 0.006056073121726513,
+      "depth": 0,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "dark_panel": "structure",
+        "solar_ffffff": "solar",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "prop_solar_array.glb",
+          "triangles": 192
+        },
+        {
+          "file": "prop_solar_array_lod1.glb",
+          "triangles": 48
+        }
+      ],
+      "triangles": 192,
+      "materialCount": 4
+    },
+    "prop_solar_field": {
+      "file": "prop_solar_field.glb",
+      "category": "prop",
+      "tags": [
+        "solar"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.033,
+            -0.026714286
+          ],
+          [
+            0.033,
+            -0.026714286
+          ],
+          [
+            0.033,
+            0.026714286
+          ],
+          [
+            -0.033,
+            0.026714286
+          ]
+        ],
+        "radius": 0.04245766320713409,
+        "swept": null
+      },
+      "height": 0.006285714451223612,
+      "depth": 0,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "dark_panel": "structure",
+        "light_cool": "light",
+        "solar_ffffff": "solar",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "prop_solar_field.glb",
+          "triangles": 708
+        },
+        {
+          "file": "prop_solar_field_lod1.glb",
+          "triangles": 132
+        }
+      ],
+      "triangles": 708,
+      "materialCount": 5
+    },
     "roof_3x3_crown": {
       "file": "roof_3x3_crown.glb",
       "category": "part",
