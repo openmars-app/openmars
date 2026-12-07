@@ -2,6 +2,12 @@
 use serde::{Deserialize, Serialize};
 pub mod asset_material;
 pub mod tile_appearance;
+pub mod asset_catalog;
+pub mod asset_assembly;
+pub mod asset_placement;
+pub mod asset_perimeter;
+pub mod asset_connections;
+pub mod tile_layout;
 pub mod assets;
 pub mod atmosphere;
 pub mod climate;
