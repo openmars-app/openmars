@@ -5512,6 +5512,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/prop-shaft-head",
+      "source": "models/kit/prop_shaft_head.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-shaft-head-lod1",
+      "source": "models/kit/prop_shaft_head_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-shaft-head-lod2",
+      "source": "models/kit/prop_shaft_head_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/roof-3x3-crown",
       "source": "models/kit/roof_3x3_crown.glb",
       "profile": "kit-model"
