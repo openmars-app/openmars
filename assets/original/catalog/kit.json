@@ -20386,6 +20386,102 @@
       "triangles": 1840,
       "materialCount": 4
     },
+    "tree_cypress": {
+      "file": "tree_cypress.glb",
+      "category": "vegetation",
+      "tags": [
+        "tree"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.007306342,
+            -0.000824252
+          ],
+          [
+            -0.005000683,
+            -0.007139847
+          ],
+          [
+            -0.001109795,
+            -0.007885924
+          ],
+          [
+            0.0042862,
+            -0.007885924
+          ],
+          [
+            0.007862208,
+            -0.004089591
+          ],
+          [
+            0.008678153,
+            -0.001564662
+          ],
+          [
+            0.008678153,
+            -0.000718401
+          ],
+          [
+            0.006899692,
+            0.003362938
+          ],
+          [
+            0.005264833,
+            0.006744381
+          ],
+          [
+            0.000193405,
+            0.007556827
+          ],
+          [
+            0.000058329,
+            0.007556827
+          ],
+          [
+            -0.002453646,
+            0.007066449
+          ],
+          [
+            -0.005103364,
+            0.006212452
+          ],
+          [
+            -0.007306342,
+            0.005293575
+          ]
+        ],
+        "radius": 0.009022449108157683,
+        "swept": null
+      },
+      "height": 0.04431428760290146,
+      "depth": 0.000008174006325134542,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "nature_bark_rough_7c6a5c": "bark",
+        "nature_bough_card_cut_578a5a": "foliage",
+        "nature_needles_4c7a50": "foliage"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "tree_cypress.glb",
+          "triangles": 1470
+        },
+        {
+          "file": "tree_cypress_lod1.glb",
+          "triangles": 707
+        },
+        {
+          "file": "tree_cypress_lod2.glb",
+          "triangles": 404
+        }
+      ],
+      "triangles": 1470,
+      "materialCount": 3
+    },
     "tree_poplar": {
       "file": "tree_poplar.glb",
       "category": "vegetation",

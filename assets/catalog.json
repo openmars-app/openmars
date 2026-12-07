@@ -6332,6 +6332,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/tree-cypress",
+      "source": "models/kit/tree_cypress.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-cypress-lod1",
+      "source": "models/kit/tree_cypress_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-cypress-lod2",
+      "source": "models/kit/tree_cypress_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/tree-poplar",
       "source": "models/kit/tree_poplar.glb",
       "profile": "kit-model"
