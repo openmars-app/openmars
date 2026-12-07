@@ -5677,6 +5677,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/research-lab-module",
+      "source": "models/kit/research_lab_module.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-lab-module-lod1",
+      "source": "models/kit/research_lab_module_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-lab-module-lod2",
+      "source": "models/kit/research_lab_module_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/roof-3x3-crown",
       "source": "models/kit/roof_3x3_crown.glb",
       "profile": "kit-model"

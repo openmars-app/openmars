@@ -12512,6 +12512,127 @@
       "triangles": 1868,
       "materialCount": 10
     },
+    "research_lab_module": {
+      "file": "research_lab_module.glb",
+      "category": "prop",
+      "tags": [
+        "lab-module"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.026397742,
+            -0.003771429
+          ],
+          [
+            -0.026365498,
+            -0.004263404
+          ],
+          [
+            -0.026269313,
+            -0.004746961
+          ],
+          [
+            -0.026110835,
+            -0.005213828
+          ],
+          [
+            -0.02589277,
+            -0.005656015
+          ],
+          [
+            -0.025618857,
+            -0.006065955
+          ],
+          [
+            -0.025293779,
+            -0.006436636
+          ],
+          [
+            -0.021685716,
+            -0.010214286
+          ],
+          [
+            0.025457146,
+            -0.010214286
+          ],
+          [
+            0.025520001,
+            0.010151429
+          ],
+          [
+            0.025520001,
+            0.010340001
+          ],
+          [
+            -0.021748573,
+            0.010340001
+          ],
+          [
+            -0.026110835,
+            -0.002329029
+          ],
+          [
+            -0.026269313,
+            -0.002795896
+          ],
+          [
+            -0.026365498,
+            -0.003279453
+          ]
+        ],
+        "radius": 0.027535179830659052,
+        "swept": null
+      },
+      "height": 0.022314168512821198,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0.019800000599452427,
+            0,
+            0.004557143007005964
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "dark_glass": "glass",
+        "dark_panel": "structure",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "light_warm": "light",
+        "metal_panels_ffffff": "structure",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "research_lab_module.glb",
+          "triangles": 3378
+        },
+        {
+          "file": "research_lab_module_lod1.glb",
+          "triangles": 2536
+        },
+        {
+          "file": "research_lab_module_lod2.glb",
+          "triangles": 1558
+        }
+      ],
+      "triangles": 3378,
+      "materialCount": 9
+    },
     "roof_3x3_crown": {
       "file": "roof_3x3_crown.glb",
       "category": "part",
