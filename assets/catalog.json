@@ -5782,6 +5782,36 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/rock-boulder",
+      "source": "models/kit/rock_boulder.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-boulder-lod1",
+      "source": "models/kit/rock_boulder_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-boulder-lod2",
+      "source": "models/kit/rock_boulder_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-cluster",
+      "source": "models/kit/rock_cluster.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-cluster-lod1",
+      "source": "models/kit/rock_cluster_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-cluster-lod2",
+      "source": "models/kit/rock_cluster_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/roof-3x3-crown",
       "source": "models/kit/roof_3x3_crown.glb",
       "profile": "kit-model"
