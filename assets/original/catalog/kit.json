@@ -4385,6 +4385,121 @@
       "triangles": 128,
       "materialCount": 8
     },
+    "industrial_service_pump_house": {
+      "file": "industrial_service_pump_house.glb",
+      "category": "building",
+      "tags": [
+        "industrial",
+        "service"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.019485716,
+            -0.010371429
+          ],
+          [
+            0.012257144,
+            -0.013357143
+          ],
+          [
+            0.012597062,
+            -0.013303306
+          ],
+          [
+            0.013034961,
+            -0.013034961
+          ],
+          [
+            0.016342858,
+            -0.007857143
+          ],
+          [
+            0.016657144,
+            -0.006128572
+          ],
+          [
+            0.016657144,
+            0.006128572
+          ],
+          [
+            0.016342858,
+            0.007857143
+          ],
+          [
+            0.012257144,
+            0.009428572
+          ],
+          [
+            -0.005657143,
+            0.014928572
+          ],
+          [
+            -0.01697143,
+            0.014928572
+          ],
+          [
+            -0.019485714,
+            0.01037143
+          ],
+          [
+            -0.019485716,
+            -0.003968974
+          ]
+        ],
+        "radius": 0.02260291451188752,
+        "swept": null
+      },
+      "height": 0.021465715020895004,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            -0.0113142854145595,
+            0,
+            0.010685714585440499
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "corrugated_9db5c4": "structure",
+        "dark_panel": "structure",
+        "light_cool": "light",
+        "light_dim": "light",
+        "light_warm": "light",
+        "metal_panels_9fb0b8": "structure",
+        "metal_panels_ffffff": "structure",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "industrial_service_pump_house.glb",
+          "triangles": 272
+        },
+        {
+          "file": "industrial_service_pump_house_lod1.glb",
+          "triangles": 192
+        },
+        {
+          "file": "industrial_service_pump_house_lod2.glb",
+          "triangles": 142
+        }
+      ],
+      "triangles": 272,
+      "materialCount": 10
+    },
     "port_landing_pad": {
       "file": "port_landing_pad.glb",
       "category": "port",

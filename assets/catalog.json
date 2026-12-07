@@ -4567,6 +4567,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/industrial-service-pump-house",
+      "source": "models/kit/industrial_service_pump_house.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-pump-house-lod1",
+      "source": "models/kit/industrial_service_pump_house_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-pump-house-lod2",
+      "source": "models/kit/industrial_service_pump_house_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/port-landing-pad",
       "source": "models/kit/port_landing_pad.glb",
       "profile": "kit-model"
