@@ -172,5 +172,48 @@
       "materialCount": 1
     }
   },
-  "atlases": {}
+  "atlases": {
+    "fx_smoke": {
+      "file": "fx/fx_smoke.png",
+      "columns": 4,
+      "rows": 4,
+      "frames": 16
+    },
+    "fx_dust": {
+      "file": "fx/fx_dust.png",
+      "columns": 4,
+      "rows": 4,
+      "frames": 16
+    },
+    "fx_dust_soft": {
+      "file": "fx/fx_dust_soft.png",
+      "columns": 4,
+      "rows": 4,
+      "frames": 16
+    },
+    "fx_vapor": {
+      "file": "fx/fx_vapor.png",
+      "columns": 4,
+      "rows": 4,
+      "frames": 16
+    },
+    "fx_ash": {
+      "file": "fx/fx_ash.png",
+      "columns": 4,
+      "rows": 4,
+      "frames": 16
+    },
+    "fx_ember": {
+      "file": "fx/fx_ember.png",
+      "columns": 2,
+      "rows": 2,
+      "frames": 4
+    },
+    "fx_spatter": {
+      "file": "fx/fx_spatter.png",
+      "columns": 2,
+      "rows": 2,
+      "frames": 4
+    }
+  }
 }

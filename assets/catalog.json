@@ -4127,6 +4127,41 @@
       "profile": "copy"
     },
     {
+      "id": "textures/kit-fx/fx-ash",
+      "source": "textures/kit-fx/fx_ash.png",
+      "profile": "copy"
+    },
+    {
+      "id": "textures/kit-fx/fx-dust",
+      "source": "textures/kit-fx/fx_dust.png",
+      "profile": "copy"
+    },
+    {
+      "id": "textures/kit-fx/fx-dust-soft",
+      "source": "textures/kit-fx/fx_dust_soft.png",
+      "profile": "copy"
+    },
+    {
+      "id": "textures/kit-fx/fx-ember",
+      "source": "textures/kit-fx/fx_ember.png",
+      "profile": "copy"
+    },
+    {
+      "id": "textures/kit-fx/fx-smoke",
+      "source": "textures/kit-fx/fx_smoke.png",
+      "profile": "copy"
+    },
+    {
+      "id": "textures/kit-fx/fx-spatter",
+      "source": "textures/kit-fx/fx_spatter.png",
+      "profile": "copy"
+    },
+    {
+      "id": "textures/kit-fx/fx-vapor",
+      "source": "textures/kit-fx/fx_vapor.png",
+      "profile": "copy"
+    },
+    {
       "id": "textures/planets/ceres/overview",
       "source": "textures/planets/ceres/overview.jpg",
       "profile": "copy"
