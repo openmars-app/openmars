@@ -2907,6 +2907,236 @@
       "triangles": 224,
       "materialCount": 8
     },
+    "hq": {
+      "file": "hq.glb",
+      "category": "building",
+      "tags": [
+        "headquarters",
+        "office"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.058142859,
+            -0.039285716
+          ],
+          [
+            0.058142859,
+            -0.039285716
+          ],
+          [
+            0.058142859,
+            0.039285716
+          ],
+          [
+            0.057985719,
+            0.039914288
+          ],
+          [
+            0.037714288,
+            0.062542856
+          ],
+          [
+            -0.009428572,
+            0.062542856
+          ],
+          [
+            -0.057985719,
+            0.039914288
+          ],
+          [
+            -0.058142859,
+            0.039285716
+          ]
+        ],
+        "radius": 0.07303407774949847,
+        "swept": null
+      },
+      "height": 0.20202286541461945,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_bridge_0",
+          "kind": "bridge",
+          "position": [
+            -0.04242857142857143,
+            0.045257141658238,
+            -0.009428571428571429
+          ],
+          "forward": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0.014142857142857141,
+            0,
+            0.04965714345659528
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "copper": "structure",
+        "dark_panel": "structure",
+        "dome_glass": "glass",
+        "facade_a_dce6ee": "facade",
+        "facade_b_dce6ee": "facade",
+        "foliage": "foliage",
+        "hazard_ffffff": "structure",
+        "landmark_curtain_ffffff": "facade",
+        "light_cool": "light",
+        "light_warm": "light",
+        "metal_panels_ffffff": "structure",
+        "roof_ffffff": "roof",
+        "soil": "ground",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "hq.glb",
+          "triangles": 5848
+        },
+        {
+          "file": "hq_lod1.glb",
+          "triangles": 1914
+        },
+        {
+          "file": "hq_lod2.glb",
+          "triangles": 1368
+        }
+      ],
+      "triangles": 5848,
+      "materialCount": 15
+    },
+    "hq_b": {
+      "file": "hq_b.glb",
+      "category": "building",
+      "tags": [
+        "headquarters",
+        "office"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.076057151,
+            0.048714288
+          ],
+          [
+            -0.070714287,
+            -0.053428572
+          ],
+          [
+            0.070714287,
+            -0.053428572
+          ],
+          [
+            0.076057151,
+            0.048714288
+          ],
+          [
+            0.072914287,
+            0.051857144
+          ],
+          [
+            0.040857144,
+            0.077314287
+          ],
+          [
+            -0.040857144,
+            0.077314287
+          ],
+          [
+            -0.072914287,
+            0.051857144
+          ]
+        ],
+        "radius": 0.09032038679356982,
+        "swept": null
+      },
+      "height": 0.11463571339845657,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_bridge_0",
+          "kind": "bridge",
+          "position": [
+            -0.04714285714285714,
+            0.045257141658238,
+            -0.006285714285714285
+          ],
+          "forward": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0,
+            0,
+            0.07354285594395228
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "copper": "structure",
+        "dark_panel": "structure",
+        "dome_glass": "glass",
+        "facade_c_f4efe6": "facade",
+        "foliage": "foliage",
+        "landmark_ashlar_ffffff": "structure",
+        "landmark_paving_ffffff": "ground",
+        "light_cool": "light",
+        "light_dim": "light",
+        "light_warm": "light",
+        "metal_panels_ffffff": "structure",
+        "roof_ffffff": "roof",
+        "soil": "ground",
+        "solar_ffffff": "solar",
+        "steel": "structure",
+        "trunk": "bark"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "hq_b.glb",
+          "triangles": 17792
+        },
+        {
+          "file": "hq_b_lod1.glb",
+          "triangles": 11110
+        },
+        {
+          "file": "hq_b_lod2.glb",
+          "triangles": 7672
+        }
+      ],
+      "triangles": 17792,
+      "materialCount": 17
+    },
     "port_landing_pad": {
       "file": "port_landing_pad.glb",
       "category": "port",

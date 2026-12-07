@@ -4402,6 +4402,36 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/hq",
+      "source": "models/kit/hq.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/hq-b",
+      "source": "models/kit/hq_b.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/hq-b-lod1",
+      "source": "models/kit/hq_b_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/hq-b-lod2",
+      "source": "models/kit/hq_b_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/hq-lod1",
+      "source": "models/kit/hq_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/hq-lod2",
+      "source": "models/kit/hq_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/port-landing-pad",
       "source": "models/kit/port_landing_pad.glb",
       "profile": "kit-model"
