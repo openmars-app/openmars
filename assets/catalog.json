@@ -6242,6 +6242,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/volcano-shield",
+      "source": "models/kit/volcano_shield.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-shield-lod1",
+      "source": "models/kit/volcano_shield_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-shield-lod2",
+      "source": "models/kit/volcano_shield_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/wall-armour-corner",
       "source": "models/kit/wall_armour_corner.glb",
       "profile": "kit-model"
