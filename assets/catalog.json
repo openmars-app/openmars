@@ -4522,6 +4522,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/industrial-hall-warehouse",
+      "source": "models/kit/industrial_hall_warehouse.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-warehouse-lod1",
+      "source": "models/kit/industrial_hall_warehouse_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-warehouse-lod2",
+      "source": "models/kit/industrial_hall_warehouse_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/port-landing-pad",
       "source": "models/kit/port_landing_pad.glb",
       "profile": "kit-model"
