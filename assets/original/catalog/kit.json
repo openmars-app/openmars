@@ -11830,6 +11830,374 @@
       "triangles": 2328,
       "materialCount": 4
     },
+    "prop_vent_box": {
+      "file": "prop_vent_box.glb",
+      "category": "prop",
+      "tags": [
+        "vent"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.006285714,
+            -0.006285714
+          ],
+          [
+            0.006285714,
+            -0.006285714
+          ],
+          [
+            0.006285714,
+            0.006285714
+          ],
+          [
+            -0.006285714,
+            0.006285714
+          ]
+        ],
+        "radius": 0.008889342996887779,
+        "swept": null
+      },
+      "height": 0.00848571490496397,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_emitter_vapor_0",
+          "kind": "emitter_vapor",
+          "position": [
+            0,
+            0.009114286014011928,
+            0
+          ],
+          "forward": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "dark_panel": "structure",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "prop_vent_box.glb",
+          "triangles": 384
+        },
+        {
+          "file": "prop_vent_box_lod1.glb",
+          "triangles": 192
+        },
+        {
+          "file": "prop_vent_box_lod2.glb",
+          "triangles": 96
+        }
+      ],
+      "triangles": 384,
+      "materialCount": 3,
+      "effects": [
+        {
+          "name": "vapor_0",
+          "socket": "socket_emitter_vapor_0",
+          "atlas": "fx_vapor",
+          "blend": "alpha",
+          "frameRate": 6,
+          "frameMode": "over-life",
+          "rate": 2,
+          "burst": 0,
+          "lifetime": [
+            2,
+            3.5
+          ],
+          "speed": [
+            0.002514285714285714,
+            0.005028571428571428
+          ],
+          "spread": 0.2,
+          "gravity": 0.0007857142857142856,
+          "drag": 0.2,
+          "size": [
+            0.002514285714285714,
+            0.010057142857142857
+          ],
+          "rotation": [
+            -0.4,
+            0.4
+          ],
+          "colour": [
+            [
+              0.7874122893956174,
+              0.8275708303626798,
+              0.8900054069935289,
+              0.14
+            ],
+            [
+              1,
+              1,
+              1,
+              0
+            ]
+          ],
+          "emissive": 0,
+          "wind": 0.8,
+          "when": {
+            "always": true
+          }
+        }
+      ]
+    },
+    "prop_vent_stack": {
+      "file": "prop_vent_stack.glb",
+      "category": "prop",
+      "tags": [
+        "vent"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.007857143,
+            -0.004714286
+          ],
+          [
+            0.007857143,
+            -0.004714286
+          ],
+          [
+            0.007857143,
+            0.004714286
+          ],
+          [
+            -0.007857143,
+            0.004714286
+          ]
+        ],
+        "radius": 0.009162925684846175,
+        "swept": null
+      },
+      "height": 0.015557142905890942,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_emitter_vapor_0",
+          "kind": "emitter_vapor",
+          "position": [
+            -0.004714285714285714,
+            0.011942856992994034,
+            0
+          ],
+          "forward": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "name": "socket_emitter_vapor_1",
+          "kind": "emitter_vapor",
+          "position": [
+            0,
+            0.015714285714285712,
+            0
+          ],
+          "forward": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "name": "socket_emitter_vapor_2",
+          "kind": "emitter_vapor",
+          "position": [
+            0.004714285714285714,
+            0.010057143007005963,
+            0
+          ],
+          "forward": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "dark_panel": "structure",
+        "metal_panels_ffffff": "structure",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "prop_vent_stack.glb",
+          "triangles": 2344
+        },
+        {
+          "file": "prop_vent_stack_lod1.glb",
+          "triangles": 316
+        },
+        {
+          "file": "prop_vent_stack_lod2.glb",
+          "triangles": 264
+        }
+      ],
+      "triangles": 2344,
+      "materialCount": 5,
+      "effects": [
+        {
+          "name": "vapor_0",
+          "socket": "socket_emitter_vapor_0",
+          "atlas": "fx_vapor",
+          "blend": "alpha",
+          "frameRate": 6,
+          "frameMode": "over-life",
+          "rate": 2,
+          "burst": 0,
+          "lifetime": [
+            2,
+            3.5
+          ],
+          "speed": [
+            0.002514285714285714,
+            0.005028571428571428
+          ],
+          "spread": 0.2,
+          "gravity": 0.0007857142857142856,
+          "drag": 0.2,
+          "size": [
+            0.002514285714285714,
+            0.010057142857142857
+          ],
+          "rotation": [
+            -0.4,
+            0.4
+          ],
+          "colour": [
+            [
+              0.7874122893956174,
+              0.8275708303626798,
+              0.8900054069935289,
+              0.14
+            ],
+            [
+              1,
+              1,
+              1,
+              0
+            ]
+          ],
+          "emissive": 0,
+          "wind": 0.8,
+          "when": {
+            "always": true
+          }
+        },
+        {
+          "name": "vapor_1",
+          "socket": "socket_emitter_vapor_1",
+          "atlas": "fx_vapor",
+          "blend": "alpha",
+          "frameRate": 6,
+          "frameMode": "over-life",
+          "rate": 2,
+          "burst": 0,
+          "lifetime": [
+            2,
+            3.5
+          ],
+          "speed": [
+            0.002514285714285714,
+            0.005028571428571428
+          ],
+          "spread": 0.2,
+          "gravity": 0.0007857142857142856,
+          "drag": 0.2,
+          "size": [
+            0.002514285714285714,
+            0.010057142857142857
+          ],
+          "rotation": [
+            -0.4,
+            0.4
+          ],
+          "colour": [
+            [
+              0.7874122893956174,
+              0.8275708303626798,
+              0.8900054069935289,
+              0.14
+            ],
+            [
+              1,
+              1,
+              1,
+              0
+            ]
+          ],
+          "emissive": 0,
+          "wind": 0.8,
+          "when": {
+            "always": true
+          }
+        },
+        {
+          "name": "vapor_2",
+          "socket": "socket_emitter_vapor_2",
+          "atlas": "fx_vapor",
+          "blend": "alpha",
+          "frameRate": 6,
+          "frameMode": "over-life",
+          "rate": 2,
+          "burst": 0,
+          "lifetime": [
+            2,
+            3.5
+          ],
+          "speed": [
+            0.002514285714285714,
+            0.005028571428571428
+          ],
+          "spread": 0.2,
+          "gravity": 0.0007857142857142856,
+          "drag": 0.2,
+          "size": [
+            0.002514285714285714,
+            0.010057142857142857
+          ],
+          "rotation": [
+            -0.4,
+            0.4
+          ],
+          "colour": [
+            [
+              0.7874122893956174,
+              0.8275708303626798,
+              0.8900054069935289,
+              0.14
+            ],
+            [
+              1,
+              1,
+              1,
+              0
+            ]
+          ],
+          "emissive": 0,
+          "wind": 0.8,
+          "when": {
+            "always": true
+          }
+        }
+      ]
+    },
     "roof_3x3_crown": {
       "file": "roof_3x3_crown.glb",
       "category": "part",

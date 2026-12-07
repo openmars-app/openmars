@@ -5617,6 +5617,36 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/prop-vent-box",
+      "source": "models/kit/prop_vent_box.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-vent-box-lod1",
+      "source": "models/kit/prop_vent_box_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-vent-box-lod2",
+      "source": "models/kit/prop_vent_box_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-vent-stack",
+      "source": "models/kit/prop_vent_stack.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-vent-stack-lod1",
+      "source": "models/kit/prop_vent_stack_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-vent-stack-lod2",
+      "source": "models/kit/prop_vent_stack_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/roof-3x3-crown",
       "source": "models/kit/roof_3x3_crown.glb",
       "profile": "kit-model"
