@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import { createReadStream } from "node:fs";
 import path from "node:path";
@@ -6,10 +6,12 @@ import { NodeIO, VERSION as gltfVersion } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, prune, textureCompress } from "@gltf-transform/functions";
 import sharp from "sharp";
+import { prepareSharedModel } from "./shared-model.ts";
 import {
   assetToolVersion,
   prepareEnvironment,
   prepareTextureArray,
+  prepareMaterialTexture,
   validEnvironment,
   type EnvironmentSpec,
 } from "./environment.ts";
@@ -18,9 +20,10 @@ export interface Profile {
   copy?: boolean;
   sizes?: number[];
   lossless?: boolean;
+  mipmapped?: boolean;
   quality?: number;
   copyMatchingWebp?: boolean;
-  gltf?: { maxTextureSize: number };
+  gltf?: { maxTextureSize: number; sharedMaterials?: boolean };
   environment?: EnvironmentSpec;
   textureArray?: { size: number; sizes?: number[]; srgb: boolean };
 }
@@ -47,6 +50,7 @@ interface Cached {
   key: string;
   asset: Asset;
   outputs: Record<string, string>;
+  resources?: Record<string, Asset>;
 }
 interface State {
   entries: Record<string, Cached>;
@@ -85,7 +89,7 @@ async function atomicWrite(file: string, data: string | Buffer) {
       throw error;
     }
   }
-  const temp = `${file}.${process.pid}.tmp`;
+  const temp = `${file}.${process.pid}.${randomUUID()}.tmp`;
   await fs.writeFile(temp, data);
   await fs.rename(temp, file);
 }
@@ -155,7 +159,10 @@ export async function loadCatalog(root: string) {
       profile.gltf &&
       (!/\.glb$/i.test(entry.source ?? "") ||
         !Number.isInteger(profile.gltf.maxTextureSize) ||
-        profile.gltf.maxTextureSize < 1)
+        profile.gltf.maxTextureSize < 1 ||
+        profile.gltf.maxTextureSize > 4096 ||
+        (profile.gltf.sharedMaterials !== undefined &&
+          typeof profile.gltf.sharedMaterials !== "boolean"))
     ) {
       throw new Error(`Invalid model profile for ${entry.id}`);
     }
@@ -298,6 +305,9 @@ export async function buildAssets(root = repoRoot, verifyOnly = false) {
     const registry: Record<string, Asset> = {};
     const toolVersion =
       hash(await fs.readFile(path.join(repoRoot, "frontend/scripts/assets/pipeline.ts"))) +
+      hash(await fs.readFile(path.join(repoRoot, "frontend/scripts/assets/shared-model.ts"))) +
+      hash(await fs.readFile(path.join(repoRoot, "frontend/scripts/assets/normal-strength.ts"))) +
+      hash(await assetToolVersion(repoRoot)) +
       JSON.stringify(sharp.versions) +
       gltfVersion;
     const nativeVersion = entries.some(
@@ -359,6 +369,7 @@ export async function buildAssets(root = repoRoot, verifyOnly = false) {
       if (valid) {
         next.entries[entry.id] = cached;
         registry[entry.id] = cached.asset;
+        Object.assign(registry, cached.resources);
         return;
       }
       if (verifyOnly) {
@@ -366,6 +377,7 @@ export async function buildAssets(root = repoRoot, verifyOnly = false) {
       }
       const outputs: Record<string, string> = {};
       const variants: Variant[] = [];
+      const resources: Record<string, Asset> = {};
       const publish = async (
         data: Buffer,
         width: number,
@@ -409,7 +421,27 @@ export async function buildAssets(root = repoRoot, verifyOnly = false) {
         const isPlanet = entry.id.startsWith("textures/planets/");
         await publish(bytes, width, height, path.extname(entry.source!), width, isPlanet);
       } else if (profile.gltf) {
-        await publish(await optimizedModel(bytes, profile), 0, 0, ".glb", 0, false);
+        if (profile.gltf.sharedMaterials) {
+          const prepared = await prepareSharedModel(bytes, profile.gltf.maxTextureSize);
+          for (const resource of prepared.resources) {
+            if (byId.has(resource.id))
+              throw new Error(`Shared resource collides with catalog: ${resource.id}`);
+            const relative = outputName(
+              { id: resource.id, profile: "copy" },
+              0,
+              resource.bytes,
+              resource.extension,
+              false,
+            );
+            await atomicWrite(safePath(publicDir, relative), resource.bytes);
+            outputs[relative] = hash(resource.bytes);
+            resources[resource.id] = { variants: [{ url: "/" + relative, width: 0, height: 0 }] };
+          }
+          Object.assign(registry, resources);
+          await publish(prepared.bytes, 0, 0, ".glb", 0, false);
+        } else {
+          await publish(await optimizedModel(bytes, profile), 0, 0, ".glb", 0, false);
+        }
       } else if (profile.environment) {
         const sizes = [...(profile.environment.faceSizes ?? [profile.environment.faceSize])].sort(
           (a, b) => a - b,
@@ -444,6 +476,18 @@ export async function buildAssets(root = repoRoot, verifyOnly = false) {
             continue;
           }
           usedSizes.add(dimensions);
+          if (profile.mipmapped) {
+            const png = await sharp(prepared).resize(width, height).png().toBuffer();
+            await publish(
+              await prepareMaterialTexture(repoRoot, png, true),
+              width,
+              height,
+              ".ktx2",
+              size,
+              true,
+            );
+            continue;
+          }
           const data =
             profile.copyMatchingWebp &&
             metadata.format === "webp" &&
@@ -463,7 +507,12 @@ export async function buildAssets(root = repoRoot, verifyOnly = false) {
       }
       const asset = { variants };
       registry[entry.id] = asset;
-      next.entries[entry.id] = { key, asset, outputs };
+      next.entries[entry.id] = {
+        key,
+        asset,
+        outputs,
+        ...(Object.keys(resources).length ? { resources } : {}),
+      };
       built++;
     };
     const workers = Array.from({ length: 3 }, async () => {

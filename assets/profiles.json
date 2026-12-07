@@ -109,5 +109,24 @@
       "samples": 128,
       "encoding": "rgba16-float"
     }
+  },
+  "kit-model": {
+    "gltf": {
+      "maxTextureSize": 1024,
+      "sharedMaterials": true
+    }
+  },
+  "colony-overview": {
+    "sizes": [
+      384
+    ],
+    "mipmapped": true
+  },
+  "colony-surface": {
+    "sizes": [
+      1024,
+      2048
+    ],
+    "mipmapped": true
   }
 }

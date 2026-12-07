@@ -173,3 +173,51 @@ export async function prepareTextureArray(
     await fs.rm(temporary, { recursive: true, force: true });
   }
 }
+
+const materialTextures = new Map<string, Promise<Buffer>>();
+let materialTool: Promise<{ executable: string; version: string }> | undefined;
+/** Full mip chains for shared 2D PBR maps; source bytes remain immutable. */
+export function prepareMaterialTexture(
+  root: string,
+  bytes: Buffer,
+  srgb: boolean,
+): Promise<Buffer> {
+  const sourceHash = createHash("sha256").update(bytes).digest("hex");
+  const key = `${sourceHash}-${srgb ? "srgb" : "linear"}`;
+  const existing = materialTextures.get(key);
+  if (existing) return existing;
+  const work = (async () => {
+    materialTool ??= Promise.all([prepareAssetTool(root), assetToolVersion(root)]).then(
+      ([executable, source]) => ({
+        executable,
+        version: createHash("sha256").update(source).digest("hex"),
+      }),
+    );
+    const { executable, version } = await materialTool;
+    const cache = path.join(root, "frontend/.cache/assets/material-mips", version);
+    await fs.mkdir(cache, { recursive: true });
+    const output = path.join(cache, `${key}.ktx2`);
+    const cached = await fs.readFile(output).catch(() => null);
+    if (cached) return cached;
+    const temporary = await fs.mkdtemp(path.join(cache, "prepare-"));
+    try {
+      const source = path.join(temporary, "source.png");
+      const request = path.join(temporary, "request.json");
+      const encoded = path.join(temporary, "output.ktx2");
+      await fs.writeFile(source, bytes);
+      await fs.writeFile(
+        request,
+        JSON.stringify({ source: { path: source, sha256: sourceHash }, srgb }),
+      );
+      await run(executable, ["texture", request, encoded], root);
+      const result = await fs.readFile(encoded);
+      // Concurrent model preparations may share a map; publish only complete bytes.
+      await fs.rename(encoded, output);
+      return result;
+    } finally {
+      await fs.rm(temporary, { recursive: true, force: true });
+    }
+  })();
+  materialTextures.set(key, work);
+  return work;
+}

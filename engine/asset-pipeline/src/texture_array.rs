@@ -48,6 +48,57 @@ impl ArrayRequest {
     }
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ImageRequest {
+    pub source: ArraySource,
+    pub srgb: bool,
+}
+/// A 2D material texture has a full mip chain, with color filtered in linear light.
+pub fn prepare_image(request: &ImageRequest) -> Result<Vec<u8>, PipelineError> {
+    let bytes = std::fs::read(&request.source.path).map_err(|e| invalid(e.to_string()))?;
+    if bytes.len() as u64 > MAX_SOURCE
+        || format!("{:x}", Sha256::digest(&bytes)) != request.source.sha256
+    {
+        return Err(invalid("texture source changed or exceeds byte bound"));
+    }
+    let mut reader = image::ImageReader::new(Cursor::new(bytes))
+        .with_guessed_format()
+        .map_err(|e| invalid(e.to_string()))?;
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(4096);
+    limits.max_image_height = Some(4096);
+    limits.max_alloc = Some(MAX_DECODED as u64);
+    reader.limits(limits);
+    let image = reader
+        .decode()
+        .map_err(|e| invalid(e.to_string()))?
+        .into_rgba8();
+    let (width, height) = image.dimensions();
+    let mut levels = vec![image.into_raw()];
+    let (mut w, mut h) = (width, height);
+    while w > 1 || h > 1 {
+        let (nw, nh) = ((w / 2).max(1), (h / 2).max(1));
+        let mut next = Vec::with_capacity(nw as usize * nh as usize * 4);
+        for y in 0..nh {
+            for x in 0..nw {
+                next.extend_from_slice(&sample(
+                    levels.last().unwrap(),
+                    w,
+                    h,
+                    (f64::from(x) + 0.5) * f64::from(w) / f64::from(nw) - 0.5,
+                    (f64::from(y) + 0.5) * f64::from(h) / f64::from(nh) - 0.5,
+                    request.srgb,
+                ));
+            }
+        }
+        levels.push(next);
+        w = nw;
+        h = nh;
+    }
+    encode(&levels, width, height, 0, request.srgb)
+}
+
 pub fn prepare(request: &ArrayRequest) -> Result<Vec<u8>, PipelineError> {
     request.validate()?;
     let mut levels: Vec<Vec<u8>> = (0..=request.size.ilog2())
@@ -100,6 +151,7 @@ pub fn prepare(request: &ArrayRequest) -> Result<Vec<u8>, PipelineError> {
     }
     encode(
         &levels,
+        request.size,
         request.size,
         request.sources.len() as u32,
         request.srgb,
@@ -196,7 +248,8 @@ fn sample(data: &[u8], width: u32, height: u32, x: f64, y: f64, color: bool) -> 
 
 fn encode(
     levels: &[Vec<u8>],
-    size: u32,
+    width: u32,
+    height: u32,
     layers: u32,
     srgb: bool,
 ) -> Result<Vec<u8>, PipelineError> {
@@ -212,8 +265,9 @@ fn encode(
     let mut output = vec![0; dfdoff + dfdlen];
     let mut indices = vec![[0u8; 24]; levels.len()];
     for (mip, level) in levels.iter().enumerate().rev() {
-        let n = size >> mip;
-        if level.len() != n as usize * n as usize * layers as usize * 4 {
+        let w = (width >> mip).max(1);
+        let h = (height >> mip).max(1);
+        if level.len() != w as usize * h as usize * layers.max(1) as usize * 4 {
             return Err(invalid("invalid array mip"));
         }
         let mut encoder = ZlibEncoder::new(Vec::new(), Compression::default());
@@ -235,8 +289,8 @@ fn encode(
     let header = ktx2::Header {
         format: Some(format),
         type_size: 1,
-        pixel_width: size,
-        pixel_height: size,
+        pixel_width: width,
+        pixel_height: height,
         pixel_depth: 0,
         layer_count: layers,
         face_count: 1,
@@ -266,13 +320,55 @@ mod tests {
     use super::*;
     use std::io::Read;
     #[test]
+    fn material_mips_keep_rectangular_dimensions_and_filter_color_in_linear_light() {
+        let path = std::env::temp_dir().join(format!("openmars-mips-{}.png", std::process::id()));
+        let image = image::RgbaImage::from_fn(8, 4, |x, _| {
+            image::Rgba([if x % 2 == 0 { 0 } else { 255 }, 0, 0, 255])
+        });
+        image.save(&path).unwrap();
+        let source = std::fs::read(&path).unwrap();
+        let bytes = prepare_image(&ImageRequest {
+            source: ArraySource {
+                path: path.clone(),
+                sha256: format!("{:x}", Sha256::digest(&source)),
+            },
+            srgb: true,
+        })
+        .unwrap();
+        std::fs::remove_file(path).unwrap();
+        let reader = ktx2::Reader::new(&bytes).unwrap();
+        assert_eq!(
+            (
+                reader.header().pixel_width,
+                reader.header().pixel_height,
+                reader.header().layer_count,
+                reader.header().level_count
+            ),
+            (8, 4, 0, 4)
+        );
+        let levels: Vec<_> = reader.levels().collect();
+        let mut pixels = vec![];
+        flate2::read::ZlibDecoder::new(levels[1].data)
+            .read_to_end(&mut pixels)
+            .unwrap();
+        assert_eq!(pixels.len(), 4 * 2 * 4);
+        assert!(
+            pixels
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .all(|p| (187..=189).contains(&p[0]) && p[3] == 255)
+        );
+    }
+
+    #[test]
     fn every_mip_preserves_layer_order_and_straight_alpha() {
         let mut levels: Vec<Vec<u8>> = (0..5).map(|_| vec![]).collect();
         for pixel in [[17, 63, 129, 43], [201, 111, 29, 211]] {
             append_layer(&mut levels, &pixel, 1, 1, 16, true).unwrap();
         }
-        let bytes = encode(&levels, 16, 2, true).unwrap();
-        assert_eq!(bytes, encode(&levels, 16, 2, true).unwrap());
+        let bytes = encode(&levels, 16, 16, 2, true).unwrap();
+        assert_eq!(bytes, encode(&levels, 16, 16, 2, true).unwrap());
         let reader = ktx2::Reader::new(&bytes).unwrap();
         assert_eq!(reader.header().layer_count, 2);
         assert_eq!(reader.header().format, Some(ktx2::Format::R8G8B8A8_SRGB));
