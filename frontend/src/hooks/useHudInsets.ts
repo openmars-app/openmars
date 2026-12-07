@@ -43,11 +43,11 @@ function getSnapshot(): HudInsets {
   return next;
 }
 
-function subscribe(onChange: () => void) {
+export function subscribeHudInsets(onChange: () => void) {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-layout"],
+    attributeFilter: ["data-layout", "style", "class"],
   });
   window.addEventListener("resize", onChange);
   return () => {
@@ -57,5 +57,5 @@ function subscribe(onChange: () => void) {
 }
 
 export function useHudInsets(): HudInsets {
-  return useSyncExternalStore(subscribe, getSnapshot);
+  return useSyncExternalStore(subscribeHudInsets, getSnapshot);
 }
