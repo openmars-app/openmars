@@ -4507,6 +4507,36 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/fence-chainlink",
+      "source": "models/kit/fence_chainlink.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-chainlink-lod1",
+      "source": "models/kit/fence_chainlink_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-chainlink-lod2",
+      "source": "models/kit/fence_chainlink_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-gate",
+      "source": "models/kit/fence_gate.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-gate-lod1",
+      "source": "models/kit/fence_gate_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-gate-lod2",
+      "source": "models/kit/fence_gate_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/fence-railing",
       "source": "models/kit/fence_railing.glb",
       "profile": "kit-model"
