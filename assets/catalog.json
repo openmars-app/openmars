@@ -6182,6 +6182,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/underground-city",
+      "source": "models/kit/underground_city.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/underground-city-lod1",
+      "source": "models/kit/underground_city_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/underground-city-lod2",
+      "source": "models/kit/underground_city_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/wall-armour-corner",
       "source": "models/kit/wall_armour_corner.glb",
       "profile": "kit-model"
