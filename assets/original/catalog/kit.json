@@ -7936,6 +7936,236 @@
       "triangles": 108,
       "materialCount": 5
     },
+    "roof_3x3_crown": {
+      "file": "roof_3x3_crown.glb",
+      "category": "part",
+      "tags": [
+        "roof"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.015085715,
+            -0.015085715
+          ],
+          [
+            0.015085715,
+            -0.015085715
+          ],
+          [
+            0.015085715,
+            0.015085715
+          ],
+          [
+            -0.015085715,
+            0.015085715
+          ]
+        ],
+        "radius": 0.021334423772429657,
+        "swept": null
+      },
+      "height": 0.01225714385509491,
+      "depth": 0,
+      "grid": {
+        "bay": 0.009428571428571429,
+        "floor": 0.011314285714285714,
+        "baysX": 3,
+        "baysZ": 3,
+        "floors": 1
+      },
+      "sockets": [
+        {
+          "name": "socket_stack_bottom_0",
+          "kind": "stack_bottom",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "dark_panel": "structure",
+        "light_cool": "light",
+        "light_warm": "light",
+        "metal_panels_9fb0b8": "structure",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "roof_3x3_crown.glb",
+          "triangles": 38
+        }
+      ],
+      "triangles": 38,
+      "materialCount": 6
+    },
+    "roof_3x3_plant": {
+      "file": "roof_3x3_plant.glb",
+      "category": "part",
+      "tags": [
+        "roof"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.015085715,
+            -0.015085715
+          ],
+          [
+            0.015085715,
+            -0.015085715
+          ],
+          [
+            0.015085715,
+            0.015085715
+          ],
+          [
+            -0.015085715,
+            0.015085715
+          ]
+        ],
+        "radius": 0.021334423772429657,
+        "swept": null
+      },
+      "height": 0.009114285930991173,
+      "depth": 0,
+      "grid": {
+        "bay": 0.009428571428571429,
+        "floor": 0.011314285714285714,
+        "baysX": 3,
+        "baysZ": 3,
+        "floors": 1
+      },
+      "sockets": [
+        {
+          "name": "socket_stack_bottom_0",
+          "kind": "stack_bottom",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "roof",
+        "dark_panel": "structure",
+        "light_cool": "light",
+        "metal_panels_d5dadd": "structure",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "roof_3x3_plant.glb",
+          "triangles": 48
+        },
+        {
+          "file": "roof_3x3_plant_lod1.glb",
+          "triangles": 40
+        },
+        {
+          "file": "roof_3x3_plant_lod2.glb",
+          "triangles": 32
+        }
+      ],
+      "triangles": 48,
+      "materialCount": 6
+    },
+    "roof_3x3_solar": {
+      "file": "roof_3x3_solar.glb",
+      "category": "part",
+      "tags": [
+        "roof"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.015085715,
+            -0.015085715
+          ],
+          [
+            0.015085715,
+            -0.015085715
+          ],
+          [
+            0.015085715,
+            0.015085715
+          ],
+          [
+            -0.015085715,
+            0.015085715
+          ]
+        ],
+        "radius": 0.021334423772429657,
+        "swept": null
+      },
+      "height": 0.005342857446521521,
+      "depth": 0,
+      "grid": {
+        "bay": 0.009428571428571429,
+        "floor": 0.011314285714285714,
+        "baysX": 3,
+        "baysZ": 3,
+        "floors": 1
+      },
+      "sockets": [
+        {
+          "name": "socket_stack_bottom_0",
+          "kind": "stack_bottom",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "dark_panel": "structure",
+        "roof_ffffff": "roof",
+        "solar_ffffff": "solar",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "roof_3x3_solar.glb",
+          "triangles": 40
+        },
+        {
+          "file": "roof_3x3_solar_lod1.glb",
+          "triangles": 32
+        },
+        {
+          "file": "roof_3x3_solar_lod2.glb",
+          "triangles": 16
+        }
+      ],
+      "triangles": 40,
+      "materialCount": 4
+    },
     "trade_ship": {
       "file": "trade_ship.glb",
       "category": "ship",

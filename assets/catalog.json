@@ -5057,6 +5057,41 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/roof-3x3-crown",
+      "source": "models/kit/roof_3x3_crown.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-3x3-plant",
+      "source": "models/kit/roof_3x3_plant.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-3x3-plant-lod1",
+      "source": "models/kit/roof_3x3_plant_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-3x3-plant-lod2",
+      "source": "models/kit/roof_3x3_plant_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-3x3-solar",
+      "source": "models/kit/roof_3x3_solar.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-3x3-solar-lod1",
+      "source": "models/kit/roof_3x3_solar_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-3x3-solar-lod2",
+      "source": "models/kit/roof_3x3_solar_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/trade-ship",
       "source": "models/kit/trade_ship.glb",
       "profile": "kit-model"
