@@ -25,6 +25,8 @@ Highlights since v9.0.0.
 
 ## Fixed
 
+- The gateway validates world assets against their decoded file size,
+  including when the server compresses the response.
 - Automatic renderer recovery retains the camera and tries WebGL2 if
   WebGPU recovery fails.
 - Connected ice oceans and excavated sites retain their boundaries

@@ -28,6 +28,7 @@ greenery tiles grow individual trees, and mines open into the ground.
 
 ## Fixed
 
+- The board opens when you choose a server on openmars.app.
 - If the graphics device disconnects, the game tries to restore
   your view and resume rendering.
 - The desktop board shows which tile you need to place.

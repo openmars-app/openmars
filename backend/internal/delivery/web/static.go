@@ -10,6 +10,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -107,6 +108,7 @@ func (h *staticHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	defer func() { _ = f.Close() }()
 
 	// Rebuilds replace both files and compressed siblings; use current metadata.
+	assetSize := info.Size()
 	gzipped := false
 	if acceptsGzip(r) {
 		if compressed, compressedInfo, err := h.open(name + ".gz"); err == nil {
@@ -119,6 +121,10 @@ func (h *staticHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	header := w.Header()
 	// The openmars.app gateway boots this frontend from its own origin.
 	header.Set("Access-Control-Allow-Origin", "*")
+	if strings.HasPrefix(name, assetsPrefix) {
+		header.Set("X-Asset-Size", strconv.FormatInt(assetSize, 10))
+		header.Set("Access-Control-Expose-Headers", "X-Asset-Size, Content-Encoding")
+	}
 	header.Set("X-Content-Type-Options", "nosniff")
 	header.Set("Cache-Control", cacheControlFor(name))
 	header.Set("Content-Type", contentTypeFor(name))
