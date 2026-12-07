@@ -4157,6 +4157,331 @@
       "triangles": 52,
       "materialCount": 4
     },
+    "floor_4x2_h1": {
+      "file": "floor_4x2_h1.glb",
+      "category": "part",
+      "tags": [
+        "floor"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.019485714,
+            -0.010057143
+          ],
+          [
+            0.019485714,
+            -0.010057143
+          ],
+          [
+            0.019485714,
+            0.010057143
+          ],
+          [
+            0.010057143,
+            0.012885714
+          ],
+          [
+            -0.010057143,
+            0.012885714
+          ],
+          [
+            -0.019485714,
+            0.010057143
+          ]
+        ],
+        "radius": 0.021928046429858163,
+        "swept": null
+      },
+      "height": 0.011314285919070244,
+      "depth": 0,
+      "grid": {
+        "bay": 0.009428571428571429,
+        "floor": 0.011314285714285714,
+        "baysX": 4,
+        "baysZ": 2,
+        "floors": 1
+      },
+      "sockets": [
+        {
+          "name": "socket_stack_bottom_0",
+          "kind": "stack_bottom",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "socket_stack_top_0",
+          "kind": "stack_top",
+          "position": [
+            0,
+            0.0113142854145595,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "dark_panel": "structure",
+        "facade_h_e6eaed": "facade"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "floor_4x2_h1.glb",
+          "triangles": 34
+        },
+        {
+          "file": "floor_4x2_h1_lod1.glb",
+          "triangles": 28
+        },
+        {
+          "file": "floor_4x2_h1_lod2.glb",
+          "triangles": 24
+        }
+      ],
+      "triangles": 34,
+      "materialCount": 2
+    },
+    "floor_4x2_h2": {
+      "file": "floor_4x2_h2.glb",
+      "category": "part",
+      "tags": [
+        "floor"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.019485714,
+            -0.010057143
+          ],
+          [
+            0.019485714,
+            -0.010057143
+          ],
+          [
+            0.019485714,
+            0.010057143
+          ],
+          [
+            0.010057143,
+            0.012885714
+          ],
+          [
+            -0.010057143,
+            0.012885714
+          ],
+          [
+            -0.019485714,
+            0.010057143
+          ]
+        ],
+        "radius": 0.021928046429858163,
+        "swept": null
+      },
+      "height": 0.022628571838140488,
+      "depth": 0,
+      "grid": {
+        "bay": 0.009428571428571429,
+        "floor": 0.011314285714285714,
+        "baysX": 4,
+        "baysZ": 2,
+        "floors": 2
+      },
+      "sockets": [
+        {
+          "name": "socket_stack_bottom_0",
+          "kind": "stack_bottom",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "socket_stack_top_0",
+          "kind": "stack_top",
+          "position": [
+            0,
+            0.022628570829119,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "dark_panel": "structure",
+        "facade_h_e6eaed": "facade"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "floor_4x2_h2.glb",
+          "triangles": 34
+        },
+        {
+          "file": "floor_4x2_h2_lod1.glb",
+          "triangles": 28
+        },
+        {
+          "file": "floor_4x2_h2_lod2.glb",
+          "triangles": 24
+        }
+      ],
+      "triangles": 34,
+      "materialCount": 2
+    },
+    "floor_4x2_h4": {
+      "file": "floor_4x2_h4.glb",
+      "category": "part",
+      "tags": [
+        "floor"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.019485714,
+            -0.010057143
+          ],
+          [
+            0.019485714,
+            -0.010057143
+          ],
+          [
+            0.019800002,
+            -0.004714286
+          ],
+          [
+            0.019862859,
+            -0.002357143
+          ],
+          [
+            0.019862859,
+            0.002357143
+          ],
+          [
+            0.019800002,
+            0.004714286
+          ],
+          [
+            0.019485714,
+            0.010057143
+          ],
+          [
+            0.010057143,
+            0.012885714
+          ],
+          [
+            -0.010057143,
+            0.012885714
+          ],
+          [
+            -0.019485714,
+            0.010057143
+          ]
+        ],
+        "radius": 0.021928046429858163,
+        "swept": null
+      },
+      "height": 0.045257143676280975,
+      "depth": 0,
+      "grid": {
+        "bay": 0.009428571428571429,
+        "floor": 0.011314285714285714,
+        "baysX": 4,
+        "baysZ": 2,
+        "floors": 4
+      },
+      "sockets": [
+        {
+          "name": "socket_bridge_0",
+          "kind": "bridge",
+          "position": [
+            0.018857142857142857,
+            0.03394285774230957,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_stack_bottom_0",
+          "kind": "stack_bottom",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "socket_stack_top_0",
+          "kind": "stack_top",
+          "position": [
+            0,
+            0.045257141658238,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "dark_panel": "structure",
+        "facade_h_e6eaed": "facade",
+        "light_cool": "light"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "floor_4x2_h4.glb",
+          "triangles": 54
+        },
+        {
+          "file": "floor_4x2_h4_lod1.glb",
+          "triangles": 46
+        },
+        {
+          "file": "floor_4x2_h4_lod2.glb",
+          "triangles": 28
+        }
+      ],
+      "triangles": 54,
+      "materialCount": 3
+    },
     "gallery_hall": {
       "file": "gallery_hall.glb",
       "category": "building",
