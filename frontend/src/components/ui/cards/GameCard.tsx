@@ -1,6 +1,6 @@
 import { CardStatePresentation } from "./CardStateVisuals.tsx";
 import { cardImage } from "@/assets";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import GameIcon from "../display/GameIcon.tsx";
 import CardDecorBar from "../display/CardDecorBar.tsx";
 import BehaviorSection, { hasBehaviorVisuals } from "./BehaviorSection";
@@ -22,7 +22,7 @@ export interface GameCardProps {
   description?: ReactNode;
 }
 
-export default function GameCard({
+export default memo(function GameCard({
   card,
   isSelected = false,
   showCheckbox = false,
@@ -150,9 +150,13 @@ export default function GameCard({
       </div>
     </CardStatePresentation>
   );
-}
+});
 
-export function CardChassis({ showConnector }: { showConnector: boolean }) {
+export const CardChassis = memo(function CardChassis({
+  showConnector,
+}: {
+  showConnector: boolean;
+}) {
   return (
     <div
       className="game-card-chassis"
@@ -167,9 +171,9 @@ export function CardChassis({ showConnector }: { showConnector: boolean }) {
       {showConnector && <span className="game-card-connector" />}
     </div>
   );
-}
+});
 
-export function CardPanelCircuit() {
+export const CardPanelCircuit = memo(function CardPanelCircuit() {
   const panelRef = useRef<HTMLSpanElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   useLayoutEffect(() => {
@@ -212,15 +216,19 @@ export function CardPanelCircuit() {
       <span className="card-panel-junction" />
     </span>
   );
-}
+});
 
-function CircuitTrace({ position }: { position: "feed" | "spine" | "art" | "title" }) {
+const CircuitTrace = memo(function CircuitTrace({
+  position,
+}: {
+  position: "feed" | "spine" | "art" | "title";
+}) {
   return (
     <span className={`game-card-circuit game-card-circuit--${position}`} aria-hidden="true">
       <span />
     </span>
   );
-}
+});
 
 function CardArtwork({ artwork, name }: { artwork: ReturnType<typeof cardImage>; name: string }) {
   const [failed, setFailed] = useState(false);

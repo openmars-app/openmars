@@ -516,10 +516,10 @@ const BehaviorContent: React.FC<BehaviorSectionProps> = ({
   );
 };
 
-export default function BehaviorSection(props: BehaviorSectionProps) {
+export default React.memo(function BehaviorSection(props: BehaviorSectionProps) {
   return (
     <CardSourcePresentation cardId={props.cardId} cardName={props.cardName}>
       <BehaviorContent {...props} />
     </CardSourcePresentation>
   );
-}
+});

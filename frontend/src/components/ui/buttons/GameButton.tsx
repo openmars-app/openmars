@@ -82,6 +82,59 @@ function buttonCornerLight(corner: "top-right" | "bottom-left"): string {
   return `polygon(${point(0.75, 1)}, ${point(0.75, 2)}, ${point(0.25, 2)}, ${point(0.25, 1)})`;
 }
 
+// The frame depends on shape, not changing labels, actions or affordability.
+const ButtonDecoration = React.memo(function ButtonDecoration({
+  emphasis,
+  surface,
+  shape,
+  leftEdge,
+  rightEdge,
+}: {
+  emphasis: Emphasis;
+  surface?: Appearance["surface"];
+  shape: NonNullable<Appearance["shape"]>;
+  leftEdge: EdgeStyle;
+  rightEdge: EdgeStyle;
+}) {
+  return (
+    <>
+      {(emphasis !== "quiet" || surface === "console") && (
+        <span className="game-button-frame" aria-hidden="true" />
+      )}
+      {surface === "console" && (
+        <span className="hud-control-lights" aria-hidden="true">
+          <span className="hud-control-trace" />
+          <span className="hud-control-availability" />
+        </span>
+      )}
+      {surface === "console" && (
+        <>
+          <span
+            className="hud-control-edge"
+            style={{
+              clipPath:
+                shape === "toolbar"
+                  ? buttonEdgeLight(leftEdge, "left")
+                  : buttonCornerLight("bottom-left"),
+            }}
+            aria-hidden="true"
+          />
+          <span
+            className="hud-control-edge"
+            style={{
+              clipPath:
+                shape === "toolbar"
+                  ? buttonEdgeLight(rightEdge, "right")
+                  : buttonCornerLight("top-right"),
+            }}
+            aria-hidden="true"
+          />
+        </>
+      )}
+    </>
+  );
+});
+
 const GameButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, GameButtonProps>(
   (props, ref) => {
     const {
@@ -126,39 +179,13 @@ const GameButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, GameButtonP
     };
     const content = (
       <>
-        {(emphasis !== "quiet" || surface === "console") && (
-          <span className="game-button-frame" aria-hidden="true" />
-        )}
-        {surface === "console" && (
-          <span className="hud-control-lights" aria-hidden="true">
-            <span className="hud-control-trace" />
-            <span className="hud-control-availability" />
-          </span>
-        )}
-        {surface === "console" && (
-          <>
-            <span
-              className="hud-control-edge"
-              style={{
-                clipPath:
-                  shape === "toolbar"
-                    ? buttonEdgeLight(leftEdge, "left")
-                    : buttonCornerLight("bottom-left"),
-              }}
-              aria-hidden="true"
-            />
-            <span
-              className="hud-control-edge"
-              style={{
-                clipPath:
-                  shape === "toolbar"
-                    ? buttonEdgeLight(rightEdge, "right")
-                    : buttonCornerLight("top-right"),
-              }}
-              aria-hidden="true"
-            />
-          </>
-        )}
+        <ButtonDecoration
+          emphasis={emphasis}
+          surface={surface}
+          shape={shape}
+          leftEdge={leftEdge}
+          rightEdge={rightEdge}
+        />
         <span className="game-button-label" style={{ zIndex: Z_INDEX.GAME_BOARD_BASE }}>
           {children}
         </span>

@@ -51,4 +51,4 @@ const CardDecorBar: React.FC<CardDecorBarProps> = ({
   );
 };
 
-export default CardDecorBar;
+export default React.memo(CardDecorBar);

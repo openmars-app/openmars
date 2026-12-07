@@ -13,8 +13,18 @@ interface PerformanceWindowProps {
 const WINDOW_ID = "performance";
 const WINDOW_WIDTH = 420;
 const EXCLUDE_SELECTORS = [".perf-content-area"];
-const value = (number: number | null | undefined, digits = 0) =>
-  number == null ? "—" : number.toLocaleString(undefined, { maximumFractionDigits: digits });
+const formats = new Map<number, Intl.NumberFormat>();
+const value = (number: number | null | undefined, digits = 0) => {
+  if (number == null) {
+    return "—";
+  }
+  let format = formats.get(digits);
+  if (!format) {
+    format = new Intl.NumberFormat(undefined, { maximumFractionDigits: digits });
+    formats.set(digits, format);
+  }
+  return format.format(number);
+};
 
 function Counter({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -139,7 +149,7 @@ const PerformanceWindow: React.FC<PerformanceWindowProps> = ({ isVisible, onClos
             currentValue={engine?.cpuMs == null ? "—" : `${value(engine.cpuMs, 2)} ms`}
           />
           <div className="grid grid-cols-2 gap-x-5 gap-y-3">
-            <Counter label="Draw calls / last frame">{value(engine?.drawCalls)}</Counter>
+            <Counter label="Draw calls / sampled frame">{value(engine?.drawCalls)}</Counter>
             <Counter label="Visible meshes (all views)">{value(engine?.visibleMeshes)}</Counter>
             <Counter label="Submitted triangles">{value(engine?.submittedTriangles)}</Counter>
             <Counter label="Indirect draw calls">{value(engine?.indirectDraws)}</Counter>
@@ -162,4 +172,4 @@ const PerformanceWindow: React.FC<PerformanceWindowProps> = ({ isVisible, onClos
   );
 };
 
-export default PerformanceWindow;
+export default React.memo(PerformanceWindow);

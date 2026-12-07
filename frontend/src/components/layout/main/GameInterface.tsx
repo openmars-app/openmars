@@ -100,6 +100,10 @@ import { useGameHotkeys } from "@/hooks/useGameHotkeys.ts";
 
 const ARRIVAL_LOADING_DELAY_MS = 600;
 
+function closePerformanceWindow() {
+  useUIOverlayStore.getState().setShowPerformanceWindow(false);
+}
+
 function WaitingPlayerList({ game }: { game: GameDto }) {
   const allPlayers: {
     id: string;
@@ -867,10 +871,7 @@ export default function GameInterface() {
             changedPaths={changedPaths}
           />
 
-          <PerformanceWindow
-            isVisible={showPerformanceWindow}
-            onClose={() => useUIOverlayStore.getState().setShowPerformanceWindow(false)}
-          />
+          <PerformanceWindow isVisible={showPerformanceWindow} onClose={closePerformanceWindow} />
 
           <FeedbackWindow
             isVisible={showFeedbackWindow}

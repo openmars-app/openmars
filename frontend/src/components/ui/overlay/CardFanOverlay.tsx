@@ -89,6 +89,7 @@ const CardFanOverlay = forwardRef<CardFanOverlayHandle, CardFanOverlayProps>(
     ref,
   ) => {
     const playSession = useCardPlayFlowStore((state) => state.playSession);
+    const handHidden = hideWhenModalOpen && !playSession;
     const cards = useMemo(() => {
       if (playSession && !handCards.some((card) => card.id === playSession.card.id)) {
         return [...handCards, playSession.card];
@@ -133,25 +134,39 @@ const CardFanOverlay = forwardRef<CardFanOverlayHandle, CardFanOverlayProps>(
       if (!sizing || !expandedSizing) {
         return;
       }
-      const measure = () =>
+      const publish = (next: Partial<typeof cardSize>) =>
         setCardSize((previous) => {
-          const next = {
-            width: sizing.offsetWidth,
-            height: sizing.offsetHeight,
-            expandedWidth: expandedSizing.offsetWidth,
-          };
-          return previous.width === next.width &&
-            previous.height === next.height &&
-            previous.expandedWidth === next.expandedWidth
+          const measured = { ...previous, ...next };
+          return previous.width === measured.width &&
+            previous.height === measured.height &&
+            previous.expandedWidth === measured.expandedWidth
             ? previous
-            : next;
+            : measured;
         });
-      const observer = new ResizeObserver(measure);
-      observer.observe(sizing);
-      observer.observe(expandedSizing);
-      measure();
+      // Read once before first paint; state updaters must never force layout.
+      publish({
+        width: sizing.offsetWidth,
+        height: sizing.offsetHeight,
+        expandedWidth: expandedSizing.offsetWidth,
+      });
+      const observer = new ResizeObserver((entries) => {
+        const next: Partial<typeof cardSize> = {};
+        for (const entry of entries) {
+          const box = entry.borderBoxSize[0];
+          const width = Math.round(box?.inlineSize ?? entry.contentRect.width);
+          if (entry.target === sizing) {
+            next.width = width;
+            next.height = Math.round(box?.blockSize ?? entry.contentRect.height);
+          } else {
+            next.expandedWidth = width;
+          }
+        }
+        publish(next);
+      });
+      observer.observe(sizing, { box: "border-box" });
+      observer.observe(expandedSizing, { box: "border-box" });
       return () => observer.disconnect();
-    }, [hasCards, hideWhenModalOpen]);
+    }, [hasCards]);
 
     const [windowWidth, setWindowWidth] = useState(window.innerWidth);
     const [windowHeight, setWindowHeight] = useState(window.innerHeight);
@@ -331,14 +346,14 @@ const CardFanOverlay = forwardRef<CardFanOverlayHandle, CardFanOverlayProps>(
 
     useEffect(() => {
       const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape" && isExpanded) {
+        if (e.key === "Escape" && isExpanded && !handHidden) {
           e.stopImmediatePropagation();
           handleCollapse();
         }
       };
       document.addEventListener("keydown", handleKeyDown);
       return () => document.removeEventListener("keydown", handleKeyDown);
-    }, [isExpanded, handleCollapse]);
+    }, [isExpanded, handleCollapse, handHidden]);
 
     useEffect(() => {
       cardsRef.current = cards;
@@ -454,6 +469,9 @@ const CardFanOverlay = forwardRef<CardFanOverlayHandle, CardFanOverlayProps>(
     );
 
     useEffect(() => {
+      if (handHidden) {
+        return;
+      }
       if (isExpanded || draggedCard) {
         const capture = draggedCard !== null;
         document.addEventListener("wheel", handleWheel, { passive: false, capture });
@@ -464,10 +482,10 @@ const CardFanOverlay = forwardRef<CardFanOverlayHandle, CardFanOverlayProps>(
         el.addEventListener("wheel", handleWheel, { passive: false });
         return () => el.removeEventListener("wheel", handleWheel);
       }
-    }, [handleWheel, isExpanded, draggedCard]);
+    }, [handleWheel, isExpanded, draggedCard, handHidden]);
 
     useEffect(() => {
-      if (!isExpanded) return;
+      if (!isExpanded || handHidden) return;
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
           e.preventDefault();
@@ -482,7 +500,7 @@ const CardFanOverlay = forwardRef<CardFanOverlayHandle, CardFanOverlayProps>(
       };
       document.addEventListener("keydown", handleKeyDown);
       return () => document.removeEventListener("keydown", handleKeyDown);
-    }, [isExpanded, highlightedCard, cardOrder.length, startScrollAnimation]);
+    }, [isExpanded, highlightedCard, cardOrder.length, startScrollAnimation, handHidden]);
 
     // --- Pointer events for drag ---
     const handlePointerDown = (cardId: string, e: React.PointerEvent<HTMLDivElement>) => {
@@ -753,7 +771,7 @@ const CardFanOverlay = forwardRef<CardFanOverlayHandle, CardFanOverlayProps>(
       return () => document.removeEventListener("click", handleDocumentClick);
     }, []);
 
-    if ((hideWhenModalOpen && !playSession) || cards.length === 0) {
+    if (cards.length === 0) {
       return null;
     }
 
@@ -769,7 +787,7 @@ const CardFanOverlay = forwardRef<CardFanOverlayHandle, CardFanOverlayProps>(
     return (
       <>
         <BlurredOverlay
-          visible={isExpanded}
+          visible={isExpanded && !handHidden}
           onClose={() => handleCollapse()}
           zIndex={Z_INDEX.EXPANDED_CARD_FAN - 1}
         >
@@ -779,7 +797,12 @@ const CardFanOverlay = forwardRef<CardFanOverlayHandle, CardFanOverlayProps>(
         <div
           className="card-fan-overlay"
           ref={handRef}
-          style={{ zIndex: isExpanded ? Z_INDEX.EXPANDED_CARD_FAN : Z_INDEX.CARDS_HAND_OVERLAY }}
+          inert={handHidden}
+          aria-hidden={handHidden || undefined}
+          style={{
+            zIndex: isExpanded ? Z_INDEX.EXPANDED_CARD_FAN : Z_INDEX.CARDS_HAND_OVERLAY,
+            visibility: handHidden ? "hidden" : undefined,
+          }}
         >
           <div
             ref={sizingRef}
@@ -1135,4 +1158,4 @@ const CardFanOverlay = forwardRef<CardFanOverlayHandle, CardFanOverlayProps>(
   },
 );
 
-export default CardFanOverlay;
+export default React.memo(CardFanOverlay);

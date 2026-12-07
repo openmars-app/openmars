@@ -1,5 +1,5 @@
 import CardPlayPresentation from "../../ui/overlay/CardPlayPresentation";
-import { useState, useCallback, forwardRef } from "react";
+import { useState, useCallback, useDeferredValue, forwardRef, memo } from "react";
 import { useStore } from "zustand";
 import LeftSidebar from "../panels/LeftSidebar.tsx";
 import type { PlayerListHandle } from "../../ui/list/PlayerList.tsx";
@@ -360,4 +360,14 @@ const GameLayout = forwardRef<PlayerListHandle, GameLayoutProps>(function GameLa
   );
 });
 
-export default GameLayout;
+const MemoizedGameLayout = memo(GameLayout);
+
+// Reconcile the HUD between frames instead of blocking the canvas for an entire
+// authoritative update. EngineBackground and selection overlays use current state.
+export default forwardRef<PlayerListHandle, GameLayoutProps>(
+  function DeferredGameLayout(props, ref) {
+    const deferred = useDeferredValue(props);
+    const displayed = deferred.gameState.id === props.gameState.id ? deferred : props;
+    return <MemoizedGameLayout ref={ref} {...displayed} />;
+  },
+);

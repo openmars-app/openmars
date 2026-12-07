@@ -314,4 +314,4 @@ const RequirementsBox: React.FC<RequirementsBoxProps> = ({ requirements, inFlow 
   );
 };
 
-export default RequirementsBox;
+export default React.memo(RequirementsBox);
