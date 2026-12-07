@@ -5137,6 +5137,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/mine",
+      "source": "models/kit/mine.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/mine-lod1",
+      "source": "models/kit/mine_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/mine-lod2",
+      "source": "models/kit/mine_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/podium-3x3-habitat",
       "source": "models/kit/podium_3x3_habitat.glb",
       "profile": "kit-model"
