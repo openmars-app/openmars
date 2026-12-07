@@ -1,6 +1,7 @@
 //! Rendering-only contract. No game rules, private hand data or network transport.
 use serde::{Deserialize, Serialize};
 pub mod asset_material;
+pub mod tile_appearance;
 pub mod assets;
 pub mod atmosphere;
 pub mod climate;
