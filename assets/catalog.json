@@ -6842,6 +6842,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/world-tree",
+      "source": "models/kit/world_tree.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/world-tree-lod1",
+      "source": "models/kit/world_tree_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/world-tree-lod2",
+      "source": "models/kit/world_tree_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/phobos",
       "source": "models/phobos.glb",
       "profile": "model-detail"
