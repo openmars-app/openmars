@@ -92,7 +92,7 @@
         ]
       }
     ],
-    "location": "venus",
+    "location": "luna",
     "style": {
       "color": "#C0C0C0",
       "icon": "colony-luna"
@@ -191,7 +191,7 @@
         ]
       }
     ],
-    "location": "venus",
+    "location": "io",
     "style": {
       "color": "#FFD700",
       "icon": "colony-io"
@@ -290,7 +290,7 @@
         ]
       }
     ],
-    "location": "venus",
+    "location": "ceres",
     "style": {
       "color": "#8B4513",
       "icon": "colony-ceres"
@@ -389,7 +389,7 @@
         ]
       }
     ],
-    "location": "venus",
+    "location": "europa",
     "style": {
       "color": "#4169E1",
       "icon": "colony-europa"
@@ -488,7 +488,7 @@
         ]
       }
     ],
-    "location": "venus",
+    "location": "ganymede",
     "style": {
       "color": "#228B22",
       "icon": "colony-ganymede"
@@ -587,7 +587,7 @@
         ]
       }
     ],
-    "location": "venus",
+    "location": "callisto",
     "style": {
       "color": "#9370DB",
       "icon": "colony-callisto"
@@ -686,7 +686,7 @@
         ]
       }
     ],
-    "location": "venus",
+    "location": "triton",
     "style": {
       "color": "#1E90FF",
       "icon": "colony-triton"
@@ -786,7 +786,7 @@
         ]
       }
     ],
-    "location": "venus",
+    "location": "enceladus",
     "style": {
       "color": "#00CED1",
       "icon": "colony-enceladus"
@@ -886,7 +886,7 @@
         ]
       }
     ],
-    "location": "venus",
+    "location": "miranda",
     "style": {
       "color": "#FF69B4",
       "icon": "colony-miranda"
@@ -985,7 +985,7 @@
         ]
       }
     ],
-    "location": "venus",
+    "location": "pluto",
     "style": {
       "color": "#696969",
       "icon": "colony-pluto"
@@ -1085,7 +1085,7 @@
         ]
       }
     ],
-    "location": "venus",
+    "location": "titan",
     "style": {
       "color": "#FF8C00",
       "icon": "colony-titan"

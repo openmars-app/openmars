@@ -1262,23 +1262,24 @@ type InitPhaseDto struct {
 
 // ColonyDto represents a colony in the game
 type ColonyDto struct {
-	Active         bool                   `json:"active"`
-	ID             string                 `json:"id"`
-	Name           string                 `json:"name"`
-	Location       string                 `json:"location"`
-	Steps          []ColonyStepDto        `json:"steps"`
-	ColonyBonus    []ColonyOutputDto      `json:"colonyBonus"`
-	Colonies       []ColonySlotDto        `json:"colonies"`
-	MarkerPosition int                    `json:"markerPosition"`
-	PlayerColonies []string               `json:"playerColonies"`
-	TradedThisGen  bool                   `json:"tradedThisGen"`
-	TraderID       string                 `json:"traderId"`
-	Style          StyleDto               `json:"style"`
-	TradeOptions   []ColonyTradeOptionDto `json:"tradeOptions"`
-	TradeAvailable bool                   `json:"tradeAvailable"`
-	BuildAvailable bool                   `json:"buildAvailable"`
-	TradeErrors    []StateErrorDto        `json:"tradeErrors"`
-	BuildErrors    []StateErrorDto        `json:"buildErrors"`
+	DestinationBody *string                `json:"destinationBody,omitempty"`
+	Active          bool                   `json:"active"`
+	ID              string                 `json:"id"`
+	Name            string                 `json:"name"`
+	Location        string                 `json:"location"`
+	Steps           []ColonyStepDto        `json:"steps"`
+	ColonyBonus     []ColonyOutputDto      `json:"colonyBonus"`
+	Colonies        []ColonySlotDto        `json:"colonies"`
+	MarkerPosition  int                    `json:"markerPosition"`
+	PlayerColonies  []string               `json:"playerColonies"`
+	TradedThisGen   bool                   `json:"tradedThisGen"`
+	TraderID        string                 `json:"traderId"`
+	Style           StyleDto               `json:"style"`
+	TradeOptions    []ColonyTradeOptionDto `json:"tradeOptions"`
+	TradeAvailable  bool                   `json:"tradeAvailable"`
+	BuildAvailable  bool                   `json:"buildAvailable"`
+	TradeErrors     []StateErrorDto        `json:"tradeErrors"`
+	BuildErrors     []StateErrorDto        `json:"buildErrors"`
 }
 
 // ColonyStepDto represents one position on the trade track

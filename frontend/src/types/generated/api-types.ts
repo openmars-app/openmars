@@ -1729,6 +1729,7 @@ export interface InitPhaseDto {
  * ColonyDto represents a colony in the game
  */
 export interface ColonyDto {
+  destinationBody?: string;
   active: boolean;
   id: string;
   name: string;
