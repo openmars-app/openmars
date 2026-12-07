@@ -2907,6 +2907,94 @@
       "triangles": 224,
       "materialCount": 8
     },
+    "enclosed_6": {
+      "file": "enclosed_6.glb",
+      "category": "part",
+      "tags": [
+        "enclosed"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.009428572,
+            -0.007542857
+          ],
+          [
+            0.009428572,
+            -0.007542857
+          ],
+          [
+            0.009428572,
+            0.007542857
+          ],
+          [
+            -0.009428572,
+            0.007542857
+          ]
+        ],
+        "radius": 0.012074464216773587,
+        "swept": null
+      },
+      "height": 0.01051285769790411,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_snap_0",
+          "kind": "snap",
+          "position": [
+            -0.009428571428571429,
+            0,
+            0
+          ],
+          "forward": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_snap_1",
+          "kind": "snap",
+          "position": [
+            0.009428571428571429,
+            0,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "dark_glass": "glass",
+        "dark_panel": "structure",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "metal_panels_ffffff": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "enclosed_6.glb",
+          "triangles": 144
+        },
+        {
+          "file": "enclosed_6_lod1.glb",
+          "triangles": 116
+        },
+        {
+          "file": "enclosed_6_lod2.glb",
+          "triangles": 76
+        }
+      ],
+      "triangles": 144,
+      "materialCount": 6
+    },
     "fabrication_plant": {
       "file": "fabrication_plant.glb",
       "category": "building",
@@ -10007,6 +10095,93 @@
       ],
       "triangles": 40,
       "materialCount": 4
+    },
+    "skybridge_6": {
+      "file": "skybridge_6.glb",
+      "category": "part",
+      "tags": [
+        "skybridges"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.009428572,
+            -0.005028571
+          ],
+          [
+            0.009428572,
+            -0.005028571
+          ],
+          [
+            0.009428572,
+            0.005028571
+          ],
+          [
+            -0.009428572,
+            0.005028571
+          ]
+        ],
+        "radius": 0.01068571559892103,
+        "swept": null
+      },
+      "height": 0.010371428914368153,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_snap_0",
+          "kind": "snap",
+          "position": [
+            -0.009428571428571429,
+            0.0012571428758757454,
+            0
+          ],
+          "forward": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_snap_1",
+          "kind": "snap",
+          "position": [
+            0.009428571428571429,
+            0.0012571428758757454,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "dark_glass": "glass",
+        "dark_panel": "structure",
+        "light_warm": "light",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "skybridge_6.glb",
+          "triangles": 96
+        },
+        {
+          "file": "skybridge_6_lod1.glb",
+          "triangles": 76
+        },
+        {
+          "file": "skybridge_6_lod2.glb",
+          "triangles": 64
+        }
+      ],
+      "triangles": 96,
+      "materialCount": 5
     },
     "trade_ship": {
       "file": "trade_ship.glb",
