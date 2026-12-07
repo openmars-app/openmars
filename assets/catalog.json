@@ -5847,6 +5847,81 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/wall-rampart-corner",
+      "source": "models/kit/wall_rampart_corner.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-corner-lod1",
+      "source": "models/kit/wall_rampart_corner_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-corner-lod2",
+      "source": "models/kit/wall_rampart_corner_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-end",
+      "source": "models/kit/wall_rampart_end.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-end-lod1",
+      "source": "models/kit/wall_rampart_end_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-end-lod2",
+      "source": "models/kit/wall_rampart_end_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-gate",
+      "source": "models/kit/wall_rampart_gate.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-gate-lod1",
+      "source": "models/kit/wall_rampart_gate_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-gate-lod2",
+      "source": "models/kit/wall_rampart_gate_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-straight",
+      "source": "models/kit/wall_rampart_straight.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-straight-lod1",
+      "source": "models/kit/wall_rampart_straight_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-straight-lod2",
+      "source": "models/kit/wall_rampart_straight_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-tower",
+      "source": "models/kit/wall_rampart_tower.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-tower-lod1",
+      "source": "models/kit/wall_rampart_tower_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-tower-lod2",
+      "source": "models/kit/wall_rampart_tower_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/phobos",
       "source": "models/phobos.glb",
       "profile": "model-detail"

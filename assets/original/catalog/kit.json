@@ -13261,6 +13261,556 @@
       ],
       "triangles": 192,
       "materialCount": 1
+    },
+    "wall_rampart_corner": {
+      "file": "wall_rampart_corner.glb",
+      "category": "wall",
+      "tags": [
+        "rampart",
+        "corner"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.006442857,
+            0
+          ],
+          [
+            -0.005804814,
+            -0.002795451
+          ],
+          [
+            -0.005212381,
+            -0.003787016
+          ],
+          [
+            -0.004555788,
+            -0.004555788
+          ],
+          [
+            -0.004017056,
+            -0.005037229
+          ],
+          [
+            -0.001990952,
+            -0.006127521
+          ],
+          [
+            -0.001433671,
+            -0.006281321
+          ],
+          [
+            0,
+            -0.006442857
+          ],
+          [
+            0.001433671,
+            -0.006281321
+          ],
+          [
+            0.001990952,
+            -0.006127521
+          ],
+          [
+            0.004017056,
+            -0.005037229
+          ],
+          [
+            0.004555788,
+            -0.004555788
+          ],
+          [
+            0.005212381,
+            -0.003787016
+          ],
+          [
+            0.005804814,
+            -0.002795451
+          ],
+          [
+            0.006442857,
+            0
+          ],
+          [
+            0.005804814,
+            0.002795451
+          ],
+          [
+            0.005212381,
+            0.003787016
+          ],
+          [
+            0.004555788,
+            0.004555788
+          ],
+          [
+            0.004017056,
+            0.005037229
+          ],
+          [
+            0.001990952,
+            0.006127521
+          ],
+          [
+            0.001433671,
+            0.006281321
+          ],
+          [
+            0,
+            0.006442857
+          ],
+          [
+            -0.001433671,
+            0.006281321
+          ],
+          [
+            -0.001990952,
+            0.006127521
+          ],
+          [
+            -0.004017056,
+            0.005037229
+          ],
+          [
+            -0.004555788,
+            0.004555788
+          ],
+          [
+            -0.005212381,
+            0.003787016
+          ],
+          [
+            -0.005804814,
+            0.002795451
+          ]
+        ],
+        "radius": 0.006442858672539247,
+        "swept": null
+      },
+      "height": 0.03362857177853584,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_snap_0",
+          "kind": "snap",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "forward": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_snap_1",
+          "kind": "snap",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "wall_rampart_ffffff": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "wall_rampart_corner.glb",
+          "triangles": 228
+        },
+        {
+          "file": "wall_rampart_corner_lod1.glb",
+          "triangles": 140
+        },
+        {
+          "file": "wall_rampart_corner_lod2.glb",
+          "triangles": 110
+        }
+      ],
+      "triangles": 228,
+      "materialCount": 1
+    },
+    "wall_rampart_end": {
+      "file": "wall_rampart_end.glb",
+      "category": "wall",
+      "tags": [
+        "rampart",
+        "end"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.002828571,
+            -0.0044
+          ],
+          [
+            0.002828571,
+            -0.0044
+          ],
+          [
+            0.002828571,
+            0.005657143
+          ],
+          [
+            -0.002828571,
+            0.005657143
+          ]
+        ],
+        "radius": 0.006324878935936643,
+        "swept": null
+      },
+      "height": 0.02734285779297352,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_snap_0",
+          "kind": "snap",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "forward": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_snap_1",
+          "kind": "snap",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "wall_rampart_ffffff": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "wall_rampart_end.glb",
+          "triangles": 72
+        },
+        {
+          "file": "wall_rampart_end_lod1.glb",
+          "triangles": 36
+        },
+        {
+          "file": "wall_rampart_end_lod2.glb",
+          "triangles": 24
+        }
+      ],
+      "triangles": 72,
+      "materialCount": 1
+    },
+    "wall_rampart_gate": {
+      "file": "wall_rampart_gate.glb",
+      "category": "wall",
+      "tags": [
+        "rampart",
+        "gate"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.013042858,
+            -0.004714286
+          ],
+          [
+            -0.011062858,
+            -0.006505714
+          ],
+          [
+            -0.003457143,
+            -0.006757143
+          ],
+          [
+            0.003457143,
+            -0.006757143
+          ],
+          [
+            0.011062858,
+            -0.006505714
+          ],
+          [
+            0.013042858,
+            -0.004714286
+          ],
+          [
+            0.013042858,
+            0.005971428
+          ],
+          [
+            -0.013042858,
+            0.005971428
+          ]
+        ],
+        "radius": 0.014344829251983228,
+        "swept": null
+      },
+      "height": 0.03645714372396469,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_snap_0",
+          "kind": "snap",
+          "position": [
+            -0.01257142857142857,
+            0,
+            0
+          ],
+          "forward": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_snap_1",
+          "kind": "snap",
+          "position": [
+            0.01257142857142857,
+            0,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "wall_rampart_ffffff": "structure"
+      },
+      "clips": [
+        {
+          "name": "wall_rampart_gate",
+          "purpose": "idle",
+          "duration": 10,
+          "loop": true,
+          "nodes": [
+            "wall_rampart_gate_leaf"
+          ]
+        }
+      ],
+      "lods": [
+        {
+          "file": "wall_rampart_gate.glb",
+          "triangles": 300
+        },
+        {
+          "file": "wall_rampart_gate_lod1.glb",
+          "triangles": 192
+        },
+        {
+          "file": "wall_rampart_gate_lod2.glb",
+          "triangles": 168
+        }
+      ],
+      "triangles": 300,
+      "materialCount": 1
+    },
+    "wall_rampart_straight": {
+      "file": "wall_rampart_straight.glb",
+      "category": "wall",
+      "tags": [
+        "rampart",
+        "straight"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.008014286,
+            0.002357143
+          ],
+          [
+            -0.006285714,
+            -0.002828571
+          ],
+          [
+            0.006285714,
+            -0.002828571
+          ],
+          [
+            0.006285714,
+            0.004085714
+          ],
+          [
+            -0.004557143,
+            0.005185714
+          ],
+          [
+            -0.008014286,
+            0.005185714
+          ]
+        ],
+        "radius": 0.009545702124686067,
+        "swept": null
+      },
+      "height": 0.025142857804894447,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_snap_0",
+          "kind": "snap",
+          "position": [
+            -0.006285714285714285,
+            0,
+            0
+          ],
+          "forward": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_snap_1",
+          "kind": "snap",
+          "position": [
+            0.006285714285714285,
+            0,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "wall_rampart_ffffff": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "wall_rampart_straight.glb",
+          "triangles": 58
+        },
+        {
+          "file": "wall_rampart_straight_lod1.glb",
+          "triangles": 46
+        },
+        {
+          "file": "wall_rampart_straight_lod2.glb",
+          "triangles": 34
+        }
+      ],
+      "triangles": 58,
+      "materialCount": 1
+    },
+    "wall_rampart_tower": {
+      "file": "wall_rampart_tower.glb",
+      "category": "wall",
+      "tags": [
+        "rampart",
+        "tower"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.009428572,
+            -0.006914286
+          ],
+          [
+            0.009428572,
+            -0.006914286
+          ],
+          [
+            0.009428572,
+            0.011942857
+          ],
+          [
+            -0.009428572,
+            0.011942857
+          ]
+        ],
+        "radius": 0.015216104435002426,
+        "swept": null
+      },
+      "height": 0.059871427714824677,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_snap_0",
+          "kind": "snap",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "forward": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_snap_1",
+          "kind": "snap",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "wall_rampart_ffffff": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "wall_rampart_tower.glb",
+          "triangles": 192
+        },
+        {
+          "file": "wall_rampart_tower_lod1.glb",
+          "triangles": 128
+        },
+        {
+          "file": "wall_rampart_tower_lod2.glb",
+          "triangles": 84
+        }
+      ],
+      "triangles": 192,
+      "materialCount": 1
     }
   },
   "atlases": {
