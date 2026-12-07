@@ -4102,6 +4102,51 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/bush-flowering",
+      "source": "models/kit/bush_flowering.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bush-flowering-lod1",
+      "source": "models/kit/bush_flowering_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bush-flowering-lod2",
+      "source": "models/kit/bush_flowering_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bush-round",
+      "source": "models/kit/bush_round.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bush-round-lod1",
+      "source": "models/kit/bush_round_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bush-round-lod2",
+      "source": "models/kit/bush_round_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bush-spreading",
+      "source": "models/kit/bush_spreading.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bush-spreading-lod1",
+      "source": "models/kit/bush_spreading_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bush-spreading-lod2",
+      "source": "models/kit/bush_spreading_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/capital",
       "source": "models/kit/capital.glb",
       "profile": "kit-model"
