@@ -56,3 +56,4 @@ strip = false
 # Pinned renderer patches for cached capabilities and bounded batch uploads.
 [patch.crates-io]
 wgpu = { path = "../vendor/wgpu" }
+bevy_render = { path = "../vendor/bevy_render" }
