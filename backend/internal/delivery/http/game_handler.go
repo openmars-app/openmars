@@ -402,15 +402,15 @@ func (h *GameHandler) ListMilestonesAndAwards(w http.ResponseWriter, r *http.Req
 // GameOptions handles GET /api/v1/game-options.
 func (h *GameHandler) GameOptions(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(dto.MapGameOptions(h.createGameAction.Options())); err != nil {
-		logger.Get().Error("Failed to encode game options", slog.Any("error", err))
+	if err := json.NewEncoder(w).Encode(dto.MapGameOptions(h.createGameAction.Options())); err != nil && r.Context().Err() == nil {
+		logger.Get().Error("Failed to write game options", slog.Any("error", err))
 	}
 }
 
 // GameModes exposes the data-driven mode catalog.
 func (h *GameHandler) GameModes(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(dto.GameModesResponse{GameModes: dto.MapGameModes(cards.ModeDefinitions(h.cardRegistry))}); err != nil {
-		logger.Get().Error("Failed to encode game modes", slog.Any("error", err))
+	if err := json.NewEncoder(w).Encode(dto.GameModesResponse{GameModes: dto.MapGameModes(cards.ModeDefinitions(h.cardRegistry))}); err != nil && r.Context().Err() == nil {
+		logger.Get().Error("Failed to write game modes", slog.Any("error", err))
 	}
 }

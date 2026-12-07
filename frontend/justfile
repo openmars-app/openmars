@@ -71,6 +71,11 @@ clean:
     rm -rf build dist
 
 [group('tools')]
+[doc('Import a complete approved authored GLB kit and its catalog')]
+assets-import-kit source:
+    cd .. && bun frontend/scripts/assets/import-kit.ts {{ quote(source) }}
+
+[group('tools')]
 [doc('Generate the asset review gallery at output/asset-preview/index.html')]
 assets-preview:
     bun run assets:preview

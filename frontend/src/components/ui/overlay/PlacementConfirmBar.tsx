@@ -63,23 +63,29 @@ const PlacementConfirmBar: React.FC<PlacementConfirmBarProps> = ({
   }
   const shownInfo = info ?? lastInfo.current;
 
-  if (!visible || !pendingTileSelection) {
+  if (!visible || gameState.isSpectator || !pendingTileSelection) {
     return null;
   }
 
+  const tileIcon = (
+    <GameIcon iconType={getTileIconType(pendingTileSelection.tileType)} size="medium" />
+  );
   if (!isCompact) {
     return (
       <div
         role="group"
         aria-label="Tile placement"
         aria-live="polite"
-        className={`pointer-events-none fixed top-[66px] left-1/2 max-w-[calc(100vw-32px)] -translate-x-1/2 game-panel game-panel-clipped game-window px-6 py-3 ${uiAnimationClass}`}
-        style={{ zIndex: Z_INDEX.TILE_PLACEMENT_PROMPT }}
+        className={`game-panel game-panel-clipped game-window pointer-events-none fixed left-1/2 flex -translate-x-1/2 items-center gap-2 px-6 py-3 ${uiAnimationClass}`}
+        style={{
+          top: "calc(max(58px, var(--hud-top-h)) + var(--safe-top) + 8px)",
+          zIndex: Z_INDEX.TILE_PLACEMENT_PROMPT,
+        }}
       >
-        <div className="flex items-center gap-2">
-          <span className="font-orbitron text-lg text-white tracking-wider-2xl">Place</span>
-          <GameIcon iconType={getTileIconType(pendingTileSelection.tileType)} size="medium" />
-        </div>
+        <span className="font-orbitron text-lg text-white tracking-wider">
+          Place {pendingTileSelection.tileType.replaceAll("-", " ")} tile
+        </span>
+        <span aria-hidden="true">{tileIcon}</span>
       </div>
     );
   }
@@ -100,7 +106,7 @@ const PlacementConfirmBar: React.FC<PlacementConfirmBarProps> = ({
       >
         <div className="flex items-center gap-2 shrink-0">
           <span className="font-orbitron text-sm text-white tracking-wider">Place</span>
-          <GameIcon iconType={getTileIconType(pendingTileSelection.tileType)} size="medium" />
+          {tileIcon}
         </div>
         <div
           className={`grid ${transitionClass} ${expanded ? "opacity-100" : "opacity-0"}`}

@@ -3,6 +3,8 @@ import GameIcon from "./GameIcon.tsx";
 
 export interface TileTooltipData {
   tileType: string;
+  /** Name of the occupying tile type from the backend's tile registry */
+  typeLabel?: string;
   displayName?: string;
   placedName?: string;
   ownerName?: string;
@@ -35,7 +37,7 @@ export function getTileInfoTitle(data: TileTooltipData): string {
   if (data.tileType === "empty" && !data.displayName) {
     return data.isOceanSpace ? "Ocean Space" : "Land Space";
   }
-  return data.displayName || TILE_TYPE_LABELS[data.tileType] || data.tileType;
+  return data.displayName || TILE_TYPE_LABELS[data.tileType] || data.typeLabel || data.tileType;
 }
 
 interface TileInfoContentProps {

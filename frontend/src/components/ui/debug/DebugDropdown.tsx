@@ -1,3 +1,4 @@
+import { useLayoutMode } from "@/hooks/useLayoutMode";
 import GameButton from "../buttons/GameButton";
 import FloatingWindow from "./FloatingWindow.tsx";
 import React, { useState, useEffect } from "react";
@@ -31,6 +32,7 @@ const DebugDropdown: React.FC<DebugDropdownProps> = ({
   changedPaths = new Set(),
   onOpenUIDebug,
 }) => {
+  const { isCompact } = useLayoutMode();
   const [activeItem, setActiveItem] = useState<ActiveItem>("game-state");
   const [playerSelection, setPlayerSelection] = useState<{
     gameId: string | null;
@@ -70,13 +72,7 @@ const DebugDropdown: React.FC<DebugDropdownProps> = ({
     return null;
   }
 
-  const isCommandItem = (item: ActiveItem) => item !== "game-state";
-  const contentOverflow = (item: ActiveItem) => {
-    if (item === "bots") {
-      return "hidden";
-    }
-    return isCommandItem(item) ? "visible" : "auto";
-  };
+  const contentOverflow = (item: ActiveItem) => (item === "bots" ? "hidden" : "auto");
 
   const renderContent = () => {
     if (activeItem === "game-state") {
@@ -118,13 +114,14 @@ const DebugDropdown: React.FC<DebugDropdownProps> = ({
   return (
     <FloatingWindow
       title="Admin Tools"
+      className="[&>div]:flex-1 [&>div]:overflow-hidden"
       onClose={onClose}
       onMouseDown={handleMouseDown}
       style={{
-        top: position.y,
+        top: isCompact ? 16 : position.y,
         left: position.x,
         width: WINDOW_WIDTH,
-        maxHeight: "70vh",
+        maxHeight: isCompact ? "calc(100dvh - 32px)" : "70dvh",
         zIndex: getZIndex(WINDOW_ID),
       }}
     >
@@ -142,13 +139,14 @@ const DebugDropdown: React.FC<DebugDropdownProps> = ({
         }}
       >
         <SidebarNav
+          compact={isCompact}
           activeItem={activeItem}
           onSelectItem={setActiveItem}
           developmentMode={gameState?.settings.developmentMode ?? false}
         />
 
         <div
-          className="debug-content-area"
+          className="debug-content-area min-h-0 [&>div]:shrink-0"
           style={{
             flex: 1,
             overflow: contentOverflow(activeItem),

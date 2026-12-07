@@ -249,4 +249,4 @@ const GameIcon: React.FC<GameIconProps> = ({
   return <span className="inline-flex items-center gap-1 shrink-0">{content}</span>;
 };
 
-export default GameIcon;
+export default React.memo(GameIcon);

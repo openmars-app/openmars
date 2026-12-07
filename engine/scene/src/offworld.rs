@@ -1,4 +1,4 @@
-//! Public visual inputs for ships and the authored orbital-station model.
+//! Public visual inputs for ships.
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -8,7 +8,6 @@ pub struct OffworldScene {
     pub fleets_enabled: bool,
     pub colonies: Vec<SceneColony>,
     pub fleets: Vec<SceneFleet>,
-    pub station: Option<SceneStation>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -17,6 +16,8 @@ pub struct OffworldScene {
 pub struct SceneColony {
     pub id: String,
     pub location: String,
+    #[serde(default)]
+    pub destination_body: Option<crate::view::BodyId>,
     pub traded_this_gen: bool,
     pub trader_id: Option<String>,
 }
@@ -28,16 +29,6 @@ pub struct SceneFleet {
     pub player_id: String,
     pub total: u32,
     pub available: u32,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "export-types", derive(ts_rs::TS))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct SceneStation {
-    pub name: String,
-    pub filled_seats: u32,
-    pub total_seats: u32,
-    pub completed: bool,
 }
 
 impl OffworldScene {
@@ -70,11 +61,7 @@ impl OffworldScene {
             }
             total += fleet.total;
         }
-        if total > 1024
-            || self.station.as_ref().is_some_and(|s| {
-                !bounded(&s.name) || s.total_seats > 256 || s.filled_seats > s.total_seats
-            })
-        {
+        if total > 1024 {
             return Err("Offworld scene exceeds renderer bounds");
         }
         Ok(())
@@ -90,6 +77,7 @@ mod tests {
             colonies: vec![SceneColony {
                 id: "titan".into(),
                 location: "venus".into(),
+                destination_body: Some(crate::view::BodyId::Venus),
                 traded_this_gen: true,
                 trader_id: Some("alice".into()),
             }],
@@ -98,12 +86,6 @@ mod tests {
                 total: 3,
                 available: 2,
             }],
-            station: Some(SceneStation {
-                name: "Orbital station".into(),
-                filled_seats: 2,
-                total_seats: 6,
-                completed: false,
-            }),
         }
     }
     #[test]
@@ -146,8 +128,5 @@ mod tests {
         s.colonies.push(s.colonies[0].clone());
         assert!(s.validate(&players).is_err());
         assert!(scene().validate(&[]).is_err());
-        let mut s = scene();
-        s.station.as_mut().unwrap().filled_seats = 7;
-        assert!(s.validate(&players).is_err());
     }
 }

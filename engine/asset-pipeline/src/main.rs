@@ -5,6 +5,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("environment") if args.len() == 3 => environment(&args[1..]),
+        Some("texture") if args.len() == 3 => {
+            if std::fs::metadata(&args[1])?.len() > 65536 { return Err("Texture request exceeds byte bound".into()); }
+            let request: texture_array::ImageRequest = serde_json::from_slice(&std::fs::read(&args[1])?)?;
+            std::fs::write(&args[2], texture_array::prepare_image(&request)?)?;
+            Ok(())
+        }
         Some("texture-array") if args.len() == 3 => {
             if std::fs::metadata(&args[1])?.len() > 65536 {
                 return Err("Texture array request exceeds byte bound".into());

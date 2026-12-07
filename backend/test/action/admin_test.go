@@ -2,6 +2,8 @@ package action_test
 
 import (
 	"context"
+	"openmars/internal/delivery/dto"
+	"reflect"
 	"testing"
 
 	"openmars/internal/action/admin"
@@ -565,12 +567,12 @@ func TestSetCorporation_NonCorporationCard(t *testing.T) {
 // --- StartTileSelection ---
 
 func TestStartTileSelection_Success(t *testing.T) {
-	testGame, repo, _, playerID, _ := testutil.SetupTwoPlayerGame(t)
+	testGame, repo, cardRegistry, playerID, _ := testutil.SetupTwoPlayerGame(t)
 	logger := testutil.TestLogger()
 	ctx := context.Background()
 
-	action := admin.NewStartTileSelectionAction(repo, logger)
-	err := action.Execute(ctx, testGame.ID(), playerID, board.TileTypeCity)
+	action := admin.NewStartTileSelectionAction(repo, cardRegistry, logger)
+	err := action.Execute(ctx, testGame.ID(), playerID, board.TileTypeCity, "")
 	testutil.AssertNoError(t, err, "StartTileSelection should succeed")
 
 	// Queue is auto-processed into a PendingTileSelection
@@ -588,12 +590,12 @@ func TestStartTileSelection_DifferentTileTypes(t *testing.T) {
 
 	for _, tileType := range tileTypes {
 		t.Run(tileType, func(t *testing.T) {
-			testGame, repo, _, playerID, _ := testutil.SetupTwoPlayerGame(t)
+			testGame, repo, cardRegistry, playerID, _ := testutil.SetupTwoPlayerGame(t)
 			logger := testutil.TestLogger()
 			ctx := context.Background()
 
-			action := admin.NewStartTileSelectionAction(repo, logger)
-			err := action.Execute(ctx, testGame.ID(), playerID, tileType)
+			action := admin.NewStartTileSelectionAction(repo, cardRegistry, logger)
+			err := action.Execute(ctx, testGame.ID(), playerID, tileType, "")
 			testutil.AssertNoError(t, err, "StartTileSelection should succeed for "+tileType)
 
 			selection := testGame.GetPendingTileSelection(playerID)
@@ -604,33 +606,83 @@ func TestStartTileSelection_DifferentTileTypes(t *testing.T) {
 }
 
 func TestStartTileSelection_InvalidTileType(t *testing.T) {
-	testGame, repo, _, playerID, _ := testutil.SetupTwoPlayerGame(t)
+	testGame, repo, cardRegistry, playerID, _ := testutil.SetupTwoPlayerGame(t)
 	logger := testutil.TestLogger()
 	ctx := context.Background()
 
-	action := admin.NewStartTileSelectionAction(repo, logger)
-	err := action.Execute(ctx, testGame.ID(), playerID, "invalid-tile-type")
+	action := admin.NewStartTileSelectionAction(repo, cardRegistry, logger)
+	err := action.Execute(ctx, testGame.ID(), playerID, "invalid-tile-type", "")
 	testutil.AssertErrorContains(t, err, "invalid tile type", "StartTileSelection should fail for invalid tile type")
 }
 
 func TestStartTileSelection_InvalidGame(t *testing.T) {
-	_, repo, _, _, _ := testutil.SetupTwoPlayerGame(t)
+	_, repo, cardRegistry, _, _ := testutil.SetupTwoPlayerGame(t)
 	logger := testutil.TestLogger()
 	ctx := context.Background()
 
-	action := admin.NewStartTileSelectionAction(repo, logger)
-	err := action.Execute(ctx, "nonexistent-game", "some-player", board.TileTypeCity)
+	action := admin.NewStartTileSelectionAction(repo, cardRegistry, logger)
+	err := action.Execute(ctx, "nonexistent-game", "some-player", board.TileTypeCity, "")
 	testutil.AssertErrorContains(t, err, "game not found", "StartTileSelection should fail for invalid game")
 }
 
 func TestStartTileSelection_InvalidPlayer(t *testing.T) {
-	testGame, repo, _, _, _ := testutil.SetupTwoPlayerGame(t)
+	testGame, repo, cardRegistry, _, _ := testutil.SetupTwoPlayerGame(t)
 	logger := testutil.TestLogger()
 	ctx := context.Background()
 
-	action := admin.NewStartTileSelectionAction(repo, logger)
-	err := action.Execute(ctx, testGame.ID(), "nonexistent-player", board.TileTypeCity)
+	action := admin.NewStartTileSelectionAction(repo, cardRegistry, logger)
+	err := action.Execute(ctx, testGame.ID(), "nonexistent-player", board.TileTypeCity, "")
 	testutil.AssertErrorContains(t, err, "player not found", "StartTileSelection should fail for invalid player")
+}
+
+func TestStartTileSelection_CardPresets(t *testing.T) {
+	g, repo, registry, playerID, _ := testutil.SetupTwoPlayerGame(t)
+	action := admin.NewStartTileSelectionAction(repo, registry, testutil.TestLogger())
+	presets := dto.ToPlaceableTileTypeDtos(registry, true)
+	found := map[string]bool{}
+	for _, preset := range presets {
+		if preset.CardID == "" {
+			continue
+		}
+		card, err := registry.GetByID(preset.CardID)
+		testutil.AssertNoError(t, err, "Preset card exists")
+		err = action.Execute(context.Background(), g.ID(), playerID, preset.Type, preset.CardID)
+		testutil.AssertNoError(t, err, "Preset starts selection")
+		selection := g.GetPendingTileSelection(playerID)
+		if selection == nil || selection.SourceCardID != preset.CardID || !reflect.DeepEqual(selection.Appearance, card.Style.Tiles[preset.Type]) {
+			t.Fatalf("%s did not preserve its authored appearance: %#v", preset.Label, selection)
+		}
+		// A preset is a visual placement, not a card play or purchase.
+		p, _ := g.GetPlayer(playerID)
+		if p.Hand().HasCard(card.ID) {
+			t.Fatalf("preset added %s to hand", card.Name)
+		}
+		if card.Name == "Research Outpost" && selection.Appearance.Cover != "none" {
+			t.Fatal("Research Outpost must remain open-air")
+		}
+		found[card.Name] = true
+	}
+	for _, name := range []string{"Capital", "Noctis City", "Research Outpost", "Cupola City", "Underground City", "Lava Tube Settlement"} {
+		if !found[name] {
+			t.Errorf("missing common tile preset %s", name)
+		}
+	}
+}
+
+func TestStartTileSelection_RejectsInvalidPresetWithoutChangingSelection(t *testing.T) {
+	g, repo, registry, playerID, _ := testutil.SetupTwoPlayerGame(t)
+	action := admin.NewStartTileSelectionAction(repo, registry, testutil.TestLogger())
+	ctx := context.Background()
+	testutil.AssertNoError(t, action.Execute(ctx, g.ID(), playerID, "city", ""), "Initial selection")
+	before := g.GetPendingTileSelection(playerID)
+	for _, cardID := range []string{"missing-card", testutil.CardID("Power Plant"), testutil.CardID("Natural Preserve")} {
+		if err := action.Execute(ctx, g.ID(), playerID, "city", cardID); err == nil {
+			t.Errorf("accepted invalid city preset %s", cardID)
+		}
+		if !reflect.DeepEqual(before, g.GetPendingTileSelection(playerID)) {
+			t.Fatal("rejected preset changed selection")
+		}
+	}
 }
 
 // --- Combined admin operations ---

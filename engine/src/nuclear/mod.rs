@@ -3,13 +3,13 @@ pub mod blast;
 pub mod blast_compositor;
 pub mod blast_geometry;
 pub mod blast_material;
-pub(crate) mod collapse;
 pub mod debris;
 pub mod debris_material;
 mod debris_scene;
 mod geometry;
 pub mod material;
 pub mod timeline;
+pub(crate) mod warm;
 use bevy::{
     camera::{
         RenderTarget,
@@ -50,12 +50,60 @@ const MAX_BYTES: usize = 64 * 1024 * 1024;
 // Includes all three source arrays, their final vertex layouts and conversion scratch.
 const BUILD_BYTES: usize = 4 * 1024 * 1024;
 const CPU_TURNS: usize = 16;
-const CPU_BUDGET: std::time::Duration = std::time::Duration::from_millis(4);
+const CPU_VERTICES: usize = 64;
+const CPU_BUDGET: std::time::Duration = std::time::Duration::from_micros(500);
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Spec {
     seed: u32,
-    source: [u8; 32],
+    source: GroundSignature,
     nearby: Vec<(Coordinate, bool)>,
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct GroundSignature {
+    base: [u8; 32],
+    patches: Vec<([i32; 2], [u8; 32])>,
+}
+fn ground_signature(snapshot: &LandscapeSnapshot, coordinate: Coordinate) -> GroundSignature {
+    use openmars_scene::geometry::{
+        AxialPoint,
+        terrain::{FIELD_STEP, PATCH_SIZE},
+    };
+    let projection = snapshot.projection();
+    let center = projection.hex_center(AxialPoint {
+        q: coordinate.0,
+        r: coordinate.1,
+    });
+    // Scorch ends at 0.193, debris at 0.195 plus its 0.009 footprint,
+    // with <=0.0045 centre offset and 0.0005 normal sampling on each side.
+    let angle = (0.21 / (projection.radius() + 0.01)).atan();
+    let maximum_angle = center.x.hypot(center.y) / projection.radius() + angle;
+    // Bound the inverse projection throughout the site's angular disc.
+    // A disc crossing the antipodal seam depends on the complete field.
+    let reach = if maximum_angle >= std::f64::consts::PI {
+        f64::INFINITY
+    } else {
+        projection.radius() * angle * (maximum_angle / maximum_angle.sin()).max(1.)
+            + FIELD_STEP * 2.
+    };
+    GroundSignature {
+        base: snapshot.base_identity(),
+        patches: snapshot
+            .patches()
+            .filter(|patch| {
+                let key = patch.key();
+                (f64::from(key[0]) * PATCH_SIZE - center.x <= reach)
+                    && ((f64::from(key[0]) + 1.) * PATCH_SIZE - center.x >= -reach)
+                    && (f64::from(key[1]) * PATCH_SIZE - center.y <= reach)
+                    && ((f64::from(key[1]) + 1.) * PATCH_SIZE - center.y >= -reach)
+            })
+            .map(|patch| (patch.key(), patch.signature()))
+            .collect(),
+    }
+}
+struct Wanted {
+    scene: Arc<SceneSnapshot>,
+    landscape: [u8; 32],
+    specs: Arc<BTreeMap<Coordinate, Spec>>,
 }
 pub struct Input {
     pub snapshot: Arc<LandscapeSnapshot>,
@@ -129,7 +177,9 @@ impl Building {
             }
             if self
                 .disc
-                .step(NonZeroUsize::new(256).unwrap(), |x, y| ground.sample(x, y))
+                .step(NonZeroUsize::new(CPU_VERTICES).unwrap(), |x, y| {
+                    ground.sample(x, y)
+                })
                 .map_err(|e| e.to_string())?
             {
                 let data = self.disc.take_ready().ok_or("Crater disc incomplete")?;
@@ -191,6 +241,7 @@ struct RetiredHighlight {
 #[derive(Resource, Default)]
 pub struct NuclearRuntime {
     plots: BTreeMap<Coordinate, Plot>,
+    wanted: Option<Wanted>,
     pending: BTreeMap<Coordinate, Plot>,
     building: Option<Building>,
     retired: Vec<Retired>,
@@ -256,7 +307,7 @@ fn desired(
                     "{}:{},{},{}",
                     scene.game_id, t.q, t.r, t.s
                 )),
-                source: snapshot.source_identity(),
+                source: ground_signature(snapshot, (t.q, t.r, t.s)),
                 nearby,
             },
         );
@@ -301,10 +352,20 @@ impl NuclearRuntime {
         device: &RenderDevice,
         queue: &RenderQueue,
     ) -> Result<(), String> {
-        let Some(scene) = world.resource::<crate::scene::SceneState>().0.as_ref() else {
+        let Some(scene) = world.resource::<crate::scene::SceneState>().0.clone() else {
             return Ok(());
         };
-        let wanted = desired(scene, &input.snapshot)?;
+        let identity = input.snapshot.source_identity();
+        if self.wanted.as_ref().is_none_or(|cached| {
+            !Arc::ptr_eq(&cached.scene, &scene) || cached.landscape != identity
+        }) {
+            self.wanted = Some(Wanted {
+                specs: Arc::new(desired(&scene, &input.snapshot)?),
+                scene,
+                landscape: identity,
+            });
+        }
+        let wanted = self.wanted.as_ref().unwrap().specs.clone();
         for c in self
             .plots
             .keys()
@@ -729,13 +790,10 @@ pub fn prepare_queued(
                     .iter()
                     .all(|h| materials.get(h.id().untyped()).is_some())
                 && materials.get(p.mask.id().untyped()).is_some()
-                && materials
-                    .get(p.debris_shared.material.id().untyped())
-                    .is_some()
-                && p.debris_shared
-                    .meshes
-                    .iter()
-                    .all(|h| meshes.get(h.id()).is_some())
+                && p.debris_shared.parts.iter().all(|(mesh, material, _)| {
+                    meshes.get(mesh.id()).is_some()
+                        && materials.get(material.id().untyped()).is_some()
+                })
             {
                 uploaded.insert(p.root);
             }
@@ -819,6 +877,60 @@ impl Plugin for NuclearPlugin {
 #[cfg(test)]
 mod cpu_tests {
     use super::*;
+    #[test]
+    fn crater_ground_identity_ignores_distant_edits_but_tracks_local_ground() {
+        use openmars_scene::{
+            geometry::BodyProjection,
+            landscape::{
+                BodyId, LandscapeBuilder, LandscapeInput, LandscapeKind, LandscapeSource,
+                PreparationState,
+            },
+        };
+        let build = |extra: Option<[i32; 3]>, seed| {
+            let mut builder = LandscapeBuilder::new();
+            let mut sources = vec![LandscapeSource {
+                protected: None,
+                coordinate: [0, 0, 0],
+                kind: LandscapeKind::Excluded,
+                seed: 0,
+            }];
+            if let Some(coordinate) = extra {
+                sources.push(LandscapeSource {
+                    protected: None,
+                    coordinate,
+                    kind: LandscapeKind::Greenery,
+                    seed: 0,
+                });
+            }
+            builder
+                .begin(
+                    LandscapeInput::new(BodyId::Mars, BodyProjection::MARS, 1, seed, None, sources)
+                        .unwrap(),
+                )
+                .unwrap();
+            while matches!(builder.state(), PreparationState::Preparing { .. }) {
+                builder.step(NonZeroUsize::new(1024).unwrap()).unwrap();
+            }
+            builder.take_ready().unwrap()
+        };
+        let bare = build(None, 37);
+        let distant = build(Some([4, 0, -4]), 37);
+        let nearby = build(Some([1, 0, -1]), 37);
+        let different_relief = build(None, 38);
+        assert_ne!(bare.source_identity(), distant.source_identity());
+        assert_eq!(
+            ground_signature(&bare, (0, 0, 0)),
+            ground_signature(&distant, (0, 0, 0))
+        );
+        assert_ne!(
+            ground_signature(&bare, (0, 0, 0)),
+            ground_signature(&nearby, (0, 0, 0))
+        );
+        assert_ne!(
+            ground_signature(&bare, (0, 0, 0)),
+            ground_signature(&different_relief, (0, 0, 0))
+        );
+    }
     fn preparing_world() -> World {
         use openmars_scene::{
             SceneTile,
@@ -838,10 +950,10 @@ mod cpu_tests {
                     37,
                     None,
                     vec![LandscapeSource {
+                        protected: None,
                         coordinate: [0, 0, 0],
                         kind: LandscapeKind::Excluded,
                         seed: 0,
-                        layout: None,
                     }],
                 )
                 .unwrap(),
@@ -858,7 +970,7 @@ mod cpu_tests {
             coordinate: (0, 0, 0),
             spec: Spec {
                 seed: 37,
-                source: snapshot.source_identity(),
+                source: ground_signature(&snapshot, (0, 0, 0)),
                 nearby: vec![((0, 0, 0), false)],
             },
             nearby: vec![frame.clone()],
@@ -903,7 +1015,7 @@ mod cpu_tests {
             offworld: Default::default(),
         };
         let mut world = World::new();
-        world.insert_resource(crate::scene::SceneState(Some(scene)));
+        world.insert_resource(crate::scene::SceneState(Some(std::sync::Arc::new(scene))));
         world.insert_resource(NuclearRuntime {
             building: Some(building),
             ..default()
@@ -919,12 +1031,15 @@ mod cpu_tests {
     fn bounded_geometry_finishes_without_a_device_or_completed_gpu_frame() {
         let mut world = preparing_world();
         let mut previous = 0;
-        for _ in 0..64 {
+        // A busy host may exhaust the time slice after the first quantum.
+        // Allow one call per quantum plus the three disc transitions, rather
+        // than requiring several turns to fit into each wall-clock slice.
+        for _ in 0..8256_usize.div_ceil(CPU_VERTICES) + 3 {
             advance_cpu(&mut world).unwrap();
             let runtime = world.resource::<NuclearRuntime>();
             let b = runtime.building.as_ref().unwrap();
             let completed = vertices(b);
-            assert!(completed >= previous && completed - previous <= CPU_TURNS * 256);
+            assert!(completed >= previous && completed - previous <= CPU_TURNS * CPU_VERTICES);
             previous = completed;
             assert!(runtime.plots.is_empty() && runtime.pending.is_empty());
             assert!(runtime.bytes() <= MAX_BYTES);
@@ -988,13 +1103,15 @@ mod cpu_tests {
                     .unwrap()
             ) > 0
         );
-        world
-            .resource_mut::<crate::scene::SceneState>()
-            .0
-            .as_mut()
-            .unwrap()
-            .tiles
-            .clear();
+        std::sync::Arc::make_mut(
+            world
+                .resource_mut::<crate::scene::SceneState>()
+                .0
+                .as_mut()
+                .unwrap(),
+        )
+        .tiles
+        .clear();
         advance_cpu(&mut world).unwrap();
         let runtime = world.resource::<NuclearRuntime>();
         assert!(

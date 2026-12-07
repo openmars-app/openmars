@@ -75,9 +75,13 @@ impl Engine {
                     "The browser could not access a graphics adapter for this renderer.",
                 )
             })?;
+        // Bloom renders into this float format, which WebGPU only allows as an optional feature.
+        let bloom_features = adapter.features() & wgpu::Features::RG11B10UFLOAT_RENDERABLE;
+        let bloom_available = cfg!(feature = "webgl2") || !bloom_features.is_empty();
         let (device, queue) = adapter
             .request_device(&wgpu::DeviceDescriptor {
                 label: Some("Open Mars engine"),
+                required_features: bloom_features,
                 required_limits: if cfg!(feature = "webgl2") {
                     wgpu::Limits::downlevel_webgl2_defaults().using_resolution(adapter.limits())
                 } else {
@@ -113,6 +117,12 @@ impl Engine {
         app.add_plugins(
             DefaultPlugins
                 .set(super::assets::plugin())
+                // Kit primitives bind their shared catalog materials. Uploading another
+                // StandardMaterial per GLB primitive material duplicates thousands of bindings.
+                .set(bevy::pbr::PbrPlugin {
+                    gltf_enable_standard_materials: false,
+                    ..default()
+                })
                 .disable::<bevy::anti_alias::AntiAliasPlugin>()
                 .set(WindowPlugin {
                     primary_window: None,
@@ -128,24 +138,21 @@ impl Engine {
         .add_plugins(super::terrain::TerrainMaterialPlugin)
         .add_plugins(super::labels::material::LabelMaterialPlugin)
         .add_plugins(super::terrain::bake::GroundBakePlugin)
-        .add_plugins(super::vegetation::materials::FoliageMaterialPlugin)
-        .add_plugins(super::structures::materials::StructureMaterialPlugin)
-        .add_plugins(super::structures::world_tree::WorldTreePlugin)
-        .add_plugins(super::structures::sites::SitePlugin)
-        .add_plugins(super::structures::special::SpecialPlugin)
-        .add_plugins(super::particles::ParticlePlugin)
         .add_plugins(super::nuclear::NuclearPlugin)
         .add_plugins(super::atmosphere::AtmospherePlugin)
-        .add_plugins(super::offworld::materials::OffworldMaterialPlugin)
+        .add_plugins(super::look::WorldLookPlugin)
+        .insert_resource(super::look::BloomAvailable(bloom_available))
         .add_plugins(super::sky::SkyPlugin)
         .add_plugins(super::space::material::SpaceMaterialPlugin)
-        .init_resource::<super::vegetation::FoliageRuntime>()
         .init_resource::<super::fauna::FaunaRuntime>()
-        .init_resource::<super::structures::texture_library::TextureLibrary>()
-        .init_resource::<super::structures::scene::StructureRuntime>()
         .add_plugins(super::transparent::TransparentOrderPlugin)
         .insert_resource(ClearColor(Color::BLACK))
         .init_resource::<super::scene::SceneState>()
+        .add_plugins(super::kit::cutout::CutoutPlugin)
+        .add_plugins(super::kit::effects::EffectPlugin)
+        .init_resource::<super::kit::library::KitLibrary>()
+        .init_resource::<super::kit::scene::KitRuntime>()
+        .init_resource::<super::kit::warm::KitWarm>()
         .init_resource::<super::menu::MenuState>()
         .init_resource::<super::menu::MenuRuntime>()
         .init_resource::<super::space::scene::CelestialRuntime>()
@@ -158,7 +165,14 @@ impl Engine {
         .init_resource::<super::scene::PresentationState>()
         .init_resource::<super::world::WorldView>()
         .init_resource::<super::graphics::GraphicsState>()
-        .add_systems(PreUpdate, super::graphics::antialiasing)
+        .add_systems(
+            PreUpdate,
+            (
+                super::graphics::antialiasing,
+                super::graphics::prepare_views,
+                super::atmosphere::standard::update_contact_maps,
+            ),
+        )
         .init_resource::<super::terrain::TerrainState>()
         .init_resource::<super::terrain::surface::SurfaceRuntime>()
         .init_resource::<super::terrain::grid::GridRuntime>()
@@ -241,16 +255,16 @@ impl Engine {
             self.app.cleanup();
             super::atmosphere::standard::initialize_highlights(self.app.world_mut());
             super::lighting::configure(&mut self.app);
-            if cfg!(feature = "webgl2") {
-                // A WebGL resize copy can overwrite newly uploaded indices.
-                // Fixed-size pools allocate another slab instead of copying a
-                // growing buffer. Preserve packing, geometry and instancing.
+            {
+                // Fixed slabs avoid large growth copies during placement and
+                // remain below every backend's actual buffer-size limit.
                 let mut mesh =
                     self.app
                         .sub_app_mut(RenderApp)
                         .world_mut()
                         .resource_mut::<bevy::render::mesh::allocator::MeshAllocatorSettings>();
                 mesh.max_slab_size = mesh.min_slab_size;
+                mesh.large_threshold = mesh.min_slab_size;
             }
             self.initialized = true;
             self.preparation = "Preparing scene";
@@ -258,7 +272,6 @@ impl Engine {
         super::menu::advance(self.app.world_mut(), delta_seconds).map_err(js_error)?;
         super::terrain::surface::advance_clock(self.app.world_mut(), delta_seconds)
             .map_err(js_error)?;
-        super::structures::texture_library::advance_cpu(self.app.world_mut()).map_err(js_error)?;
         super::nuclear::advance_cpu(self.app.world_mut()).map_err(js_error)?;
         if width == 0 || height == 0 {
             return Ok(false);
@@ -280,6 +293,11 @@ impl Engine {
         };
         if !admitted {
             return Ok(self.ready.load(Ordering::Relaxed));
+        }
+        // Clocks continue while the queue is full, but preparing hierarchies and
+        // LOD batches only helps when this callback can actually render them.
+        if super::kit::library::prepare_materials(self.app.world_mut()).map_err(js_error)? {
+            super::kit::scene::update(self.app.world_mut()).map_err(js_error)?;
         }
         let limit = self.device_limits.max_texture_dimension_2d;
         let width = width.min(limit);
@@ -334,18 +352,17 @@ impl Engine {
             self.config.format.add_srgb_suffix(),
         )
         .map_err(js_error)?;
+        super::kit::lod::prepare(&mut self.app);
+        super::kit::mesh_upload::prepare(&mut self.app).map_err(js_error)?;
+        super::kit::warm::prepare(&mut self.app);
+        super::kit::library::update_highlights(self.app.world_mut());
         super::lighting::prepare_environment(&mut self.app).map_err(js_error)?;
         super::labels::scene::prepare(&mut self.app).map_err(js_error)?;
         super::terrain::surface::apply_entry(self.app.world_mut());
-        super::structures::scene::apply_entry(self.app.world_mut());
-        super::structures::world_tree::apply_entry(self.app.world_mut());
-        super::structures::sites::apply_entry(self.app.world_mut());
-        super::structures::special::apply_entry(self.app.world_mut());
-        super::particles::apply_entry(self.app.world_mut());
         super::nuclear::apply_entry(self.app.world_mut());
-        super::graphics::prepare_views(self.app.world_mut());
         {
             let _span = self.profiler.span("native.app.update");
+            super::kit::effects::update(self.app.world_mut()).map_err(js_error)?;
             self.app.update();
         }
         if let Some(error) = self.app.world().get_resource::<RenderFailure>() {
@@ -442,83 +459,13 @@ impl Engine {
             .resource::<super::scene::SceneState>()
             .0
             .is_some()
-            && let Some(progress) = self
+            && !self
                 .app
                 .world()
-                .resource::<super::structures::texture_library::TextureLibrary>()
-                .progress()
+                .resource::<super::kit::scene::KitRuntime>()
+                .ready()
         {
-            return progress;
-        }
-        if self
-            .app
-            .world()
-            .resource::<super::scene::SceneState>()
-            .0
-            .is_some()
-            && let Some(progress) = self
-                .app
-                .world()
-                .resource::<super::vegetation::FoliageRuntime>()
-                .progress()
-        {
-            return progress;
-        }
-        if self
-            .app
-            .world()
-            .resource::<super::scene::SceneState>()
-            .0
-            .is_some()
-            && let Some(progress) = self
-                .app
-                .world()
-                .resource::<super::structures::scene::StructureRuntime>()
-                .progress()
-        {
-            return progress;
-        }
-        if self
-            .app
-            .world()
-            .resource::<super::scene::SceneState>()
-            .0
-            .is_some()
-            && let Some(progress) = self
-                .app
-                .world()
-                .resource::<super::structures::world_tree::WorldTreeRuntime>()
-                .progress()
-        {
-            return progress;
-        }
-        if self
-            .app
-            .world()
-            .resource::<super::scene::SceneState>()
-            .0
-            .is_some()
-            && let Some(progress) = self
-                .app
-                .world()
-                .resource::<super::structures::sites::SiteRuntime>()
-                .progress()
-        {
-            return progress;
-        }
-        if self
-            .app
-            .world()
-            .resource::<super::scene::SceneState>()
-            .0
-            .is_some()
-            && let Some(progress) = self
-                .app
-                .world()
-                .resource::<super::structures::special::SpecialRuntime>()
-                .progress()
-        {
-            return progress;
+            return "Preparing authored tile models".into();
         }
         if self
             .app
@@ -530,20 +477,6 @@ impl Engine {
                 .app
                 .world()
                 .resource::<super::nuclear::NuclearRuntime>()
-                .progress()
-        {
-            return progress;
-        }
-        if self
-            .app
-            .world()
-            .resource::<super::scene::SceneState>()
-            .0
-            .is_some()
-            && let Some(progress) = self
-                .app
-                .world()
-                .resource::<super::particles::ParticleRuntime>()
                 .progress()
         {
             return progress;
@@ -604,6 +537,24 @@ impl Engine {
         self.profiler.drain(max_events)
     }
 
+    pub fn layout_catalog(&self) -> Result<String, JsValue> {
+        serde_json::to_string(
+            &self
+                .app
+                .world()
+                .resource::<super::kit::library::KitLibrary>()
+                .catalog
+                .as_deref(),
+        )
+        .map_err(js_error)
+    }
+    pub fn layout_request(&mut self) -> String {
+        super::kit::preparation::request(self.app.world_mut())
+    }
+    pub fn accept_layout(&mut self, json: &str) -> Result<(), JsValue> {
+        super::kit::preparation::accept(self.app.world_mut(), json).map_err(js_error)
+    }
+
     pub fn take_sounds(&mut self) -> String {
         serde_json::to_string(
             &self
@@ -653,17 +604,15 @@ impl Engine {
             scene.validate().map_err(js_error)?;
         }
         let previous = &self.app.world().resource::<super::scene::SceneState>().0;
-        let identity = |value: &Option<openmars_scene::SceneSnapshot>| {
-            value
-                .as_ref()
-                .map(|s| (s.game_id.clone(), s.map_id.clone()))
+        let identity = |value: Option<&openmars_scene::SceneSnapshot>| {
+            value.map(|s| (s.game_id.clone(), s.map_id.clone()))
         };
-        let replaced = identity(previous) != identity(&next);
+        let replaced = identity(previous.as_deref()) != identity(next.as_ref());
         let resync = settled && next.is_some();
-        if previous != &next {
+        if previous.as_deref() != next.as_ref() {
             self.app
                 .world_mut()
-                .insert_resource(super::scene::SceneState(next));
+                .insert_resource(super::scene::SceneState(next.map(std::sync::Arc::new)));
         }
         if replaced {
             let view = if self
@@ -796,6 +745,10 @@ impl Engine {
     pub fn menu_pointer(&mut self, x: f32, y: f32) -> Result<(), JsValue> {
         super::menu::pointer(self.app.world_mut(), x, y).map_err(js_error)
     }
+    pub fn detail_demand(&self) -> String {
+        serde_json::to_string(&super::assets::detail_demand(self.app.world()))
+            .expect("texture demand")
+    }
     pub fn asset_demand(&self) -> String {
         serde_json::to_string(&super::assets::demand(self.app.world()))
             .expect("Asset requests serialize")
@@ -871,11 +824,7 @@ impl Engine {
             let home = super::space::config::home(view.focus);
             view.yaw = home.theta as f32;
             view.pitch = (std::f64::consts::FRAC_PI_2 - home.phi) as f32;
-            view.distance = if view.focus == openmars_scene::view::FocusTarget::default() {
-                6.8
-            } else {
-                home.radius as f32
-            };
+            view.distance = home.radius as f32;
         } else {
             view.yaw = (view.yaw + yaw).rem_euclid(std::f32::consts::TAU);
             view.pitch = (view.pitch + pitch).clamp(-1.4835298, 1.4835298);
@@ -957,7 +906,7 @@ impl Engine {
             serde_json::json!({"id":tile.0.id,"entity":entity.to_string(),"occupant":tile.0.occupant,"point":point})
         }).collect();
         let terrain = world.resource::<super::terrain::surface::SurfaceRuntime>();
-        serde_json::json!({"entry":world.resource::<super::entry::WorldEntrance>().diagnostics(),"entryActors":super::entry::actors(world),"boardReady":super::assets::board_ready(world),"labels":world.resource::<super::labels::scene::LabelRuntime>().diagnostics(world),"offworld":world.resource::<super::offworld::scene::OffworldRuntime>().diagnostics(world),"celestialGrids":world.resource::<super::terrain::grid::GridRuntime>().diagnostics(world,camera.as_ref().map(|(c,t)|(c,t)),scale),"space":world.resource::<super::space::scene::CelestialRuntime>().diagnostics(camera.as_ref().map(|(c,t)|(c,t)),scale),"graphics":world.resource::<super::graphics::GraphicsState>().0,"focus":super::assets::focus(world),"menu":world.resource::<super::menu::MenuRuntime>().diagnostics(),"lighting":lighting,"atmosphere":world.resource::<super::atmosphere::AtmosphereRuntime>().diagnostics(),"audio":world.resource::<super::presentation::SoundRuntime>().diagnostics(),"nuclearDebris":world.resource::<super::nuclear::NuclearRuntime>().debris_poses(world),"blast":world.resource::<super::nuclear::blast::BlastRuntime>().diagnostics(world),"vegetationPoses":world.resource::<super::vegetation::FoliageRuntime>().poses(world),"nuclearTimeline":world.resource::<super::nuclear::timeline::Timeline>().diagnostics(),"craters":world.resource::<super::nuclear::NuclearRuntime>().diagnostics(),"specialSurfaces":world.resource::<super::structures::special::SpecialRuntime>().diagnostics(),"worksites":world.resource::<super::structures::sites::SiteRuntime>().diagnostics(),"step":terrain.step(),"settling":world.resource::<super::scene::PresentationState>().settling,"worldTrees":world.resource::<super::structures::world_tree::WorldTreeRuntime>().diagnostics(),"vegetation":world.resource::<super::vegetation::FoliageRuntime>().diagnostics(),"structures":world.resource::<super::structures::scene::StructureRuntime>().diagnostics(),"camera":camera_state,"tiles":tiles,"terrain":{"revision":terrain.revision(),"transitioning":terrain.transitioning()}}).to_string()
+        serde_json::json!({"kit":world.resource::<super::kit::scene::KitRuntime>().diagnostics(),"entry":world.resource::<super::entry::WorldEntrance>().diagnostics(),"entryActors":super::entry::actors(world),"boardReady":super::assets::board_ready(world),"labels":world.resource::<super::labels::scene::LabelRuntime>().diagnostics(world),"offworld":world.resource::<super::offworld::scene::OffworldRuntime>().diagnostics(world),"celestialGrids":world.resource::<super::terrain::grid::GridRuntime>().diagnostics(world,camera.as_ref().map(|(c,t)|(c,t)),scale),"space":world.resource::<super::space::scene::CelestialRuntime>().diagnostics(camera.as_ref().map(|(c,t)|(c,t)),scale),"graphics":world.resource::<super::graphics::GraphicsState>().0,"focus":super::assets::focus(world),"menu":world.resource::<super::menu::MenuRuntime>().diagnostics(),"lighting":lighting,"atmosphere":world.resource::<super::atmosphere::AtmosphereRuntime>().diagnostics(),"nuclearDebris":world.resource::<super::nuclear::NuclearRuntime>().debris_poses(world),"blast":world.resource::<super::nuclear::blast::BlastRuntime>().diagnostics(world),"nuclearTimeline":world.resource::<super::nuclear::timeline::Timeline>().diagnostics(),"craters":world.resource::<super::nuclear::NuclearRuntime>().diagnostics(),"step":terrain.step(),"settling":world.resource::<super::scene::PresentationState>().settling,"camera":camera_state,"tiles":tiles,"terrain":{"revision":terrain.revision(),"transitioning":terrain.transitioning()}}).to_string()
     }
 
     pub fn install_asset(
@@ -968,6 +917,23 @@ impl Engine {
         bytes: Vec<u8>,
     ) -> Result<(), JsValue> {
         super::assets::install(self.app.world_mut(), request, id, filename, bytes).map_err(js_error)
+    }
+
+    pub fn finish_kit_assets(&mut self) -> Result<(), JsValue> {
+        self.app
+            .world_mut()
+            .resource_mut::<super::kit::library::KitLibrary>()
+            .finish()
+            .map_err(js_error)
+    }
+
+    pub fn install_kit_asset(
+        &mut self,
+        id: &str,
+        filename: &str,
+        bytes: Vec<u8>,
+    ) -> Result<(), JsValue> {
+        super::kit::library::install(self.app.world_mut(), id, filename, bytes).map_err(js_error)
     }
 
     /// Diagnostic ownership counters for repeated scene loads and performance tools.
@@ -986,35 +952,27 @@ impl Engine {
             .iter(self.app.world())
             .filter(|camera| camera.is_active)
             .count();
+        let mut role_query = self.app.world_mut().query::<(
+            &bevy::mesh::MeshTag,
+            &Mesh3d,
+            Option<&bevy::gltf::GltfMaterialName>,
+            Option<&ChildOf>,
+        )>();
         let world = self.app.world();
         let render = self.app.sub_app(RenderApp).world();
         let arrays = super::assets::array_stats(world, render);
+        let (encoded_kit_bytes, released_kit_bytes) = super::assets::kit_encoded_stats(world);
         let terrain = world.resource::<super::terrain::surface::SurfaceRuntime>();
-        let (shade_buffers, shade_revision, shade_shapes, shade_draws) = world
-            .resource::<super::vegetation::FoliageRuntime>()
-            .shade_stats();
-        let structures = world.resource::<super::structures::texture_library::TextureLibrary>();
-        let foliage = serde_json::json!({
-            "structureTextureImages": structures.images(),
-            "structureTexturesPrepared": structures.prepared(),
-            "structureTextureCpuBytes": structures.pending_cpu_bytes(),
-            "structureTextureCpuSteps": structures.cpu_steps,
-            "structureTextureMipDraws": structures.mip_draws,
-            "shadeBuffers":shade_buffers,"shadeRevision":shade_revision,"shadeShapes":shade_shapes,"shadeDraws":shade_draws,
-            "foliageModels": world.resource::<super::vegetation::FoliageRuntime>().variants(),
-            "foliagePlants": world.resource::<super::vegetation::FoliageRuntime>().plants(),
-            "foliageTextures": world.resource::<super::vegetation::FoliageRuntime>().textures(),
-            "foliageVertices": world.resource::<super::vegetation::FoliageRuntime>().mesh_vertices(),
-            "foliageIndices": world.resource::<super::vegetation::FoliageRuntime>().mesh_indices(),
-            "foliageUniforms": world.resource::<super::vegetation::FoliageRuntime>().uniforms(),
-            "foliageUniformWrites": world.resource::<super::vegetation::FoliageRuntime>().uniform_writes,
-            "foliageRetiredUniforms": world.resource::<super::vegetation::FoliageRuntime>().retired_uniforms,
-            "foliageMipDraws": world.resource::<super::vegetation::FoliageRuntime>().mip_draws,
-            "foliageSpawns": world.resource::<super::vegetation::FoliageRuntime>().spawns,
-        });
+        let pending_pipelines=render.resource::<PipelineCache>().pipelines().filter(|pipeline|!matches!(pipeline.state,CachedPipelineState::Ok(_))).take(16).map(|pipeline| {
+                let (label,shaders)=match &pipeline.descriptor {
+                    bevy::render::render_resource::PipelineDescriptor::RenderPipelineDescriptor(d)=>(d.label.clone(),std::iter::once(&d.vertex.shader).chain(d.fragment.as_ref().map(|f|&f.shader)).collect::<Vec<_>>()),
+                    _=>(None,Vec::new()),
+                };
+                serde_json::json!({"label":label,"state":format!("{:?}",pipeline.state),"shaders":shaders.into_iter().map(|h|world.resource::<Assets<bevy::shader::Shader>>().get(h).map(|shader|serde_json::json!({"path":shader.path,"imports":shader.imports.iter().map(|v|format!("{v:?}")).collect::<Vec<_>>()}))).collect::<Vec<_>>()})
+            }).collect::<Vec<_>>();
         let mut stats = serde_json::json!({
             "fauna":world.resource::<super::fauna::FaunaRuntime>().diagnostics(world,render),
-            "structures":world.resource::<super::structures::scene::StructureRuntime>().diagnostics(),
+            "kit":world.resource::<super::kit::scene::KitRuntime>().diagnostics(),
             "bakeUniforms": world.resource::<super::terrain::bake::BakeRuntime>().uniforms(),
             "bakeValid": u32::from(world.resource::<super::terrain::bake::BakeRuntime>().valid()),
             "bakeRevision": world.resource::<super::terrain::bake::BakeRuntime>().revision(),
@@ -1052,8 +1010,33 @@ impl Engine {
             "materials": super::assets::material_count(world),
             "gpuMeshes": render.get_resource::<bevy::render::render_asset::RenderAssets<bevy::render::mesh::RenderMesh>>().map_or(0, |assets| assets.iter().count()),
             "gpuImages": render.get_resource::<bevy::render::render_asset::RenderAssets<bevy::render::texture::GpuImage>>().map_or(0, |assets| assets.iter().count()),
+            "pendingPipelines": pending_pipelines,
             "gpuMaterials": render.get_resource::<bevy::render::erased_render_asset::ErasedRenderAssets<bevy::pbr::PreparedMaterial>>().map_or(0, |assets| assets.iter().count()),
         });
+        stats["encodedKitBytes"] = serde_json::json!(encoded_kit_bytes);
+        stats["releasedKitBytes"] = serde_json::json!(released_kit_bytes);
+        stats["kitBufferPool"] = super::kit::mesh_upload::pool_stats(&self.app);
+        if self.profiler.enabled() {
+            // Opt-in capture only: expose the actual specialization defines so
+            // first-use stalls can be matched against loading-time warm draws.
+            let cache = render.resource::<bevy::render::render_resource::PipelineCache>();
+            stats["pipelineSpecializations"] = serde_json::json!(cache
+                .pipelines()
+                .take(256)
+                .filter_map(|pipeline| {
+                    let bevy::render::render_resource::PipelineDescriptor::RenderPipelineDescriptor(descriptor) = &pipeline.descriptor else {
+                        return None;
+                    };
+                    Some(serde_json::json!({
+                        "label": descriptor.label,
+                        "vertex": descriptor.vertex.shader.id().to_string(),
+                        "vertexDefs": descriptor.vertex.shader_defs,
+                        "fragment": descriptor.fragment.as_ref().map(|f| f.shader.id().to_string()),
+                        "fragmentDefs": descriptor.fragment.as_ref().map(|f| &f.shader_defs),
+                    }))
+                })
+                .collect::<Vec<_>>());
+        }
         stats["bakeViewMeasurements"] = serde_json::json!(
             world
                 .resource::<super::terrain::bake::BakeRuntime>()
@@ -1084,26 +1067,28 @@ impl Engine {
             .resource::<super::nuclear::NuclearRuntime>()
             .diagnostics();
         stats["particles"] = world
-            .resource::<super::particles::ParticleRuntime>()
-            .diagnostics(world);
-        stats["specialSurfaces"] = world
-            .resource::<super::structures::special::SpecialRuntime>()
-            .diagnostics();
-        stats["worksites"] = world
-            .resource::<super::structures::sites::SiteRuntime>()
-            .diagnostics();
-        stats["worldTrees"] = world
-            .resource::<super::structures::world_tree::WorldTreeRuntime>()
+            .resource::<super::kit::effects::Effects>()
             .diagnostics();
         stats["reducedMotion"] =
             serde_json::json!(world.resource::<super::scene::MotionPreference>().0);
+        let mut roles = std::collections::BTreeMap::<u32, usize>::new();
+        let mut terrain_materials = Vec::new();
+        for (tag, mesh, name, parent) in role_query.iter(world) {
+            *roles.entry(tag.value).or_default() += 1;
+            if matches!(tag.value & 255, 8..=10) && terrain_materials.len() < 64 {
+                terrain_materials.push(serde_json::json!({
+                    "role":tag.value,
+                    "material":name.map(|n|&n.0),
+                    "node":parent.and_then(|p|world.get::<Name>(p.parent())).map(Name::as_str),
+                    "vertexColors":world.resource::<Assets<Mesh>>().get(&mesh.0)
+                        .is_some_and(|m|m.contains_attribute(Mesh::ATTRIBUTE_COLOR)),
+                }));
+            }
+        }
+        stats["kitMaterialRoles"] = serde_json::json!({"counts":roles,"terrain":terrain_materials});
         stats["motionStep"] = serde_json::json!(terrain.motion_step());
         stats["settling"] =
             serde_json::json!(world.resource::<super::scene::PresentationState>().settling);
-        stats
-            .as_object_mut()
-            .unwrap()
-            .extend(foliage.as_object().unwrap().clone());
         stats.to_string()
     }
 

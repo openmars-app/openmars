@@ -314,6 +314,7 @@ export interface SetGlobalParamsAdminCommand {
  * StartTileSelectionAdminCommand represents starting tile selection for testing
  */
 export interface StartTileSelectionAdminCommand {
+  cardId?: string;
   playerId: string;
   tileType: string;
 }
@@ -1698,6 +1699,7 @@ export interface ChatMessageDto {
  * PlaceableTileTypeDto represents a tile type available for placement in the demo tile picker
  */
 export interface PlaceableTileTypeDto {
+  cardId?: string;
   type: string;
   label: string;
   group: string;
@@ -1729,6 +1731,7 @@ export interface InitPhaseDto {
  * ColonyDto represents a colony in the game
  */
 export interface ColonyDto {
+  destinationBody?: string;
   active: boolean;
   id: string;
   name: string;
@@ -1847,7 +1850,6 @@ export interface TileBonusDto {
  */
 export interface TileOccupantDto {
   displayName?: string;
-  visual?: TileVisualDto;
   type: string;
   tags: string[];
 }
@@ -1855,6 +1857,7 @@ export interface TileOccupantDto {
  * TileDto represents a single hexagonal tile on the game board
  */
 export interface TileDto {
+  visual?: TileVisualDto;
   coordinates: HexPositionDto;
   tags: string[];
   type: string;
@@ -2065,38 +2068,40 @@ export interface GenerationalEventRequirementDto {
   count?: MinMaxValueDto;
   target?: TargetType;
 }
-/**
- * StructureStyleRequestDto contains optional visual requests, independent of placement rules.
- */
-export interface StructureStyleRequestDto {
-  plan?: "clustered" | "radial" | "grid" | "courtyard";
-  density?: "sparse" | "balanced" | "dense";
-  heights?: "low" | "mixed" | "tall";
-  ground?: "level" | "recessed";
-  exposure?: "surface" | "mostly-buried";
-  perimeter?: "open" | "low-wall" | "high-wall";
-  cover?: "none" | "dome" | "flat-glass";
-  landmark?: "none" | "hall" | "observatory" | "factory" | "globe" | "headquarters";
-  connections?: "paths" | "skybridges" | "enclosed";
-  landscaping?: "sparse" | "parks" | "lush";
-  lighting?: "normal" | "bright";
-  perimeterRoad?: "none" | "ring";
+export interface TileAppearanceRequestDto {
+  kind: string;
+  site?: string;
+  use?: string;
+  plan?: string;
+  density?: string;
+  heights?: string;
+  cover?: string;
+  perimeter?: TilePerimeterRequestDto;
+  connections?: string;
+  landscaping?: string;
+  lighting?: string;
+  perimeterRoad?: string;
+  parts?: TilePartRequestDto[];
+}
+export interface TilePerimeterRequestDto {
+  kind: string;
+  style?: string;
   entranceMin?: number /* int */;
   entranceMax?: number /* int */;
-  details?: string[];
+  entranceMode?: string;
 }
-/**
- * CardStyleDto contains card tile appearance requests.
- */
+export interface TilePartRequestDto {
+  kind: string;
+  use?: string;
+  construction?: string;
+  count: number /* int */;
+}
 export interface CardStyleDto {
-  tile?: StructureStyleRequestDto;
+  tiles?: { [key: string]: TileAppearanceRequestDto | undefined };
 }
-/**
- * TileVisualDto is the stable visual input shared by every viewer.
- */
 export interface TileVisualDto {
   seed: number /* uint32 */;
-  structure?: StructureStyleRequestDto;
+  request: TileAppearanceRequestDto;
 }
 /**
  * CopyConditionDto describes the source and scope of a copy operation.

@@ -1,5 +1,5 @@
 //! Validated atmosphere profiles and projected visibility, shared by GPU backends.
-pub const MAX_BODIES: usize = 16;
+pub const MAX_BODIES: usize = 20;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Profile {
     pub color: [f64; 3],

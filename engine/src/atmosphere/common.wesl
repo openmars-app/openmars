@@ -1,7 +1,7 @@
 import bevy_pbr::render::{pbr_types::PbrInput,mesh_view_bindings::view,pbr_lighting as lighting,pbr_functions::{main_pass_post_lighting_processing,calculate_diffuse_color,calculate_F0_dielectric}};
 struct AtmosphereUniform {
- bodies:array<vec4<f32>,16>,colors:array<vec4<f32>,16>,shadows:array<vec4<f32>,16>,profiles:array<vec4<f32>,16>,
- sun:vec4<f32>,sun_color:vec4<f32>,lighting:vec4<f32>,metadata:vec4<u32>
+ bodies:array<vec4<f32>,20>,colors:array<vec4<f32>,20>,shadows:array<vec4<f32>,20>,profiles:array<vec4<f32>,20>,
+ sun:vec4<f32>,sun_color:vec4<f32>,lighting:vec4<f32>,metadata:vec4<u32>,display:vec4<f32>,contact_bounds:vec4<f32>
 }
 @group(3) @binding(31) var<uniform> atmosphere:AtmosphereUniform;
 fn source_aces(color:vec3<f32>)->vec3<f32> {
@@ -15,14 +15,14 @@ fn source_linear(c:vec3<f32>)->vec3<f32> {return select(c*0.0773993808,pow(max(c
 // Profiles contain actual light/visibility-scaled intensity. Colors are linear.
 fn apply_haze(color:vec3<f32>,world:vec3<f32>,surface_normal:vec3<f32>,camera:vec3<f32>,linear_color:bool)->vec3<f32> {
  var result=color;
- for(var i=0u;i<min(atmosphere.metadata.x,16u);i++) {
+ for(var i=0u;i<min(atmosphere.metadata.x,20u);i++) {
   let body=atmosphere.bodies[i];let profile=atmosphere.profiles[i];
   if profile.y<=0.0||atmosphere.colors[i].w<0.5 {continue;}
   let offset=world-body.xyz;var height=length(offset)/body.w-1.0;
   if height>profile.x||height< -0.5 {continue;}
   var normal=normalize(offset);
   if profile.w>0.5&&linear_color {normal=normalize(surface_normal);height=0.0;}
-  let sun=normalize(atmosphere.sun.xyz-body.xyz);let key=normalize(sun*0.45+vec3<f32>(0.0,0.9,0.0));
+  let sun=normalize(atmosphere.sun.xyz-body.xyz);let key=sun; // warm scattering follows the sun, never a fixed up direction
   let warmth=smoothstep(-0.35,0.65,dot(normal,key));let daylight=0.28+0.72*smoothstep(-0.25,0.65,dot(normal,sun));
   let facing=clamp(dot(normal,normalize(camera-world)),0.0,1.0);let path=0.65*pow(1.0-facing,2.2)+0.01*warmth*warmth;
   let altitude=max(height,0.0)/profile.x;let fade=exp(-2.0*altitude)*(1.0-smoothstep(0.6,1.0,altitude));
@@ -92,7 +92,8 @@ fn source_direct(pbr:PbrInput)->vec3<f32> {
  // Actual point direction per fragment, without inverse-square attenuation.
  let sun=normalize(atmosphere.sun.xyz-pbr.world_position.xyz);
  let primary=source_directional(&input,sun)*atmosphere.sun_color.rgb;
- let fill=source_directional(&input,vec3<f32>(0.0,1.0,0.0))*source_linear(vec3<f32>(255.0,241.0,212.0)/255.0)*3.2;
+ // Authored studio fill from straight above; sun_color.w scales it and zero leaves the sun alone.
+ let fill=source_directional(&input,vec3<f32>(0.0,1.0,0.0))*source_linear(vec3<f32>(255.0,241.0,212.0)/255.0)*3.2*atmosphere.sun_color.w;
  return (primary+fill)*atmosphere.sun.w*pbr.directional_shadow_factor;
 }
 // Native lighting provides IBL and emissive; direct lights and the source
@@ -102,15 +103,6 @@ fn source_light(pbr:PbrInput,lit:vec4<f32>)->vec4<f32> {
  return vec4<f32>(lit.rgb+source_direct(pbr)+diffuse*source_ambient(pbr.N),lit.a);
 }
 fn source_pbr(pbr:PbrInput,lit:vec4<f32>)->vec4<f32> {return source_finish(pbr,source_light(pbr,lit));}
-// The source foliage is MeshLambertMaterial: exact nonattenuating point light,
-// directional fill, hemisphere, ambient and mapped emissive, without PBR IBL.
-fn source_lambert(pbr:PbrInput)->vec4<f32> {
- let sun=normalize(atmosphere.sun.xyz-pbr.world_position.xyz);
- let direct=atmosphere.sun_color.rgb*max(dot(pbr.N,sun),0.0)*atmosphere.sun.w;
- let fill=source_linear(vec3<f32>(255.0,241.0,212.0)/255.0)*max(pbr.N.y,0.0)*atmosphere.sun.w*3.2;
- let diffuse=pbr.material.base_color.rgb/3.141592653589793;
- return source_finish(pbr,vec4<f32>(diffuse*(direct+fill+source_ambient(pbr.N))*pbr.diffuse_occlusion+pbr.material.emissive.rgb,pbr.material.base_color.a));
-}
 // Custom source ShaderMaterials already emit display RGB; preserve that path.
 fn source_display(color:vec3<f32>,world:vec3<f32>,normal:vec3<f32>)->vec3<f32> {
  return source_linear(apply_haze(color,world,normal,view.world_position,false));

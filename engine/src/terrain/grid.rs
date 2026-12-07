@@ -10,7 +10,7 @@ use openmars_scene::{
     geometry::{AxialPoint, BodyProjection},
     highlights::tangent_basis,
 };
-use std::{collections::BTreeMap, ops::Range};
+use std::{collections::BTreeMap, ops::Range, sync::Arc};
 fn error(message: &str) -> String {
     message.into()
 }
@@ -89,7 +89,13 @@ impl GridTile {
                 | "natural-preserve-tile"
                 | "world-tree-tile"
                 | "mohole-tile"
-        ) || tile.visual.as_ref().is_some_and(|v| v.structure.is_some());
+        ) || tile.visual.as_ref().is_some_and(|v| {
+            matches!(
+                v.request.kind,
+                openmars_scene::tile_appearance::TileKind::Settlement
+                    | openmars_scene::tile_appearance::TileKind::Site
+            )
+        });
         // Only the original generic special branch retains its flat .7-opacity
         // purple hex. Authored layers never receive a replacement proxy solid.
         let alpha = if kind == "empty" {
@@ -130,12 +136,20 @@ fn linear_hex(hex: u32) -> [f32; 3] {
 
 #[derive(Default)]
 struct Builder {
+    // One builder belongs to one projection; every primitive of a tile shares
+    // its centre and tangent frame instead of projecting it per vertex.
+    frames: BTreeMap<AxialPoint, ProjectedFrame>,
     positions: Vec<[f32; 3]>,
     normals: Vec<[f32; 3]>,
     uv: Vec<[f32; 2]>,
     cells: Vec<[f32; 2]>,
     colors: Vec<[f32; 4]>,
     indices: Vec<u32>,
+}
+struct ProjectedFrame {
+    center: [f64; 3],
+    tangent: [f64; 3],
+    bitangent: [f64; 3],
 }
 impl Builder {
     fn vertex(
@@ -146,14 +160,32 @@ impl Builder {
         z: f64,
         color: [f32; 4],
     ) -> Result<u32, String> {
-        let center = projection
-            .project(projection.hex_center(tile.coordinate), 0.0)
-            .map_err(|_| error("grid center projection"))?;
-        let n = center.map(|x| x / projection.radius());
-        let (x, y) = tangent_basis(n);
-        let v = std::array::from_fn::<_, 3, _>(|i| center[i] + x[i] * p[0] + y[i] * p[1]);
-        let len = v[0].hypot(v[1]).hypot(v[2]);
-        let normal = v.map(|v| v / len);
+        let frame = match self.frames.entry(tile.coordinate) {
+            std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
+            std::collections::btree_map::Entry::Vacant(entry) => {
+                let center = projection
+                    .project(projection.hex_center(tile.coordinate), 0.0)
+                    .map_err(|_| error("grid center projection"))?;
+                let (tangent, bitangent) = tangent_basis(center.map(|x| x / projection.radius()));
+                entry.insert(ProjectedFrame {
+                    center,
+                    tangent,
+                    bitangent,
+                })
+            }
+        };
+        let v = std::array::from_fn::<_, 3, _>(|i| {
+            frame.center[i] + frame.tangent[i] * p[0] + frame.bitangent[i] * p[1]
+        });
+        // Scaling keeps the normalization safe at both tiny and large radii,
+        // without the software FMA path used by chained f64 hypot on WASM.
+        let scale = v.into_iter().map(f64::abs).fold(0., f64::max);
+        let scaled = v.map(|v| v / scale);
+        let inverse_length =
+            (scaled[0] * scaled[0] + scaled[1] * scaled[1] + scaled[2] * scaled[2])
+                .sqrt()
+                .recip();
+        let normal = scaled.map(|v| v * inverse_length);
         let id = self.positions.len() as u32;
         self.positions
             .push(normal.map(|n| (n * (projection.radius() + z)) as f32));
@@ -258,6 +290,8 @@ fn corner(i: u32) -> [f64; 2] {
     let a = std::f64::consts::FRAC_PI_2 + f64::from(i % 6) * std::f64::consts::TAU / 6.0;
     [a.cos(), a.sin()]
 }
+/// Fill mode of a slab that shows nothing but its tile's highlight.
+const HIGHLIGHT_SLAB: f32 = 6.0;
 fn grid_mesh(
     projection: BodyProjection,
     tiles: &[GridTile],
@@ -274,6 +308,10 @@ fn grid_mesh(
                 0.166,
                 [0.0; 2],
             )?;
+        }
+        if t.fill[3] <= 0.0 {
+            // Unfilled tiles still need a slab at tile height to carry their highlight.
+            b.fill(projection, t, HIGHLIGHT_SLAB, [0.0; 3], 0.166, [0.0; 2])?;
         }
         if !t.ocean {
             let vertices = b.ring(projection, t)?;
@@ -339,6 +377,12 @@ use bevy::{
 };
 use openmars_scene::highlights::{HighlightBoard, HighlightState};
 
+#[derive(Default)]
+struct BodyGridInput {
+    appearance: Vec<GridTile>,
+    highlights: Vec<(String, HighlightState)>,
+}
+
 struct PendingGrid {
     tiles: Vec<GridTile>,
     mesh: Handle<Mesh>,
@@ -353,14 +397,30 @@ struct GridOwner {
     materials: [Handle<GridMaterial>; 2],
     uniform: UniformBuffer<HighlightUniform>,
     uploaded_revision: u64,
+    inputs: Option<Arc<BodyGridInput>>,
+    hovered: Option<usize>,
+    animation: Option<(crate::entry::Sample, f64)>,
     bytes: Vec<u8>,
     visibility: f64,
     last_step: Option<u64>,
     revision: u64,
 }
+fn retire_mesh(world: &mut World, mesh: &Handle<Mesh>) {
+    crate::kit::mesh_upload::retire(world, mesh.clone());
+}
+impl GridOwner {
+    fn retire_meshes(&self, world: &mut World) {
+        retire_mesh(world, &self.mesh);
+        if let Some(pending) = &self.pending {
+            retire_mesh(world, &pending.mesh);
+        }
+    }
+}
 #[derive(Resource, Default)]
 pub struct GridRuntime {
     owner: Option<GridOwner>,
+    scene: Option<Arc<openmars_scene::SceneSnapshot>>,
+    bodies: BTreeMap<BodyId, Arc<BodyGridInput>>,
     celestial: BTreeMap<BodyId, GridOwner>,
     next_revision: u64,
     retired: Vec<Buffer>,
@@ -421,6 +481,17 @@ impl GridRuntime {
         self.owner
             .as_ref()
             .map_or_else(HighlightUniform::default, |owner| *owner.uniform.get())
+    }
+    pub fn material_binding(
+        &self,
+        body: BodyId,
+    ) -> Option<(bevy::render::render_resource::Buffer, Handle<Image>)> {
+        let owner = if body == BodyId::Mars {
+            self.owner.as_ref()?
+        } else {
+            self.celestial.get(&body)?
+        };
+        Some((owner.uniform.buffer()?.clone(), owner.data.clone()))
     }
     pub fn data(&self) -> Option<Handle<Image>> {
         self.owner.as_ref().map(|owner| owner.data.clone())
@@ -514,6 +585,9 @@ fn new_grid(
         materials,
         uniform,
         uploaded_revision: 1,
+        inputs: None,
+        hovered: None,
+        animation: None,
         bytes,
         visibility: 1.,
         last_step: None,
@@ -591,6 +665,39 @@ fn update(
     let Some(scene) = world.resource::<SceneState>().0.clone() else {
         return Ok(());
     };
+    if runtime
+        .scene
+        .as_ref()
+        .is_none_or(|old| !Arc::ptr_eq(old, &scene))
+    {
+        let mut bodies = BTreeMap::<BodyId, BodyGridInput>::new();
+        for tile in &scene.tiles {
+            if tile.terrain == "empty" {
+                continue;
+            }
+            if let Some(body) = BodyId::from_location(&tile.location) {
+                let input = bodies.entry(body).or_default();
+                input
+                    .appearance
+                    .push(GridTile::from_scene(tile, &scene.players));
+                let selected = scene.selected_tile.as_ref() == Some(&tile.id);
+                input.highlights.push((
+                    tile.id.clone(),
+                    HighlightState {
+                        inspected: selected,
+                        selected,
+                        available: scene.selectable_tiles.contains(&tile.id),
+                        ..Default::default()
+                    },
+                ));
+            }
+        }
+        runtime.bodies = bodies
+            .into_iter()
+            .map(|(id, input)| (id, Arc::new(input)))
+            .collect();
+        runtime.scene = Some(scene.clone());
+    }
     let view = world.resource::<WorldView>();
     let hovered = view.hovered.clone();
     let focus = view.focus;
@@ -601,17 +708,7 @@ fn update(
         } else {
             runtime.celestial.remove(&id)
         };
-        let tiles: Vec<_> = scene
-            .tiles
-            .iter()
-            .filter(|t| {
-                if id == BodyId::Mars {
-                    crate::world::is_mars(t)
-                } else {
-                    t.location == id.location() && t.terrain != "empty"
-                }
-            })
-            .collect();
+        let input = runtime.bodies.get(&id).cloned();
         let frame = if id == BodyId::Mars {
             Some((BodyProjection::MARS, Transform::IDENTITY))
         } else {
@@ -619,9 +716,10 @@ fn update(
                 .resource::<crate::space::scene::CelestialRuntime>()
                 .grid_frame(id)
         };
-        if (id != BodyId::Mars && tiles.is_empty()) || frame.is_none() {
+        if (id != BodyId::Mars && input.is_none()) || frame.is_none() {
             if let Some(owner) = owner {
                 world.despawn(owner.root);
+                owner.retire_meshes(world);
                 runtime
                     .retired
                     .push(owner.uniform.buffer().unwrap().clone());
@@ -632,37 +730,22 @@ fn update(
             continue;
         }
         let (projection, transform) = frame.unwrap();
-        let appearance: Vec<_> = tiles
-            .iter()
-            .map(|tile| GridTile::from_scene(tile, &scene.players))
-            .collect();
-        let states = tiles
-            .iter()
-            .map(|tile| {
-                (
-                    AxialPoint {
-                        q: tile.q,
-                        r: tile.r,
-                    },
-                    HighlightState {
-                        hovered: hovered.as_ref() == Some(&tile.id),
-                        inspected: scene.selected_tile.as_ref() == Some(&tile.id),
-                        available: scene.selectable_tiles.contains(&tile.id),
-                        selected: scene.selected_tile.as_ref() == Some(&tile.id),
-                        ..Default::default()
-                    },
-                )
-            })
-            .collect();
+        let input = input.unwrap_or_default();
+        let appearance = &input.appearance;
         if owner.as_ref().is_some_and(|o| {
             o.board.projection() != projection
-                || o.tiles
-                    .iter()
-                    .map(|t| t.coordinate)
-                    .ne(appearance.iter().map(|t| t.coordinate))
+                || (o
+                    .inputs
+                    .as_ref()
+                    .is_none_or(|old| !Arc::ptr_eq(old, &input))
+                    && o.tiles
+                        .iter()
+                        .map(|t| t.coordinate)
+                        .ne(appearance.iter().map(|t| t.coordinate)))
         }) {
             let old = owner.take().unwrap();
             world.despawn(old.root);
+            old.retire_meshes(world);
             runtime.retired.push(old.uniform.buffer().unwrap().clone());
         }
         let shown = crate::space::picking::active(id, focus);
@@ -703,8 +786,8 @@ fn update(
         let result = update_owner(
             world,
             &mut owner,
-            appearance,
-            states,
+            input,
+            hovered.as_deref(),
             &gpu,
             GridFrame {
                 transform,
@@ -740,27 +823,38 @@ fn update(
 fn update_owner(
     world: &mut World,
     owner: &mut GridOwner,
-    tiles: Vec<GridTile>,
-    states: Vec<(AxialPoint, HighlightState)>,
+    input: Arc<BodyGridInput>,
+    hovered: Option<&str>,
     gpu: &GridUpload,
     frame: GridFrame,
     counts: &mut GridRuntime,
     device: &RenderDevice,
     queue: &RenderQueue,
 ) -> Result<(), String> {
+    let tiles = &input.appearance;
     let uploaded_grid = gpu.mesh;
     let gpu = gpu.image.as_ref();
-    if owner.tiles == tiles {
-        owner.pending = None;
-    } else if owner
-        .pending
+    let input_changed = owner
+        .inputs
         .as_ref()
-        .is_none_or(|pending| pending.tiles != tiles)
+        .is_none_or(|old| !Arc::ptr_eq(old, &input));
+    if input_changed && owner.tiles == *tiles {
+        if let Some(pending) = owner.pending.take() {
+            retire_mesh(world, &pending.mesh);
+        }
+    } else if input_changed
+        && owner
+            .pending
+            .as_ref()
+            .is_none_or(|pending| pending.tiles != *tiles)
     {
-        let (mesh, _) = grid_mesh(owner.board.projection(), &tiles)?;
+        let (mesh, _) = grid_mesh(owner.board.projection(), tiles)?;
+        if let Some(pending) = owner.pending.take() {
+            retire_mesh(world, &pending.mesh);
+        }
         owner.pending = Some(PendingGrid {
-            mesh: world.resource_mut::<Assets<Mesh>>().add(mesh),
-            tiles,
+            mesh: crate::kit::mesh_upload::add_with_prefix(world, mesh, None, None)?,
+            tiles: tiles.clone(),
         });
         counts.mesh_builds += 1;
     }
@@ -778,6 +872,7 @@ fn update_owner(
                 .entity_mut(entity)
                 .insert(Mesh3d(pending.mesh.clone()));
         }
+        retire_mesh(world, &owner.mesh);
         owner.mesh = pending.mesh;
         owner.tiles = pending.tiles;
         counts.next_revision += 1;
@@ -793,21 +888,40 @@ fn update_owner(
     } else {
         owner.visibility = target + (owner.visibility - target) * 0.95_f64.powf(dt as f64);
     }
-    for (ordinal, (coordinate, state)) in states.into_iter().enumerate() {
-        owner
-            .board
-            .set_entrance_scale(coordinate, f64::from(frame.entrance.scale(ordinal)))
-            .map_err(|e| format!("Grid entrance: {e:?}"))?;
-        owner
-            .board
-            .set_visibility(coordinate, owner.visibility)
-            .map_err(|e| format!("Grid visibility: {e:?}"))?;
-
-        owner
-            .board
-            .set(coordinate, state)
-            .map_err(|e| format!("Grid state: {e:?}"))?;
+    let hover_index =
+        hovered.and_then(|id| input.highlights.iter().position(|(tile, _)| tile == id));
+    if input_changed || hover_index != owner.hovered {
+        for (i, (tile, (_, state))) in tiles.iter().zip(&input.highlights).enumerate() {
+            if input_changed || Some(i) == owner.hovered || Some(i) == hover_index {
+                owner
+                    .board
+                    .set(
+                        tile.coordinate,
+                        HighlightState {
+                            hovered: Some(i) == hover_index,
+                            ..*state
+                        },
+                    )
+                    .map_err(|e| format!("Grid state: {e:?}"))?;
+            }
+        }
+        owner.hovered = hover_index;
     }
+    let animation = (frame.entrance, owner.visibility);
+    if input_changed || owner.animation != Some(animation) {
+        for (ordinal, tile) in tiles.iter().enumerate() {
+            owner
+                .board
+                .set_entrance_scale(tile.coordinate, f64::from(frame.entrance.scale(ordinal)))
+                .map_err(|e| format!("Grid entrance: {e:?}"))?;
+            owner
+                .board
+                .set_visibility(tile.coordinate, owner.visibility)
+                .map_err(|e| format!("Grid visibility: {e:?}"))?;
+        }
+        owner.animation = Some(animation);
+    }
+    owner.inputs = Some(input);
     owner
         .board
         .tick(frame.step, frame.shown)
@@ -848,7 +962,7 @@ fn update_owner(
         owner.uploaded_revision = owner.board.revision();
         counts.texture_writes += 1;
     }
-    owner.uniform.set(HighlightUniform {
+    let uniform = HighlightUniform {
         body_inverse: frame.transform.to_matrix().inverse(),
         grid: Vec4::from_array(owner.board.grid().map(|value| value as f32)),
         projection: Vec4::new(
@@ -857,14 +971,25 @@ fn update_owner(
             frame.step as f32 / 60.,
             f32::from(u8::from(owner.board.active())),
         ),
-    });
-    owner.uniform.write_buffer(device, queue);
-    counts.uniform_writes += 1;
-    world.entity_mut(owner.root).insert(frame.transform);
+    };
+    if *owner.uniform.get() != uniform {
+        owner.uniform.set(uniform);
+        owner.uniform.write_buffer(device, queue);
+        counts.uniform_writes += 1;
+    }
+    if world.get::<Transform>(owner.root) != Some(&frame.transform) {
+        world.entity_mut(owner.root).insert(frame.transform);
+    }
     if let Some(layer) = frame.layer {
-        let children: Vec<_> = world.get::<Children>(owner.root).unwrap().iter().collect();
+        let layers = RenderLayers::layer(layer);
+        let children: Vec<_> = world
+            .get::<Children>(owner.root)
+            .unwrap()
+            .iter()
+            .filter(|child| world.get::<RenderLayers>(*child) != Some(&layers))
+            .collect();
         for entity in children {
-            world.entity_mut(entity).insert(RenderLayers::layer(layer));
+            world.entity_mut(entity).insert(layers.clone());
         }
     }
     // Keep both material handles owned even when their mesh has no triangles.
@@ -873,6 +998,8 @@ fn update_owner(
 }
 pub fn reset(world: &mut World) {
     let mut runtime = world.remove_resource::<GridRuntime>().unwrap();
+    runtime.scene = None;
+    runtime.bodies.clear();
     let owners = runtime
         .owner
         .take()
@@ -883,6 +1010,7 @@ pub fn reset(world: &mut World) {
             .retired
             .push(owner.uniform.buffer().unwrap().clone());
         world.despawn(owner.root);
+        owner.retire_meshes(world);
     }
     world.insert_resource(runtime);
 }

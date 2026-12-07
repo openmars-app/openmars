@@ -1,4 +1,74 @@
-import type { GameDto } from "../../src/types/generated/api-types";
+import type {
+  GameDto,
+  TileDto,
+  TileAppearanceRequestDto,
+} from "../../src/types/generated/api-types";
+
+export function setTileAppearance(tile: TileDto, seed = 37): void {
+  const type = tile.occupiedBy?.type;
+  let request: TileAppearanceRequestDto;
+  switch (type) {
+    case "city-tile":
+      request = {
+        kind: "settlement",
+        use: "residential",
+        plan: "grid",
+        density: "dense",
+        heights: "low",
+        connections: "paths",
+      };
+      break;
+    case "greenery-tile":
+      request = { kind: "nature", site: "greenery" };
+      break;
+    case "natural-preserve-tile":
+      request = {
+        kind: "nature",
+        site: "preserve",
+        cover: "none",
+        perimeter: { kind: "wall", style: "rampart", entranceMin: 1, entranceMax: 1 },
+      };
+      break;
+    case "ecological-zone-tile":
+      request = {
+        kind: "nature",
+        site: "ecological-zone",
+        cover: "none",
+        perimeter: { kind: "wall", style: "rampart", entranceMin: 1, entranceMax: 1 },
+      };
+      break;
+    case "world-tree-tile":
+      request = { kind: "nature", site: "world-tree" };
+      break;
+    case "mining-tile":
+      request = { kind: "site", site: "mine" };
+      break;
+    case "restricted-tile":
+      request = { kind: "site", site: "restricted-area" };
+      break;
+    case "mohole-tile":
+      request = { kind: "site", site: "mohole" };
+      break;
+    case "volcano-tile":
+      request = { kind: "site", site: "volcano" };
+      break;
+    case "nuclear-zone-tile":
+      request = { kind: "terrain", site: "nuclear-zone" };
+      break;
+    case "ocean-tile":
+      request = { kind: "terrain", site: "ocean" };
+      break;
+    case undefined:
+      if (tile.reservedBy) {
+        request = { kind: "site", site: "land-claim" };
+        break;
+      }
+      return;
+    default:
+      request = { kind: "settlement", use: "commercial" };
+  }
+  tile.visual = { seed, request };
+}
 
 /** Public DTO fixture; unrelated game UI fields are not needed by the renderer. */
 export function sceneGame(id = "bridge-game"): GameDto {
@@ -39,48 +109,49 @@ export function sceneGame(id = "bridge-game"): GameDto {
 /** Authored public style inputs exercise maps, glass, frost, parks and factories. */
 export function citySceneGame(): GameDto {
   const game = sceneGame("city-scenes");
-  const styles: NonNullable<
-    NonNullable<GameDto["board"]["tiles"][number]["occupiedBy"]>["visual"]
-  >[] = [
+  const styles: NonNullable<GameDto["board"]["tiles"][number]["visual"]>[] = [
     {
       seed: 28881,
-      structure: {
+      request: {
+        kind: "settlement",
+        use: "office",
         plan: "grid",
         density: "dense",
         heights: "tall",
-        cover: "flat-glass",
         connections: "skybridges",
         lighting: "bright",
-        details: ["pipes", "gatehouses"],
       },
     },
     {
       seed: 2907,
-      structure: {
-        plan: "clustered",
-        landmark: "factory",
-        details: ["smokestacks", "tanks", "pipes"],
-        density: "dense",
+      request: {
+        kind: "settlement",
+        use: "industrial",
+        parts: [
+          { kind: "factory", count: 1 },
+          { kind: "smokestack", count: 2 },
+          { kind: "pipe", count: 4 },
+        ],
       },
     },
     {
       seed: 73,
-      structure: {
-        plan: "radial",
-        landmark: "observatory",
+      request: {
+        kind: "settlement",
+        use: "research",
         cover: "dome",
         landscaping: "parks",
-        perimeterRoad: "ring",
+        parts: [{ kind: "observatory", count: 1 }],
       },
     },
     {
       seed: 991,
-      structure: {
+      request: {
+        kind: "settlement",
+        use: "office",
         plan: "courtyard",
-        ground: "recessed",
-        exposure: "mostly-buried",
-        landmark: "headquarters",
-        landscaping: "lush",
+        cover: "dome",
+        parts: [{ kind: "headquarters", count: 1 }],
       },
     },
   ];
@@ -99,9 +170,12 @@ export function citySceneGame(): GameDto {
       type: "city-tile",
       tags: [],
       displayName: ["Bright towers", "Factory", "Observatory", "Courtyard"][i],
-      visual: styles[i],
     };
+    tile.visual = styles[i];
     tile.ownerId = "player";
+  }
+  for (const tile of game.board.tiles) {
+    if (!tile.visual) setTileAppearance(tile);
   }
   return game;
 }
@@ -117,8 +191,11 @@ export function faunaSceneGame(): GameDto {
     [-1, "greenery-tile"],
   ] as const) {
     const tile = game.board.tiles.find((t) => t.coordinates.q === q && t.coordinates.r === 0)!;
-    tile.occupiedBy = { type: kind, tags: [], displayName: kind, visual: { seed: 37 } };
+    tile.occupiedBy = { type: kind, tags: [], displayName: kind };
     tile.ownerId = "player";
+  }
+  for (const tile of game.board.tiles) {
+    if (!tile.visual) setTileAppearance(tile);
   }
   return game;
 }
@@ -127,7 +204,7 @@ export function worldTreeSceneGame(): GameDto {
   const game = sceneGame("world-tree-scenes");
   game.globalParameters.temperature = 8;
   game.globalParameters.oxygen = 14;
-  for (const [q, seed] of [
+  for (const [q, _seed] of [
     [0, 37],
     [1, 999],
   ] as const) {
@@ -137,8 +214,10 @@ export function worldTreeSceneGame(): GameDto {
       type: "world-tree-tile",
       displayName: "World tree",
       tags: [],
-      visual: { seed },
     };
+  }
+  for (const tile of game.board.tiles) {
+    if (!tile.visual) setTileAppearance(tile);
   }
   return game;
 }
@@ -151,16 +230,19 @@ export function worksiteSceneGame(): GameDto {
   game.otherPlayers = [
     { id: "blue", name: "Bob", color: "#33aaff", playedCards: [] },
   ] as unknown as GameDto["otherPlayers"];
-  for (const [q, kind, seed] of [
+  for (const [q, kind, _seed] of [
     [0, "mining-tile", 37],
     [1, "mining-tile", 999],
     [-1, "restricted-tile", 77],
   ] as const) {
     const tile = game.board.tiles.find((t) => t.coordinates.q === q && t.coordinates.r === 0)!;
-    tile.occupiedBy = { type: kind, displayName: kind, tags: [], visual: { seed } };
+    tile.occupiedBy = { type: kind, displayName: kind, tags: [] };
     tile.ownerId = "player";
   }
   game.board.tiles.find((t) => t.coordinates.q === 0 && t.coordinates.r === 1)!.reservedBy = "blue";
+  for (const tile of game.board.tiles) {
+    if (!tile.visual) setTileAppearance(tile);
+  }
   return game;
 }
 
@@ -168,7 +250,7 @@ export function worksiteSceneGame(): GameDto {
 export function specialSceneGame(): GameDto {
   const game = sceneGame("special-surfaces");
   delete game.currentPlayer!.pendingTileSelection;
-  for (const [q, r, type, seed] of [
+  for (const [q, r, type, _seed] of [
     [0, 0, "volcano-tile", 37],
     [1, 0, "volcano-tile", 999],
     [-1, 0, "mohole-tile", 77],
@@ -179,8 +261,10 @@ export function specialSceneGame(): GameDto {
     tile.occupiedBy = {
       type,
       tags: [],
-      visual: { seed },
     };
+  }
+  for (const tile of game.board.tiles) {
+    if (!tile.visual) setTileAppearance(tile);
   }
   return game;
 }
@@ -192,22 +276,14 @@ export function particleSceneGame(): GameDto {
   game.board.tiles.find((t) => t.coordinates.q === -1 && t.coordinates.r === 1)!.occupiedBy = {
     type: "mining-tile",
     tags: [],
-    visual: { seed: 73 },
   };
   game.board.tiles.find((t) => t.coordinates.q === 0 && t.coordinates.r === -1)!.occupiedBy = {
     type: "city-tile",
     tags: [],
-    visual: {
-      seed: 37,
-      structure: {
-        plan: "grid",
-        landmark: "factory",
-        cover: "none",
-        details: ["smokestacks", "ground-exhausts", "tanks", "pipes"],
-        density: "dense",
-      },
-    },
   };
+  for (const tile of game.board.tiles) {
+    if (!tile.visual) setTileAppearance(tile);
+  }
   return game;
 }
 
@@ -217,7 +293,10 @@ export function nuclearSceneGame(): GameDto {
   delete game.currentPlayer!.pendingTileSelection;
   for (const q of [0, 2]) {
     const tile = game.board.tiles.find((t) => t.coordinates.q === q && t.coordinates.r === 0)!;
-    tile.occupiedBy = { type: "nuclear-zone-tile", tags: [], visual: { seed: 37 } };
+    tile.occupiedBy = { type: "nuclear-zone-tile", tags: [] };
+  }
+  for (const tile of game.board.tiles) {
+    if (!tile.visual) setTileAppearance(tile);
   }
   return game;
 }
@@ -230,8 +309,10 @@ export function nuclearTransitionGame(): GameDto {
   game.board.tiles.find((t) => t.coordinates.q === -1 && t.coordinates.r === 0)!.occupiedBy = {
     type: "city-tile",
     tags: [],
-    visual: { seed: 37, structure: { plan: "grid", density: "sparse" } },
   };
+  for (const tile of game.board.tiles) {
+    if (!tile.visual) setTileAppearance(tile);
+  }
   return game;
 }
 
@@ -240,7 +321,7 @@ export function nuclearCollapseGame(): GameDto {
   const game = worksiteSceneGame();
   game.id = "nuclear-collapse";
   delete game.currentPlayer!.pendingTileSelection;
-  for (const [q, r, type, seed] of [
+  for (const [q, r, type, _seed] of [
     [0, -1, "mohole-tile", 77],
     [-1, 1, "volcano-tile", 37],
     [1, -1, "world-tree-tile", 37],
@@ -249,8 +330,10 @@ export function nuclearCollapseGame(): GameDto {
     game.board.tiles.find((t) => t.coordinates.q === q && t.coordinates.r === r)!.occupiedBy = {
       type,
       tags: [],
-      visual: { seed },
     };
+  }
+  for (const tile of game.board.tiles) {
+    if (!tile.visual) setTileAppearance(tile);
   }
   return game;
 }
@@ -260,7 +343,7 @@ export function atmosphereSceneGame(): GameDto {
   const game = citySceneGame();
   game.id = "atmosphere-climate";
   game.isSpectator = true;
-  for (const [q, r, type, seed] of [
+  for (const [q, r, type, _seed] of [
     [0, 1, "world-tree-tile", 37],
     [1, 0, "mohole-tile", 77],
     [1, -1, "volcano-tile", 37],
@@ -270,11 +353,14 @@ export function atmosphereSceneGame(): GameDto {
     [2, -1, "nuclear-zone-tile", 37],
   ] as const) {
     const tile = game.board.tiles.find((t) => t.coordinates.q === q && t.coordinates.r === r)!;
-    tile.occupiedBy = { type, tags: [], visual: { seed } };
+    tile.occupiedBy = { type, tags: [] };
     tile.ownerId = "player";
   }
   game.board.tiles.find((t) => t.coordinates.q === 0 && t.coordinates.r === -1)!.reservedBy =
     "player";
+  for (const tile of game.board.tiles) {
+    if (!tile.visual) setTileAppearance(tile);
+  }
   return game;
 }
 
@@ -310,6 +396,9 @@ export function offworldSceneGame(): GameDto {
     }
   }
   game.currentPlayer!.pendingTileSelection!.availableHexes = centers;
+  for (const tile of game.board.tiles) {
+    if (!tile.visual) setTileAppearance(tile);
+  }
   return game;
 }
 
@@ -332,7 +421,6 @@ export function labelSceneGame(): GameDto {
   tile(1, 0).occupiedBy = {
     type: "city-tile",
     displayName: "Different occupant name",
-    visual: { seed: 123 },
   } as NonNullable<GameDto["board"]["tiles"][number]["occupiedBy"]>;
   tile(1, 0).bonuses = [{ type: "plant", amount: 2 }];
   tile(-1, 1).occupiedBy = { type: "commercial-district-tile" } as NonNullable<
@@ -343,6 +431,9 @@ export function labelSceneGame(): GameDto {
     { type: "titanium", amount: 1 },
     { type: "energy-production", amount: 1 },
   ];
+  for (const tile of game.board.tiles) {
+    if (!tile.visual) setTileAppearance(tile);
+  }
   return game;
 }
 
@@ -363,6 +454,9 @@ export function oceanSceneGame(): GameDto {
   ]) {
     const tile = game.board.tiles.find((t) => t.coordinates.q === q && t.coordinates.r === r)!;
     tile.occupiedBy = { type: "ocean-tile", tags: [] };
+  }
+  for (const tile of game.board.tiles) {
+    if (!tile.visual) setTileAppearance(tile);
   }
   return game;
 }

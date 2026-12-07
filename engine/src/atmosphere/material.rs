@@ -34,7 +34,7 @@ impl AsBindGroup for HaloMaterial {
     fn bind_group_layout_entries(_: &RenderDevice, _: bool) -> Vec<BindGroupLayoutEntry> {
         vec![BindGroupLayoutEntry {
             binding: 31,
-            visibility: ShaderStages::FRAGMENT,
+            visibility: ShaderStages::VERTEX_FRAGMENT,
             ty: BindingType::Buffer {
                 ty: BufferBindingType::Uniform,
                 has_dynamic_offset: false,
@@ -66,10 +66,14 @@ impl Material for HaloMaterial {
     fn specialize(
         _: &MaterialPipeline,
         d: &mut RenderPipelineDescriptor,
-        _: &MeshVertexBufferLayoutRef,
+        layout: &MeshVertexBufferLayoutRef,
         _: MaterialPipelineKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
-        d.primitive.cull_mode = Some(Face::Front);
+        d.primitive.cull_mode = if layout.0.contains(Mesh::ATTRIBUTE_COLOR) {
+            None
+        } else {
+            Some(Face::Front)
+        };
         if let Some(depth) = &mut d.depth_stencil {
             depth.depth_write_enabled = Some(false);
         }

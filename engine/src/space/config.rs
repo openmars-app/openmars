@@ -69,10 +69,20 @@ const fn atmo(color: [u8; 3], shadow: [u8; 3], thickness: f32, intensity: f32) -
         halo: 1.,
     }
 }
+/// Distance the camera rests at when it faces the Mars board.
+pub const MARS_HOME_DISTANCE: f32 = 5.4;
 const fn limits(min: f64, max: f64, default: f64) -> OrbitLimits {
     OrbitLimits { min, max, default }
 }
-pub const BODIES: [BodyId; 12] = [
+// The original Jupiter Travel view looks past the near limb toward its moons.
+const fn limb_camera(distance: f64) -> Option<Spherical> {
+    Some(Spherical {
+        radius: distance,
+        phi: 1.5714,
+        theta: 0.689,
+    })
+}
+pub const BODIES: [BodyId; 20] = [
     BodyId::Mars,
     BodyId::Phobos,
     BodyId::Mercury,
@@ -85,6 +95,14 @@ pub const BODIES: [BodyId; 12] = [
     BodyId::Saturn,
     BodyId::Uranus,
     BodyId::Neptune,
+    BodyId::Io,
+    BodyId::Europa,
+    BodyId::Callisto,
+    BodyId::Enceladus,
+    BodyId::Titan,
+    BodyId::Miranda,
+    BodyId::Triton,
+    BodyId::Pluto,
 ];
 pub fn config(body: BodyId) -> BodyConfig {
     use BodyId::*;
@@ -105,7 +123,7 @@ pub fn config(body: BodyId) -> BodyConfig {
             250.,
             270.,
             960.,
-            limits(2.4, 20., 7.),
+            limits(2.4, 20., MARS_HOME_DISTANCE as f64),
             DVec3::ZERO,
             None,
             atmo([239, 210, 163], [75, 140, 181], 0.055, 1.1),
@@ -144,7 +162,7 @@ pub fn config(body: BodyId) -> BodyConfig {
             limits(1.5, 10., 3.5),
             DVec3::new(2.5, 0., 0.),
             Some(Spherical {
-                radius: 4.7,
+                radius: 4.0,
                 phi: 1.4184,
                 theta: 0.3586,
             }),
@@ -157,7 +175,7 @@ pub fn config(body: BodyId) -> BodyConfig {
             320.,
             0.,
             1500.,
-            limits(0.5, 5., 1.5),
+            limits(0.285, 5., 1.5),
             DVec3::ZERO,
             None,
             ROCK,
@@ -171,11 +189,7 @@ pub fn config(body: BodyId) -> BodyConfig {
             2400.,
             limits(5., 40., 14.),
             DVec3::new(12., 0., 0.),
-            Some(Spherical {
-                radius: 8.6,
-                phi: 1.5714,
-                theta: 0.689,
-            }),
+            limb_camera(8.6),
             atmo([217, 201, 170], [98, 125, 150], 0.065, 1.5),
             "jupiter",
             0,
@@ -185,9 +199,9 @@ pub fn config(body: BodyId) -> BodyConfig {
             550.,
             15.,
             3800.,
-            limits(12., 70., 30.),
-            DVec3::ZERO,
-            None,
+            limits(4.5, 70., 7.3),
+            DVec3::new(10.2, 0., 0.),
+            limb_camera(7.3),
             atmo([230, 213, 172], [113, 135, 149], 0.065, 1.5),
             "saturn",
             0,
@@ -197,8 +211,8 @@ pub fn config(body: BodyId) -> BodyConfig {
             700.,
             160.,
             6400.,
-            limits(10., 60., 25.),
-            DVec3::ZERO,
+            limits(10., 60., 31.),
+            DVec3::new(1.2, 0., 0.),
             None,
             atmo([144, 213, 220], [52, 120, 148], 0.06, 1.35),
             "uranus",
@@ -209,37 +223,61 @@ pub fn config(body: BodyId) -> BodyConfig {
             850.,
             80.,
             9000.,
-            limits(10., 60., 25.),
-            DVec3::ZERO,
-            None,
+            limits(3.5, 60., 6.),
+            DVec3::new(8.4, 0., 0.),
+            limb_camera(6.),
             atmo([113, 158, 232], [35, 79, 154], 0.065, 1.5),
             "neptune",
             0,
         ),
-        Luna => (
-            0.27,
-            200.,
-            200.,
-            700.,
-            limits(0.4, 5., 1.5),
+        Pluto => (
+            0.25,
+            1000.,
+            245.,
+            13600.,
+            limits(0.255, 6., 1.15),
             DVec3::ZERO,
             None,
             ROCK,
-            "moon",
-            300,
+            "pluto",
+            0,
         ),
-        Ganymede => (
-            0.5,
-            400.,
-            330.,
-            2400.,
-            limits(0.7, 8., 2.),
-            DVec3::ZERO,
-            None,
-            ROCK,
-            "ganymede",
-            200,
-        ),
+        Luna | Io | Europa | Ganymede | Callisto | Titan | Enceladus | Miranda | Triton => {
+            let (radius, tile_offset) = match body {
+                Luna => (0.27, 300),
+                Io => (0.35, 0),
+                Europa => (0.30, 0),
+                Ganymede => (0.5, 200),
+                Callisto => (0.46, 0),
+                Enceladus => (0.16, 0),
+                Titan => (0.49, 0),
+                Miranda => (0.15, 0),
+                Triton => (0.28, 0),
+                _ => unreachable!(),
+            };
+            let host = config(parent(body));
+            let atmosphere = if body == Titan {
+                atmo([222, 169, 97], [124, 92, 63], 0.075, 1.3)
+            } else {
+                ROCK
+            };
+            (
+                radius,
+                host.orbit_radius,
+                host.angle_deg,
+                host.period,
+                limits(radius * 1.018, 8., radius * 4.),
+                DVec3::ZERO,
+                None,
+                atmosphere,
+                if body == Luna {
+                    "moon"
+                } else {
+                    body.location()
+                },
+                tile_offset,
+            )
+        }
         Phobos => (
             0.35,
             250.,
@@ -272,12 +310,7 @@ pub fn config(body: BodyId) -> BodyConfig {
     }
 }
 pub fn parent(body: BodyId) -> BodyId {
-    match body {
-        BodyId::Luna => BodyId::Earth,
-        BodyId::Ganymede => BodyId::Jupiter,
-        BodyId::Phobos => BodyId::Mars,
-        _ => body,
-    }
+    body.focus_group()
 }
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BodyPose {
@@ -304,10 +337,19 @@ pub fn body_pose(body: BodyId, seconds: f64) -> Result<BodyPose, String> {
         angle.sin() * cfg.orbit_radius,
     );
     let rotation = source_rotation(center);
+    // Fixed in the host's sun-facing frame. Keep the moons separated in
+    // projection in the Travel overview, including on compact screens.
     let offset = match body {
-        BodyId::Luna => DVec3::new(3.5, 0.4, 0.8),
-        BodyId::Ganymede => DVec3::new(16., 0.5, 1.),
         BodyId::Phobos => DVec3::new(3.2, 0.3, 0.5),
+        BodyId::Luna => DVec3::new(3.5, 0.4, 0.8),
+        BodyId::Io => DVec3::new(13.72, 2.0, -0.05),
+        BodyId::Europa => DVec3::new(14.63, 0.72, 0.36),
+        BodyId::Ganymede => DVec3::new(14.46, -0.64, 0.36),
+        BodyId::Callisto => DVec3::new(13.75, -2.0, -1.59),
+        BodyId::Titan => DVec3::new(12.38, -0.94, 0.34),
+        BodyId::Enceladus => DVec3::new(11.57, 1.35, -0.4),
+        BodyId::Miranda => DVec3::new(10.2, -0.9, 0.6),
+        BodyId::Triton => DVec3::new(10.02, 0.52, 0.06),
         _ => DVec3::ZERO,
     };
     let center = center + rotation * offset;
@@ -345,40 +387,12 @@ pub fn focus_pose(target: FocusTarget, seconds: f64) -> Result<BodyPose, String>
                 Err("Invalid orbital time".into())
             }
         }
-        FocusTarget::OrbitalStation => {
-            let center = station_pose(seconds)?.center;
-            Ok(BodyPose {
-                center,
-                rotation: source_rotation(center),
-            })
-        }
     }
-}
-/// Actual orbit/tangent shared by the satellite entity and camera focus.
-pub fn station_pose(seconds: f64) -> Result<BodyPose, String> {
-    let mars = body_pose(BodyId::Mars, seconds)?;
-    let angle = seconds * 0.08;
-    let offset = |angle: f64| {
-        DVec3::new(
-            angle.cos() * 3.,
-            angle.sin() * 0.3_f64.sin() * 3. * 0.3,
-            angle.sin() * 3.,
-        )
-    };
-    let center = mars.center + offset(angle);
-    let forward = (offset(angle + 0.1) - offset(angle)).normalize();
-    let right = forward.cross(DVec3::Y).normalize();
-    let up = right.cross(forward);
-    Ok(BodyPose {
-        center,
-        rotation: DQuat::from_mat3(&DMat3::from_cols(right, up, -forward)),
-    })
 }
 pub fn orbit(target: FocusTarget) -> OrbitLimits {
     match target {
         FocusTarget::Body(body) => config(body).limits,
         FocusTarget::SolarSystem => limits(300., 2500., 1588.),
-        FocusTarget::OrbitalStation => limits(0.3, 5., 0.8),
     }
 }
 pub fn home(target: FocusTarget) -> Spherical {
@@ -448,6 +462,81 @@ mod tests {
             }
         }
     }
+    #[test]
+    fn trade_moons_keep_their_positions_and_fit_the_parent_travel_view() {
+        for host in [
+            BodyId::Earth,
+            BodyId::Jupiter,
+            BodyId::Saturn,
+            BodyId::Uranus,
+            BodyId::Neptune,
+        ] {
+            let focus = FocusTarget::Body(host);
+            let host_at_start = body_pose(host, 0.).unwrap();
+            for seconds in [0., 180., 2400.] {
+                let host_pose = body_pose(host, seconds).unwrap();
+                let frame = focus_pose(focus, seconds).unwrap();
+                let eye = frame.local_to_world(home(focus).vector());
+                let forward = (frame.center - eye).normalize();
+                let right = forward.cross(DVec3::Y).normalize();
+                let up = right.cross(forward);
+                let mut disks: Vec<(bevy::math::DVec2, f64)> = Vec::new();
+                for moon in BODIES
+                    .into_iter()
+                    .filter(|b| *b != host && parent(*b) == host)
+                {
+                    let center = body_pose(moon, seconds).unwrap().center;
+                    let offset = host_pose.world_to_local(center);
+                    assert!(
+                        offset.x > config(host).radius,
+                        "{moon:?} must sit to the right of {host:?}"
+                    );
+                    let initial = body_pose(moon, 0.).unwrap().center;
+                    assert!(
+                        offset.distance(host_at_start.world_to_local(initial)) < 1e-8,
+                        "{moon:?} drifts"
+                    );
+                    let v = center - eye;
+                    let to_host = host_pose.center - eye;
+                    let separation = to_host.angle_between(v);
+                    let host_disk = (config(host).radius / to_host.length()).asin();
+                    let moon_disk = (config(moon).radius / v.length()).asin();
+                    assert!(
+                        separation > host_disk + moon_disk,
+                        "{moon:?} overlaps the limb of {host:?}"
+                    );
+                    let depth = v.dot(forward);
+                    let p = bevy::math::DVec2::new(v.dot(right), v.dot(up)) / depth;
+                    let r = config(moon).radius / (depth - config(moon).radius);
+                    // The compact camera reserves the tightest square inside the HUD.
+                    let extent = 25.0_f64.to_radians().tan() / 1.22;
+                    assert!(
+                        depth > 0. && p.abs().max_element() + r < extent,
+                        "{moon:?} outside {host:?} view"
+                    );
+                    assert!(
+                        disks.iter().all(|(q, other)| q.distance(p) > r + other),
+                        "overlapping moons at {host:?}"
+                    );
+                    disks.push((p, r));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn giant_with_close_travel_view_frames_the_limb_from_the_original_jupiter_angle() {
+        for host in [BodyId::Jupiter, BodyId::Neptune, BodyId::Saturn] {
+            let frame = home(FocusTarget::Body(host));
+            let body = config(host);
+            assert_eq!(frame.theta, 0.689);
+            assert_eq!(frame.phi, 1.5714);
+            assert!(body.camera_offset.x > body.radius);
+            assert!(frame.radius < body.radius);
+            assert!((body.limits.min..=body.limits.max).contains(&frame.radius));
+        }
+    }
+
     #[test]
     fn source_antipode_and_tilted_focus_preserve_the_original_quaternion_choice() {
         let q = source_rotation(DVec3::Z);

@@ -83,6 +83,9 @@ export const isInGameWorld = (p: AppPhase): boolean =>
 export const needsGameScene = (p: AppPhase): boolean =>
   p.kind === "loading" || p.kind === "fadeOutLobby" || isInGameWorld(p);
 
+/** Menus, joining and the lobby: everything shown before a game's world takes over. */
+export const isBeforeGameStart = (p: AppPhase): boolean => !needsGameScene(p);
+
 export const showsMenuBackground = (p: AppPhase): boolean =>
   (p.kind === "menu" && p.route !== "cards") ||
   p.kind === "checking" ||

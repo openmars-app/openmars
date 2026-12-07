@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mkdir } from "node:fs/promises";
+import { readFile, mkdir } from "node:fs/promises";
 import path from "node:path";
-import type { mountFeedback } from "./fixtures/feedback";
+import type { mountFeedback, mountCardHand } from "./fixtures/feedback";
+import type { PlayerCardDto } from "../src/types/generated/api-types";
 import type { mountRestoration, mountInterruptedLoading } from "./fixtures/loading";
 
 type Probe = ReturnType<typeof mountFeedback>;
@@ -9,7 +10,69 @@ type Restoration = ReturnType<typeof mountRestoration>;
 type InterruptedLoading = ReturnType<typeof mountInterruptedLoading>;
 test.beforeEach(() => test.skip(!test.info().project.name.startsWith("engine")));
 
-async function mount(page: Page, canvas = false) {
+test("tile selection preserves the mounted card hand and disables its hidden input", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const catalog = JSON.parse(
+    await readFile(path.resolve("../backend/assets/cards.json"), "utf8"),
+  ) as PlayerCardDto[];
+  const cards = catalog
+    .filter((card) => ["088", "152"].includes(card.id))
+    .map((card) => ({ ...card, available: true, errors: [], effectiveCost: card.cost }));
+  await page.goto("/tests/fixtures/engine.html");
+  await page.evaluate(async (handCards) => {
+    const module = "/tests/fixtures/feedback.tsx";
+    const { mountCardHand } = await import(/* @vite-ignore */ module);
+    Reflect.set(window, "handProbe", mountCardHand(handCards));
+  }, cards);
+  const hand = page.locator(".card-fan-overlay");
+  const face = hand.locator(".game-card").first();
+  await expect(face).toBeVisible();
+  await page.evaluate(() =>
+    (Reflect.get(window, "handProbe") as ReturnType<typeof mountCardHand>).expand(),
+  );
+  await expect
+    .poll(() => page.evaluate(() => Reflect.get(window, "handProbe").expanded))
+    .toBe(true);
+  const original = await face.elementHandle();
+  expect(original).not.toBeNull();
+  await page.evaluate(() => Reflect.get(window, "handProbe").setHidden(true));
+  await expect(hand).toHaveAttribute("inert", "");
+  await expect(hand).toHaveAttribute("aria-hidden", "true");
+  await expect(face).toBeHidden();
+  expect(await original!.evaluate((element) => element.isConnected)).toBe(true);
+  expect(
+    await page.evaluate(() => {
+      const event = new KeyboardEvent("keydown", {
+        key: "ArrowRight",
+        bubbles: true,
+        cancelable: true,
+      });
+      document.dispatchEvent(event);
+      return event.defaultPrevented;
+    }),
+  ).toBe(false);
+  expect(
+    await page.evaluate(() => {
+      const event = new WheelEvent("wheel", { deltaY: 80, bubbles: true, cancelable: true });
+      document.dispatchEvent(event);
+      return event.defaultPrevented;
+    }),
+  ).toBe(false);
+  await page.keyboard.press("Tab");
+  expect(await hand.evaluate((element) => element.contains(document.activeElement))).toBe(false);
+  await page.evaluate(() => Reflect.get(window, "handProbe").setHidden(false));
+  await expect(face).toBeVisible();
+  expect(
+    await original!.evaluate(
+      (element) => element === document.querySelector(".card-fan-overlay .game-card"),
+    ),
+  ).toBe(true);
+  await page.evaluate(() => Reflect.get(window, "handProbe").dispose());
+});
+
+async function mount(page: Page, canvas = false, compact = false) {
   await page.addInitScript(() => {
     Reflect.set(window, "feedbackPlayed", []);
     HTMLMediaElement.prototype.play = function () {
@@ -18,7 +81,7 @@ async function mount(page: Page, canvas = false) {
     };
   });
   const renderer = test.info().project.name === "engine-webgl2" ? "webgl2" : "webgpu";
-  await page.goto(`/tests/fixtures/engine.html?renderer=${renderer}`);
+  await page.goto(`/tests/fixtures/engine.html?renderer=${renderer}${compact ? "&compact" : ""}`);
   await page.evaluate(async (canvas) => {
     const module = "/tests/fixtures/feedback.tsx";
     const { mountFeedback } = await import(/* @vite-ignore */ module);
@@ -87,6 +150,83 @@ test("admin selection follows current player IDs when games or rosters change", 
   }
   await page.evaluate(() => (Reflect.get(window, "feedbackProbe") as Probe).dispose());
 });
+
+for (const compact of [false, true]) {
+  test(`tile picker groups icons and missing card presets (${compact ? "compact" : "desktop"})`, async ({
+    page,
+  }) => {
+    await mount(page, false, compact);
+    const cards = JSON.parse(
+      await readFile(path.resolve(import.meta.dirname, "../../backend/assets/cards.json"), "utf8"),
+    ) as { id: string; name: string; style?: { tiles?: Record<string, unknown> } }[];
+    const types = [
+      ["city", "City", "Settlements"],
+      ["colony", "Colony", "Settlements"],
+      ["greenery", "Greenery", "Terrain"],
+      ["ocean", "Ocean", "Terrain"],
+      ["natural-preserve", "Natural Preserve", "Nature"],
+      ["ecological-zone", "Ecological Zone", "Nature"],
+      ["world-tree", "World Tree", "Nature"],
+      ["industrial-center", "Industrial Center", "Industry"],
+      ["volcano", "Volcano", "Industry"],
+      ["mining", "Mining", "Industry"],
+      ["mohole", "Mohole", "Industry"],
+      ["land-claim", "Land Claim", "Tools"],
+      ["clear", "Clear", "Tools"],
+    ].map(([type, label, group]) => ({ type, label, group }));
+    const presets = cards
+      .filter((card) => card.style?.tiles?.city)
+      .map((card) => ({ type: "city", label: card.name, group: "City presets", cardId: card.id }));
+    await page.evaluate(
+      (types) => (Reflect.get(window, "feedbackProbe") as Probe).setTileTypes(types),
+      [...types, ...presets],
+    );
+    const dialog = page.getByRole("dialog", { name: "Admin Tools" });
+    await dialog.getByText("Place Tile", { exact: true }).click();
+    await expect(
+      dialog.getByRole("heading", { level: 3 }).filter({ hasNotText: "Admin Tools" }),
+    ).toHaveText(["Terrain", "Settlements", "Nature", "Industry", "City presets", "Tools"]);
+    await expect(dialog.locator("[data-unsupported-icon]")).toHaveCount(0);
+    const content = dialog.locator(".debug-content-area");
+    await content.hover();
+    await page.mouse.wheel(0, 2000);
+    await expect.poll(() => content.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    await expect(dialog.getByRole("button", { name: "Clear", exact: true })).toBeInViewport();
+
+    const capital = dialog.getByRole("button", { name: "Capital", exact: true });
+    await capital.click();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => (Reflect.get(window, "feedbackProbe") as Probe).commands.at(-1)?.payload,
+        ),
+      )
+      .toMatchObject({ tileType: "city", cardId: "008", playerId: "first-emil" });
+    for (const [device, width, height] of [
+      ["desktop", 1280, 900],
+      ["iphone", 844, 390],
+      ["android", 915, 412],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await dialog.getByRole("heading", { name: "Terrain", exact: true }).scrollIntoViewIfNeeded();
+      await page.screenshot({
+        path: test.info().outputPath(`${device}-top.png`),
+      });
+      await capital.scrollIntoViewIfNeeded();
+      await expect(capital).toBeVisible();
+      await page.screenshot({
+        path: test.info().outputPath(`${device}-presets.png`),
+      });
+      const clear = dialog.getByRole("button", { name: "Clear", exact: true });
+      await clear.scrollIntoViewIfNeeded();
+      await expect(clear).toBeVisible();
+      expect(
+        await clear.evaluate((element) => element.getBoundingClientRect().height),
+      ).toBeGreaterThanOrEqual(44);
+    }
+    await page.evaluate(() => (Reflect.get(window, "feedbackProbe") as Probe).dispose());
+  });
+}
 
 test("restoring a game keeps loading opaque until that game's world is ready", async ({ page }) => {
   test.setTimeout(120000);

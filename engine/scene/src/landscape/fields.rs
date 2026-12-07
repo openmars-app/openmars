@@ -1,30 +1,31 @@
 use super::{
-    footprint::*,
     support::{Bounds, Connection, WaterTriangle},
     *,
 };
-use crate::{
-    geometry::{
-        AxialPoint, BoardPoint, BodyProjection, landscape_noise,
-        terrain::{PATCH_SIZE, ReliefMap, TerrainError, basin_height},
-    },
-    structure::{StructureGround, StructureLandmark, StructureLandscaping, StructureLayoutRef},
+use crate::geometry::{
+    AxialPoint, BoardPoint, BodyProjection, landscape_noise,
+    terrain::{PATCH_SIZE, ReliefMap, TerrainError, basin_height},
 };
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeSet, sync::Arc};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LandscapeKind {
-    Structure,
+    Settlement,
+    Site,
     Greenery,
     SpecialGreenery,
+    WorldTree,
     Ocean,
-    Volcano,
     Excluded,
+    Mine,
 }
 impl LandscapeKind {
     fn green(self) -> bool {
-        matches!(self, Self::Greenery | Self::SpecialGreenery | Self::Volcano)
+        matches!(
+            self,
+            Self::Greenery | Self::SpecialGreenery | Self::WorldTree
+        )
     }
 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -32,7 +33,7 @@ pub struct LandscapeSource {
     pub coordinate: [i32; 3],
     pub kind: LandscapeKind,
     pub seed: u32,
-    pub layout: Option<StructureLayoutRef>,
+    pub protected: Option<crate::asset_catalog::HeatRegion>,
 }
 #[derive(Clone)]
 pub struct LandscapeInput {
@@ -57,6 +58,15 @@ impl LandscapeInput {
         }
         let mut coordinates = BTreeSet::new();
         for source in &sources {
+            if let Some(region) = &source.protected
+                && (!crate::asset_catalog::polygon_valid(&region.polygon)
+                    || !region.falloff.is_finite()
+                    || !(0. ..=0.05).contains(&region.falloff)
+                    || region.falloff == 0.
+                    || region.polygon.iter().flatten().any(|v| v.abs() > 0.5))
+            {
+                return Err(TerrainError::OutsideDomain);
+            }
             let point = AxialPoint::from_cube(source.coordinate)
                 .map_err(|_| TerrainError::OutsideDomain)?;
             let center = projection.hex_center(point);
@@ -70,15 +80,6 @@ impl LandscapeInput {
             }
             if !coordinates.insert(point) {
                 return Err(TerrainError::DuplicatePatch);
-            }
-            if let Some(layout) = &source.layout {
-                layout
-                    .layout()
-                    .validate()
-                    .map_err(|_| TerrainError::OutsideDomain)?;
-            }
-            if source.layout.is_some() && source.kind != LandscapeKind::Structure {
-                return Err(TerrainError::OutsideDomain);
             }
         }
         // Preserve reference lexical key order, independent of incoming server order.
@@ -105,18 +106,31 @@ impl LandscapeInput {
 struct Source {
     data: LandscapeSource,
     point: BoardPoint,
+    // Squared radii that are wholly inside the protected polygon, and wholly
+    // outside even its widest falloff. Only the intervening ring needs edges.
+    protection_radii: [f64; 2],
 }
-impl Source {
-    fn layout(&self) -> Option<&crate::structure::StructureLayout> {
-        self.data.layout.as_ref().map(|l| l.layout())
+fn protection_radii(region: &crate::asset_catalog::HeatRegion) -> [f64; 2] {
+    let mut inner = f64::INFINITY;
+    let mut outer: f64 = 0.;
+    let mut winding = 0.;
+    for (a, b) in region
+        .polygon
+        .iter()
+        .zip(region.polygon.iter().cycle().skip(1))
+    {
+        let dx = b[0] - a[0];
+        let dy = b[1] - a[1];
+        let cross = a[0] * dy - a[1] * dx;
+        if winding != 0. && winding != cross.signum() {
+            inner = 0.;
+        }
+        winding = cross.signum();
+        inner = inner.min(cross * cross / (dx * dx + dy * dy));
+        outer = outer.max(a[0] * a[0] + a[1] * a[1]);
     }
-    fn capital(&self) -> bool {
-        self.layout()
-            .is_some_and(|l| l.style.landmark == StructureLandmark::Hall)
-    }
-    fn circular(&self) -> bool {
-        self.layout().is_some_and(|l| wall_apothem(l).is_none())
-    }
+    let reach = outer.sqrt() + region.falloff.max(8. / 318.18);
+    [inner, reach * reach]
 }
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LandscapeSample {
@@ -181,6 +195,7 @@ impl LandscapeSampler {
                     r: s.coordinate[1],
                 }),
                 data: s.clone(),
+                protection_radii: s.protected.as_ref().map_or([0.; 2], protection_radii),
             })
             .collect();
         let mut result = Self {
@@ -223,25 +238,20 @@ impl LandscapeSampler {
                         .shore_links
                         .push(Connection::new([a, b], sa.point, sb.point));
                 }
-                if ak == LandscapeKind::Structure
-                    && bk == LandscapeKind::Structure
-                    && !sa.capital()
-                    && !sb.capital()
+                if (ak == LandscapeKind::Settlement
+                    && matches!(bk, LandscapeKind::Settlement | LandscapeKind::Site))
+                    || (bk == LandscapeKind::Settlement && ak == LandscapeKind::Site)
                 {
                     result
                         .structure_links
                         .push(Connection::new([a, b], sa.point, sb.point));
                 }
-                if ak == LandscapeKind::Structure
-                    && matches!(bk, LandscapeKind::Greenery | LandscapeKind::SpecialGreenery)
-                {
+                if matches!(ak, LandscapeKind::Settlement | LandscapeKind::Site) && bk.green() {
                     result
                         .structure_green
                         .push(Connection::new([a, b], sa.point, sb.point));
                 }
-                if bk == LandscapeKind::Structure
-                    && matches!(ak, LandscapeKind::Greenery | LandscapeKind::SpecialGreenery)
-                {
+                if matches!(bk, LandscapeKind::Settlement | LandscapeKind::Site) && ak.green() {
                     result
                         .structure_green
                         .push(Connection::new([b, a], sb.point, sa.point));
@@ -330,6 +340,31 @@ impl LandscapeSampler {
     pub fn input(&self) -> &LandscapeInput {
         &self.input
     }
+    /// Sample only the four destination texels supporting a new model. Use the
+    /// worker's lattice, binary16 rounding and interpolation before its patch
+    /// is ready for upload.
+    pub fn placement_height(&self, p: BoardPoint) -> Result<f64, TerrainError> {
+        use crate::geometry::terrain::FIELD_STEP;
+        let x = p.x / FIELD_STEP;
+        let y = p.y / FIELD_STEP;
+        let (ix, iy) = (x.floor(), y.floor());
+        let (tx, ty) = (x - ix, y - iy);
+        let at = |dx, dy| {
+            let sample = self.sample(
+                BoardPoint {
+                    x: (ix + dx) * FIELD_STEP,
+                    y: (iy + dy) * FIELD_STEP,
+                },
+                false,
+            )?;
+            Ok::<_, TerrainError>(f64::from(crate::geometry::terrain::half(
+                preparation::half(sample.height),
+            )))
+        };
+        let a = at(0., 0.)? * (1. - tx) + at(1., 0.)? * tx;
+        let b = at(0., 1.)? * (1. - tx) + at(1., 1.)? * tx;
+        Ok(f64::from((a * (1. - ty) + b * ty) as f32))
+    }
     pub fn sample(&self, p: BoardPoint, placement: bool) -> Result<LandscapeSample, TerrainError> {
         let basis = self.basis(p)?;
         self.sample_with_basis(p, placement, basis)
@@ -376,7 +411,7 @@ impl LandscapeSampler {
     pub(super) fn sample_with_basis(
         &self,
         p: BoardPoint,
-        placement: bool,
+        _placement: bool,
         basis: SampleBasis,
     ) -> Result<LandscapeSample, TerrainError> {
         let (x, y) = (p.x, p.y);
@@ -412,7 +447,10 @@ impl LandscapeSampler {
             (0.0_f64, 0.0_f64, 0.0_f64, 0.0_f64);
         let (mut blocked, mut structure_pad, mut foundation, mut exclusion) =
             (false, 0.0_f64, 0.0_f64, 0.0_f64);
+        let mut site_exclusion = 0.0_f64;
+        let mut mine_yard = 0.0_f64;
         let mut source = None;
+        let mut tree_mound = 0f64;
         for &index in &self.source_indices {
             let s = &self.sources[index];
             let (lx, ly) = (x - s.point.x, y - s.point.y);
@@ -421,7 +459,40 @@ impl LandscapeSampler {
             }
             let distance = hex_distance(lx, ly, PATCH_SIZE * 0.5);
             let kind = s.data.kind;
+            if kind == LandscapeKind::WorldTree {
+                tree_mound =
+                    tree_mound.max((1. - smooth(0.02, 0.12, planar_length(lx, ly))) * 0.012);
+            }
             if kind == LandscapeKind::Ocean {
+                continue;
+            }
+            if matches!(kind, LandscapeKind::Site | LandscapeKind::Mine) {
+                if let Some(region) = &s.data.protected {
+                    let radius_squared = lx * lx + ly * ly;
+                    if radius_squared > s.protection_radii[1] {
+                        continue;
+                    }
+                    let distance = if radius_squared < s.protection_radii[0] {
+                        0.
+                    } else {
+                        region.outside_distance([lx, ly])
+                    };
+                    let protect = 1. - smooth(0., region.falloff, distance);
+                    // Keep the excavation clear without erasing the neighbouring
+                    // material underneath its terrain-matched contact band.
+                    // Ease neighbouring mounds over eight metres, rather than
+                    // cutting a steep ring at the platform's outer edge.
+                    site_exclusion = site_exclusion
+                        .max(1. - smooth(0., region.falloff.max(8. / 318.18), distance));
+                    // The protected platform/opening is dry even when an ocean
+                    // neighbour extends its shore across the shared tile edge.
+                    // Zero influence must preserve negative (underwater) distances.
+                    shore += protect * (BEACH_WIDTH_MAX - shore).max(0.);
+                    if kind == LandscapeKind::Mine {
+                        mine_yard = mine_yard.max(protect);
+                    }
+                    blocked |= protect > 0.05;
+                }
                 continue;
             }
             if kind == LandscapeKind::Excluded {
@@ -431,14 +502,10 @@ impl LandscapeSampler {
                 blocked |= distance < 0.008;
                 continue;
             }
-            let structure = kind == LandscapeKind::Structure;
-            let capital = s.capital();
-            let circular = structure && s.circular();
-            let footprint = if circular {
-                wall(s.layout().expect("circular layout"), lx, ly)
-            } else {
-                distance
-            };
+            let structure = kind == LandscapeKind::Settlement;
+            let capital = false;
+            let circular = false;
+            let footprint = distance;
             if structure {
                 let edge = footprint
                     + (soil - 0.5) * if circular { 0.006 } else { 0.018 }
@@ -467,49 +534,10 @@ impl LandscapeSampler {
             }
             let canopy = (1.0 - smooth(-0.035, 0.006, warped))
                 * (0.65 + 0.35 * smooth(0.22, 0.66, soil + moisture * 0.18));
-            let mut fertility = if structure { 0.48 } else { 1.0 };
-            if structure && let Some(layout) = s.layout() {
-                if layout.style.ground == StructureGround::Recessed && planar_length(lx, ly) < 0.095
-                {
-                    exclusion = 1.0;
-                    blocked = true
-                }
-                if layout.style.landscaping == StructureLandscaping::Sparse {
-                    fertility = 0.1
-                }
-                if capital {
-                    fertility = 1.0;
-                    influence = 1.0 - smooth(-0.015, 0.018, wall(layout, lx, ly))
-                }
-                if placement || capital {
-                    let (rd, rw) = road(layout, lx, ly);
-                    let wd = wall(layout, lx, ly);
-                    if capital {
-                        let paved = layout
-                            .buildings
-                            .iter()
-                            .any(|b| building(b, lx, ly, 0.0008) || entrance(b, lx, ly, 0.0018));
-                        let plaza = lx.abs().max(ly.abs()) < 0.04475;
-                        blocked |= plaza;
-                        let paving = (if paved || plaza { 1.0_f64 } else { 0.0 })
-                            .max(1.0 - smooth(rw, rw + 0.0014, rd))
-                            .max(1.0 - smooth(0.002, 0.005, wd.abs()));
-                        foundation = foundation.max(paving * influence);
-                    }
-                    blocked |= inside(layout, lx, ly, 0.003)
-                        || rd < rw + 0.003
-                        || (layout.style.perimeter != crate::structure::StructurePerimeter::Open
-                            && wd.abs() < 0.01);
-                }
-                structure_pad = structure_pad.max(if circular {
-                    1.0 - smooth(0.0, 0.026, footprint)
-                } else {
-                    1.0 - smooth(-0.028, 0.015, distance)
-                });
-            }
-            if kind == LandscapeKind::Volcano && planar_length(lx, ly) < 0.117 {
-                exclusion = 1.0;
-                blocked = true
+            let fertility = if structure { 0.48 } else { 1.0 };
+            if structure {
+                blocked |= distance < 0.003;
+                structure_pad = structure_pad.max(1.0 - smooth(-0.028, 0.015, distance));
             }
             let strength = influence * fertility;
             if strength > strongest {
@@ -519,7 +547,7 @@ impl LandscapeSampler {
             growth = 1.0 - (1.0 - growth) * (1.0 - strength * (0.88 + suitability * 0.12));
             if matches!(
                 kind,
-                LandscapeKind::Greenery | LandscapeKind::SpecialGreenery
+                LandscapeKind::Greenery | LandscapeKind::SpecialGreenery | LandscapeKind::WorldTree
             ) {
                 greenery = greenery.max(influence)
             }
@@ -540,7 +568,13 @@ impl LandscapeSampler {
         for link in &self.structure_links {
             let infill = 1.0 - smooth(0.085, 0.115, link.distance(x, y) + (soil - 0.5) * 0.008);
             foundation = foundation.max(infill);
-            structure_pad = structure_pad.max(infill)
+            if link
+                .endpoints
+                .iter()
+                .all(|&i| self.sources[i].data.kind == LandscapeKind::Settlement)
+            {
+                structure_pad = structure_pad.max(infill)
+            }
         }
         for link in &self.structure_green {
             let s = &self.sources[link.endpoints[0]];
@@ -549,41 +583,27 @@ impl LandscapeSampler {
             let (lx, ly) = (x - s.point.x, y - s.point.y);
             let along = lx * dx + ly * dy + (soil - 0.5) * 0.006;
             let across = (lx * dy - ly * dx).abs();
-            let wd = s.layout().map_or_else(
-                || hex_distance(lx, ly, TILE_RADIUS) + 0.01,
-                |l| wall(l, lx, ly),
-            );
-            if s.circular() {
-                let half = midpoint / 3.0_f64.sqrt();
-                let edge = (1.0 - smooth(half, half + 0.025, across))
-                    * smooth(0.0, 0.025, along)
-                    * (1.0 - smooth(midpoint + 0.04, midpoint + 0.08, along));
-                growth = growth.max(
-                    edge * smooth(
-                        0.004,
-                        0.024,
-                        wd + (soil - 0.5) * 0.006 + (fine - 0.5) * 0.004,
-                    ),
-                );
-                continue;
-            }
+            let wd = hex_distance(lx, ly, TILE_RADIUS) + 0.01;
             let edge = (1.0 - smooth(0.08, 0.115, across))
                 * smooth(midpoint - 0.07, midpoint - 0.035, along)
                 * smooth(0.0, 0.015, wd)
                 * (1.0 - smooth(midpoint + 0.04, midpoint + 0.08, along));
             growth = growth.max(edge * smooth(midpoint - 0.035, midpoint + 0.025, along));
-            if !s.capital() {
+            {
                 let paving = edge * (1.0 - smooth(midpoint - 0.035, midpoint + 0.035, along));
                 foundation = foundation.max(paving);
-                structure_pad = structure_pad.max(paving)
+                if s.data.kind != LandscapeKind::Site {
+                    structure_pad = structure_pad.max(paving)
+                }
             }
         }
         let wet_grass = (1.0 - smooth(0.083, 0.125 + soil * 0.02, shore.max(0.0)))
             * (0.72 + soil * 0.2)
             * smooth(0.003, 0.014, shore);
         let coverage = clamp(growth.max(wet_grass) * (1.0 - exclusion));
+        let geometry_exclusion = exclusion.max(site_exclusion);
         forest *= 1.0 - exclusion;
-        foundation *= (1.0 - exclusion) * smooth(-0.002, 0.012, shore);
+        foundation *= (1.0 - exclusion.max(mine_yard)) * smooth(-0.002, 0.012, shore);
         let wet_soil = moisture
             * (1.0 - smooth(0.002, 0.04, shore.max(0.0)))
             * (0.3 + soil * 0.7)
@@ -598,14 +618,20 @@ impl LandscapeSampler {
         let dry = (coverage - lush - litter - mud).max(0.0);
         let beach = BEACH_WIDTH_MAX + (BEACH_WIDTH_MIN - BEACH_WIDTH_MAX) * clamp(lush + litter);
         let hummocks = greenery
-            * (1.0 - exclusion)
+            * (1.0 - geometry_exclusion)
             * 0.027
             * clamp((mound - 0.25) / 0.45)
             * smooth(beach, beach + 0.03, shore);
-        let natural =
-            relief * (1.0 - exclusion) + 0.0003 + coverage * (0.0012 + broad * 0.0048) + hummocks;
+        // Geometry remains clear beneath the platform while its material field
+        // continues through the band, including neighbouring frost and paving.
+        let natural = relief
+            + 0.0003
+            + coverage * (1. - geometry_exclusion) * (0.0012 + broad * 0.0048)
+            + hummocks
+            + tree_mound;
         let mut height = basin_height(shore, beach, natural)?;
-        height = height * (1.0 - exclusion) + natural * exclusion;
+        height = height * (1.0 - geometry_exclusion) + natural * geometry_exclusion;
+        structure_pad *= 1. - site_exclusion;
         height = height * (1.0 - structure_pad) + 0.0003 * structure_pad;
         if blocked {
             forest = 0.0
@@ -652,20 +678,6 @@ mod support_tests {
 
     #[test]
     fn patch_support_matches_complete_topology_at_interiors_borders_and_corners() {
-        let layouts: Vec<StructureLayoutRef> = ["grid", "radial", "clustered", "courtyard"]
-            .into_iter()
-            .map(|plan| {
-                crate::structure::layout::generate(
-                    17,
-                    &crate::structure::StructureStyleRequest {
-                        plan: Some(plan.into()),
-                        ..Default::default()
-                    },
-                    "Culling test",
-                )
-                .unwrap()
-            })
-            .collect();
         let mut culled = 0;
         for pattern in 0..4 {
             let mut sources = Vec::new();
@@ -678,20 +690,19 @@ mod support_tests {
                     let kind = match (pattern, index % 6) {
                         (0, _) => LandscapeKind::Ocean,
                         (1, _) => LandscapeKind::Greenery,
-                        (3, _) => LandscapeKind::Structure,
+                        (3, _) => LandscapeKind::Settlement,
                         (_, 0) => LandscapeKind::Ocean,
-                        (_, 1) => LandscapeKind::Structure,
+                        (_, 1) => LandscapeKind::Settlement,
                         (_, 2) => LandscapeKind::Greenery,
                         (_, 3) => LandscapeKind::SpecialGreenery,
-                        (_, 4) => LandscapeKind::Volcano,
+                        (_, 4) => LandscapeKind::Excluded,
                         _ => LandscapeKind::Excluded,
                     };
                     sources.push(LandscapeSource {
+                        protected: None,
                         coordinate: [q, r, -q - r],
                         kind,
                         seed: 17,
-                        layout: (kind == LandscapeKind::Structure)
-                            .then(|| layouts[index % layouts.len()].clone()),
                     });
                 }
             }

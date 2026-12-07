@@ -1,5 +1,10 @@
 //! Rendering-only contract. No game rules, private hand data or network transport.
 use serde::{Deserialize, Serialize};
+pub mod asset_assembly;
+pub mod asset_catalog;
+pub mod asset_material;
+pub mod asset_perimeter;
+pub mod asset_placement;
 pub mod assets;
 pub mod atmosphere;
 pub mod climate;
@@ -8,7 +13,11 @@ pub mod geometry;
 pub mod highlights;
 pub mod offworld;
 pub mod presentation;
+pub mod spaceport;
+pub mod tile_appearance;
+pub mod tile_layout;
 pub mod view;
+pub mod weather;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "export-types", derive(ts_rs::TS))]
@@ -55,7 +64,7 @@ pub struct SceneTile {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SceneTileVisual {
     pub seed: u32,
-    pub structure: Option<structure::StructureStyleRequest>,
+    pub request: tile_appearance::TileAppearanceRequest,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -153,8 +162,7 @@ impl SceneSnapshot {
                 || tile
                     .visual
                     .as_ref()
-                    .and_then(|v| v.structure.as_ref())
-                    .is_some_and(|s| !s.is_bounded())
+                    .is_some_and(|v| v.request.validate().is_err())
             {
                 return Err("Scene visual metadata exceeds renderer bounds");
             }
@@ -246,23 +254,20 @@ mod tests {
         scene.max_oceans = 14;
         scene.tiles[0].visual = Some(SceneTileVisual {
             seed: u32::MAX,
-            structure: Some(structure::StructureStyleRequest {
-                landmark: Some("hall".into()),
-                ..Default::default()
-            }),
+            request: serde_json::from_value(serde_json::json!({"kind":"site","site":"capital"}))
+                .unwrap(),
         });
         scene.tiles[0].occupant_display_name = Some("Capital".into());
         scene.validate().unwrap();
         let json = serde_json::to_string(&scene).unwrap();
         assert_eq!(serde_json::from_str::<SceneSnapshot>(&json).unwrap(), scene);
-        scene.tiles[0]
-            .visual
-            .as_mut()
-            .unwrap()
-            .structure
-            .as_mut()
-            .unwrap()
-            .details = vec!["pipes".into(); 33];
+        scene.tiles[0].visual.as_mut().unwrap().request.parts =
+            vec![tile_appearance::PartRequest {
+                kind: tile_appearance::PartKind::Building,
+                r#use: None,
+                construction: None,
+                count: 2048,
+            }];
         assert!(scene.validate().is_err());
         scene.tiles[0].visual = None;
         scene.tiles[0].tags = vec!["tag".into(); 65];
@@ -294,4 +299,5 @@ mod tests {
 }
 
 pub mod landscape;
-pub mod structure;
+
+pub mod asset_connections;

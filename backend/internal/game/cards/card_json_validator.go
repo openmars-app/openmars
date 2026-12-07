@@ -18,6 +18,17 @@ func ValidateCardJSON(card *Card) []error {
 		}
 	}
 	var errors []error
+	if card.Style != nil {
+		for tileType, request := range card.Style.Tiles {
+			if shared.DefaultTileAppearance(tileType) == nil {
+				errors = append(errors, fmt.Errorf("card %s: unsupported visual placement %s", card.ID, tileType))
+				continue
+			}
+			if err := request.Validate(); err != nil {
+				errors = append(errors, fmt.Errorf("card %s visual %s: %w", card.ID, tileType, err))
+			}
+		}
+	}
 
 	if !isValidCardType(card.Type) {
 		errors = append(errors, fmt.Errorf("card %s: invalid card type: %s", card.ID, card.Type))

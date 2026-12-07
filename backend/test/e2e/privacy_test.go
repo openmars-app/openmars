@@ -81,6 +81,36 @@ func TestPrivacy_StartingOptionsAreSeenOnlyByTheirPlayer(t *testing.T) {
 	expectNoMention(t, "the spectator", watcher.Sync(t), private)
 }
 
+func TestPrivacy_TilePresetsAreOnlySentToDevelopmentPlayers(t *testing.T) {
+	t.Parallel()
+	for _, development := range []bool{false, true} {
+		t.Run(fmt.Sprintf("development=%t", development), func(t *testing.T) {
+			srv := harness.Start(t)
+			game := srv.Lobby(t, func(s *dto.GameSetupDto) { s.DevelopmentMode = development }, "alice")
+			watcher := srv.Dial(t, "watcher")
+			watcher.Spectate(t, game.ID, "watcher")
+			presets := 0
+			for _, tile := range game.Host().State(t).PlaceableTileTypes {
+				if tile.CardID != "" {
+					presets++
+				}
+			}
+			if (presets > 0) != development {
+				t.Fatalf("development=%t: player received %d card presets", development, presets)
+			}
+			public := watcher.State(t).PlaceableTileTypes
+			if len(public) == 0 {
+				t.Fatal("spectators still need ordinary tile labels")
+			}
+			for _, tile := range public {
+				if tile.CardID != "" {
+					t.Fatalf("spectator received development preset %s", tile.CardID)
+				}
+			}
+		})
+	}
+}
+
 func TestPrivacy_HandsAreSeenOnlyByTheirPlayer(t *testing.T) {
 	t.Parallel()
 	srv := harness.Start(t)

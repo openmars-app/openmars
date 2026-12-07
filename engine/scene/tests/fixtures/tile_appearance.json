@@ -1,0 +1,200 @@
+{
+  "valid": [
+    {
+      "kind": "settlement",
+      "use": "research",
+      "plan": "clustered",
+      "density": "sparse",
+      "heights": "low",
+      "cover": "dome",
+      "connections": "enclosed",
+      "landscaping": "parks",
+      "lighting": "bright",
+      "perimeterRoad": "ring",
+      "perimeter": {
+        "kind": "wall",
+        "style": "pressure",
+        "entranceMin": 1,
+        "entranceMax": 2
+      },
+      "parts": [
+        {
+          "kind": "building",
+          "use": "research",
+          "construction": "assembled",
+          "count": 2
+        },
+        {
+          "kind": "radar",
+          "count": 1
+        },
+        {
+          "kind": "tree",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "kind": "site",
+      "site": "mohole"
+    },
+    {
+      "kind": "nature",
+      "site": "greenery",
+      "parts": [
+        {
+          "kind": "tree",
+          "count": 100
+        }
+      ]
+    },
+    {
+      "kind": "nature",
+      "site": "world-tree"
+    },
+    {
+      "kind": "terrain",
+      "site": "ocean"
+    },
+    {
+      "kind": "settlement",
+      "perimeter": {
+        "kind": "fence",
+        "style": "panel-wall"
+      },
+      "parts": [
+        {
+          "kind": "building",
+          "construction": "mixed",
+          "count": 1024
+        }
+      ]
+    },
+    {
+      "kind": "settlement",
+      "parts": [
+        {
+          "kind": "tree",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "kind": "settlement",
+      "cover": "none",
+      "perimeter": {
+        "kind": "fence",
+        "style": "panel-wall",
+        "entranceMin": 3,
+        "entranceMax": 3,
+        "entranceMode": "open"
+      },
+      "landscaping": "lush"
+    }
+  ],
+  "invalid": [
+    {
+      "kind": "model.glb"
+    },
+    {
+      "kind": "site",
+      "site": "missing"
+    },
+    {
+      "kind": "settlement",
+      "site": "mine"
+    },
+    {
+      "kind": "nature",
+      "site": "mohole"
+    },
+    {
+      "kind": "settlement",
+      "use": "unknown"
+    },
+    {
+      "kind": "terrain",
+      "site": "ocean",
+      "parts": [
+        {
+          "kind": "tree",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "kind": "settlement",
+      "parts": [
+        {
+          "kind": "building",
+          "construction": "box",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "kind": "settlement",
+      "parts": [
+        {
+          "kind": "radar",
+          "use": "research",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "kind": "settlement",
+      "parts": [
+        {
+          "kind": "building",
+          "count": -1
+        }
+      ]
+    },
+    {
+      "kind": "settlement",
+      "parts": [
+        {
+          "kind": "building",
+          "count": 1024
+        },
+        {
+          "kind": "radar",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "kind": "settlement",
+      "perimeter": {
+        "kind": "wall",
+        "style": "pressure",
+        "entranceMin": 2,
+        "entranceMax": 1
+      }
+    },
+    {
+      "kind": "settlement",
+      "perimeter": {
+        "kind": "none",
+        "style": "pressure"
+      }
+    },
+    {
+      "kind": "settlement",
+      "model": "office_tower.glb"
+    },
+    {
+      "kind": "settlement",
+      "perimeter": {
+        "kind": "fence",
+        "style": "panel-wall",
+        "entranceMode": "unknown"
+      }
+    },
+    {
+      "kind": "settlement",
+      "cover": "flat-glass"
+    }
+  ]
+}

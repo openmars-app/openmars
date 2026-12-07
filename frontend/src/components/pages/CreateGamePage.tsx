@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { apiService } from "@/services/apiService";
 import type { GameDto, GameOptionsDto, GameSetupDto } from "@/types/generated/api-types";
 import { useJoinGame } from "@/hooks/useJoinGame";
+import { useEscapeBack } from "@/hooks/useEscapeBack";
 import { useLayoutMode } from "@/hooks/useLayoutMode";
 import { useVisualViewport } from "@/hooks/useVisualViewport";
 import { MAX_PLAYER_NAME_LENGTH } from "@/constants/gameConstants";
@@ -17,6 +18,7 @@ import { MainMenuDrawerButton } from "../ui/buttons/MainMenuHamburger";
 
 export default function CreateGamePage() {
   const navigate = useNavigate();
+  useEscapeBack(() => navigate("/"));
   const [options, setOptions] = useState<GameOptionsDto | null>(null);
   const [setup, setSetup] = useState<GameSetupDto | null>(null);
   const [created, setCreated] = useState<GameDto | null>(null);

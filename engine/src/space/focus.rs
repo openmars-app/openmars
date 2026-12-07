@@ -87,7 +87,7 @@ pub fn prepare(world: &mut World) {
         let bodies: Vec<_> = points
             .keys()
             .copied()
-            .filter(|b| b.focus_group() == target.focus_group())
+            .filter(|b| *b == target || b.focus_group() == target)
             .collect();
         if bodies.iter().any(|b| !view.placement.framed.contains(b)) {
             let inverse = view.binding.to_matrix().inverse();

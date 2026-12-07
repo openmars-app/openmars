@@ -5,6 +5,7 @@ import CardBrowser from "../ui/CardBrowser.tsx";
 import { parseFamily, parseSize, parseSort } from "../ui/cardBrowser/cardCatalog.ts";
 import type { CardBrowserView } from "../ui/cardBrowser/cardCatalog.ts";
 import { afterNextPaint } from "@/utils/scheduling.ts";
+import { useEscapeBack } from "@/hooks/useEscapeBack.ts";
 
 const LIST_PARAMS = {
   ids: "cId",
@@ -101,6 +102,7 @@ export default function CardsPage() {
     [setSearchParams],
   );
   const handleBack = useCallback(() => navigate("/"), [navigate]);
+  useEscapeBack(handleBack);
 
   return (
     <CardBrowser

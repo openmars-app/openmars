@@ -1,8 +1,9 @@
 //! Immutable terrain batches, real shader warming, and explicit GPU lifetime.
 use super::{
     TerrainState,
+    field_transfer::FieldTransfer,
     materials::*,
-    upload::{field_images, patch_mesh},
+    upload::{PatchMeshCache, field_images, field_slots},
 };
 use crate::{
     assets::{AssetCamera, AssetGlobe},
@@ -82,15 +83,29 @@ struct Targets {
     warm_mask: Handle<Image>,
     blank: Handle<Image>,
     mask_camera: Entity,
+    warm_cameras: [Entity; 2],
 }
+impl Targets {
+    fn warming(&self, world: &mut World, active: bool) {
+        for entity in self.warm_cameras {
+            world.get_mut::<Camera>(entity).unwrap().is_active = active;
+        }
+    }
+}
+// Captured at upload time. A live timeline can prune its history without
+// changing the physical layer indices in the published textures.
+type LayerKey = ([i32; 2], [u8; 32]);
 struct Batch {
     root: Entity,
     ground_entities: Vec<Entity>,
     mask_entity: Entity,
     warm_globe: Entity,
-    warm_cameras: [Entity; 2],
     fields: [Handle<Image>; 2],
+    layer_ids: Vec<LayerKey>,
+    reuse: Option<Vec<Option<u32>>>,
+    transfer: Option<FieldTransfer>,
     mesh: Handle<Mesh>,
+    slots: [Vec4; openmars_scene::landscape::MAX_PATCHES],
     ground: [Handle<GroundMaterial>; 3],
     globe: Handle<GroundMaterial>,
     ocean: Handle<OceanMaterial>,
@@ -144,6 +159,7 @@ impl Batch {
             -1.
         };
         p.water_extra.y = climate.pulses().shimmer as f32;
+        p.slots = self.slots;
         p
     }
 }
@@ -153,8 +169,9 @@ pub struct SurfaceRuntime {
     clock: SceneClock,
     motion_clock: SceneClock,
     climate: Option<ClimateRuntime>,
-    seen: Option<SceneSnapshot>,
+    seen: Option<Arc<SceneSnapshot>>,
     sources: Option<Vec<LandscapeSource>>,
+    placement_sampler: Option<openmars_scene::landscape::LandscapeSampler>,
     desired: Option<LandscapeInput>,
     builder: LandscapeBuilder,
     remote: bool,
@@ -162,6 +179,7 @@ pub struct SurfaceRuntime {
     worker_sent: bool,
     worker_relief: Option<[u8; 32]>,
     packing: Option<(FieldTimeline, FieldUploadBuilder)>,
+    mesh_cache: PatchMeshCache,
     active: Option<Batch>,
     pending: Option<Batch>,
     targets: Option<Targets>,
@@ -182,6 +200,7 @@ impl Default for SurfaceRuntime {
             climate: None,
             seen: None,
             sources: None,
+            placement_sampler: None,
             desired: None,
             builder: LandscapeBuilder::new(),
             remote: cfg!(target_arch = "wasm32"),
@@ -189,6 +208,7 @@ impl Default for SurfaceRuntime {
             worker_sent: false,
             worker_relief: None,
             packing: None,
+            mesh_cache: PatchMeshCache::default(),
             active: None,
             pending: None,
             targets: None,
@@ -204,6 +224,39 @@ impl Default for SurfaceRuntime {
     }
 }
 impl SurfaceRuntime {
+    pub fn prepared_for(&self, scene: &Arc<SceneSnapshot>, coordinate: [i32; 3]) -> bool {
+        if !self
+            .seen
+            .as_ref()
+            .is_some_and(|seen| Arc::ptr_eq(seen, scene))
+        {
+            return false;
+        }
+        let Some(active) = &self.active else {
+            return false;
+        };
+        // A later click can already be in flight when this tile's field is
+        // published. Each model starts against its own accepted surface.
+        let source_at =
+            |sources: &[LandscapeSource]| sources.iter().position(|s| s.coordinate == coordinate);
+        let desired = self.sources.as_deref().unwrap_or_default();
+        let current = active.next.sources();
+        match (source_at(desired), source_at(current)) {
+            (Some(i), Some(j)) => desired[i] == current[j],
+            (None, None) => self.ready(),
+            _ => false,
+        }
+    }
+    pub fn placement_sampler(
+        &self,
+        scene: &Arc<SceneSnapshot>,
+    ) -> Option<&openmars_scene::landscape::LandscapeSampler> {
+        self.seen.as_ref().filter(|seen| Arc::ptr_eq(seen, scene))?;
+        self.placement_sampler.as_ref()
+    }
+    pub fn climate(&self) -> Option<openmars_scene::climate::ClimateState> {
+        self.climate.as_ref().map(|climate| climate.current())
+    }
     pub fn warm_target(&self) -> Option<Handle<Image>> {
         self.targets.as_ref().map(|t| t.warm.clone())
     }
@@ -334,19 +387,19 @@ impl SurfaceRuntime {
             });
             if building && (!packing || chunk % 2 == 0) {
                 self.builder
-                    .step(NonZeroUsize::new(1024).unwrap())
+                    .step(NonZeroUsize::new(256).unwrap())
                     .map_err(|e| e.to_string())?;
             } else if let Some((_, work)) = &mut self.packing {
                 let (done, total) = work.progress();
                 if done == total {
                     break;
                 }
-                work.step(NonZeroUsize::new(FIELD_SIZE).unwrap())
+                work.step(NonZeroUsize::new(64).unwrap())
                     .map_err(|e| e.to_string())?;
             } else {
                 break;
             }
-            if started.elapsed().as_secs_f64() >= 0.006 {
+            if started.elapsed().as_secs_f64() >= 0.0005 {
                 break;
             }
         }
@@ -402,37 +455,44 @@ impl SurfaceRuntime {
             };
             let mask_camera =
                 spawn_camera(world, SurfaceCamera::Mask, mask.clone(), MASK, -1, None);
+            let warm_cameras = [
+                spawn_camera(world, SurfaceCamera::Warm, warm.clone(), WARM, -3, None),
+                spawn_camera(
+                    world,
+                    SurfaceCamera::WarmMask,
+                    warm_mask.clone(),
+                    WARM_MASK,
+                    -2,
+                    None,
+                ),
+            ];
             self.targets = Some(Targets {
                 mask,
                 warm,
                 warm_mask,
                 blank,
                 mask_camera,
+                warm_cameras,
             });
+            self.targets.as_ref().unwrap().warming(world, false);
         }
-        let target = self.targets.as_ref().unwrap();
+        let target = self.targets.as_mut().unwrap();
         let image = world
             .resource::<Assets<Image>>()
             .get(&target.mask)
             .ok_or("Missing surface mask")?;
-        let resized = image.width() != size.x || image.height() != size.y;
-        if resized {
+        if image.width() != size.x || image.height() != size.y {
             let _profile = crate::profiling::span(world, "terrain.mask.resize")
                 .arg("width", size.x)
                 .arg("height", size.y);
-            world
+            // Give the new attachment its own asset identity. A material that
+            // prepares before an in-place resize can keep the old GPU view.
+            target.mask = world
                 .resource_mut::<Assets<Image>>()
-                .get_mut(&target.mask)
-                .unwrap()
-                .resize(Extent3d {
-                    width: size.x,
-                    height: size.y,
-                    depth_or_array_layers: 1,
-                });
-        }
-        if resized {
-            // A resized image receives a new GPU view. Reprepare texture bind
-            // groups explicitly while preserving their shared uniform buffers.
+                .add(Image::new_target_texture(size.x, size.y, MASK_FORMAT, None));
+            world
+                .entity_mut(target.mask_camera)
+                .insert(RenderTarget::Image(target.mask.clone().into()));
             for batch in [&self.active, &self.pending].into_iter().flatten() {
                 let mut materials = world.resource_mut::<Assets<GroundMaterial>>();
                 for handle in batch.ground.iter().chain([&batch.globe]) {
@@ -478,13 +538,42 @@ impl SurfaceRuntime {
             .map(|m| m.0.clone())
             .ok_or("Missing globe geometry")?;
         let capacity = upload.keys.len();
-        let mesh = patch_mesh(&upload.keys, &upload.slots, next.projection())?;
-        let images = field_images(upload)?;
+        let mesh = self.mesh_cache.mesh(
+            &upload.keys,
+            next.projection(),
+            &mut world.resource_mut::<Assets<Mesh>>(),
+        )?;
+        let slots = field_slots(&upload.slots)?;
+        let layer_ids: Vec<_> = timeline
+            .layers()
+            .map(|(key, snapshot)| {
+                (
+                    key,
+                    snapshot
+                        .patch(key)
+                        .map_or_else(|| snapshot.base_identity(), |patch| patch.signature()),
+                )
+            })
+            .collect();
+        let reuse = self.active.as_ref().and_then(|active| {
+            let previous: std::collections::BTreeMap<_, _> = active
+                .layer_ids
+                .iter()
+                .enumerate()
+                .map(|(index, id)| (*id, index as u32))
+                .collect();
+            let indices: Vec<_> = layer_ids
+                .iter()
+                .map(|id| previous.get(id).copied())
+                .collect();
+            indices.iter().any(Option::is_some).then_some(indices)
+        });
+        let mut images = field_images(upload)?;
+        let transfer = Some(FieldTransfer::take(&mut images)?);
         let fields = {
             let mut storage = world.resource_mut::<Assets<Image>>();
             images.map(|image| storage.add(image))
         };
-        let mesh = world.resource_mut::<Assets<Mesh>>().add(mesh);
         let mut parameters = TerrainUniform::from_climate(
             self.climate
                 .as_ref()
@@ -496,16 +585,18 @@ impl SurfaceRuntime {
             crate::lighting::intensity(world),
         );
         parameters.geometry.z = capacity as f32;
+        parameters.slots = slots;
         let buffers = TerrainBuffers::new(parameters, device, queue)?;
         let buffer_ids = buffers.ids();
+        let weather = super::weather::image(world);
         let textures = GroundTextures {
+            weather,
             highlight_data: world.resource::<super::grid::GridRuntime>().data(),
             terrain: fields[0].clone(),
             surface_fields: fields[1].clone(),
             color_atlas: color_atlas.clone(),
             detail_atlas: detail_atlas.clone(),
             mars,
-            plant_shade: targets.blank.clone(),
             surface_mask: targets.mask.clone(),
             bake_albedo: targets.blank.clone(),
             bake_surface: targets.blank.clone(),
@@ -611,32 +702,18 @@ impl SurfaceRuntime {
                 ChildOf(root),
             ))
             .id();
-        let warm_cameras = [
-            spawn_camera(
-                world,
-                SurfaceCamera::Warm,
-                targets.warm.clone(),
-                WARM,
-                -3,
-                Some(root),
-            ),
-            spawn_camera(
-                world,
-                SurfaceCamera::WarmMask,
-                targets.warm_mask.clone(),
-                WARM_MASK,
-                -2,
-                Some(root),
-            ),
-        ];
+        targets.warming(world, true);
         self.pending = Some(Batch {
             root,
             ground_entities,
             mask_entity,
             warm_globe,
-            warm_cameras,
             fields,
+            layer_ids,
+            reuse,
+            transfer,
             mesh,
+            slots,
             ground,
             globe,
             ocean,
@@ -676,9 +753,7 @@ impl SurfaceRuntime {
             .entity_mut(globe)
             .remove::<MeshMaterial3d<StandardMaterial>>()
             .insert(MeshMaterial3d(batch.globe.clone()));
-        for entity in batch.warm_cameras {
-            world.despawn(entity);
-        }
+        self.targets.as_ref().unwrap().warming(world, false);
         let mut terrain = world.resource_mut::<TerrainState>();
         terrain.contact = Some(Contact {
             next: batch.next.clone(),
@@ -733,19 +808,12 @@ impl SurfaceRuntime {
             mesh: batch.mesh.clone(),
             textures,
             parameters: {
-                let mut parameters = batch.parameters(
+                batch.parameters(
                     self.climate.as_ref().unwrap(),
                     self.clock.step(),
                     world.resource::<crate::world::WorldView>().eye(),
                     crate::lighting::intensity(world),
-                );
-                if let Some((_, bounds, _)) = world
-                    .resource::<crate::vegetation::FoliageRuntime>()
-                    .shade()
-                {
-                    parameters.shade_bounds = bounds;
-                }
-                parameters
+                )
             },
             bounds: [
                 BoardPoint {
@@ -757,10 +825,7 @@ impl SurfaceRuntime {
                     y: (f64::from(max[1]) + 1.) * PATCH_SIZE,
                 },
             ],
-            shade_revision: world
-                .resource::<crate::vegetation::FoliageRuntime>()
-                .shade()
-                .map_or(0, |v| v.2),
+            weather_revision: world.resource::<super::weather::WeatherMap>().revision(),
         }))
     }
     fn write_uniforms(
@@ -782,12 +847,6 @@ impl SurfaceRuntime {
             world
                 .resource::<super::bake::BakeRuntime>()
                 .configure(batch.next.revision(), &mut parameters);
-            if let Some((_, bounds, _)) = world
-                .resource::<crate::vegetation::FoliageRuntime>()
-                .shade()
-            {
-                parameters.shade_bounds = bounds;
-            }
             let highlights = world.resource::<super::grid::GridRuntime>().uniform();
             batch.buffers.write(parameters, highlights, device, queue)?;
             if batch.buffer_ids != batch.buffers.ids() {
@@ -813,7 +872,11 @@ impl SurfaceRuntime {
         let Some(scene) = world.resource::<SceneState>().0.as_ref() else {
             return Ok(());
         };
-        let next_scene = (self.seen.as_ref() != Some(scene)).then(|| scene.clone());
+        let next_scene = self
+            .seen
+            .as_ref()
+            .is_none_or(|previous| !Arc::ptr_eq(previous, scene))
+            .then(|| scene.clone());
         let relief = world.resource::<TerrainState>().relief.clone();
         if relief.is_none()
             || world
@@ -844,14 +907,23 @@ impl SurfaceRuntime {
                 self.climate =
                     Some(ClimateRuntime::new(parameters, step).map_err(|e| e.to_string())?);
             }
+            let Some(catalog) = world
+                .resource::<crate::kit::library::KitLibrary>()
+                .catalog
+                .as_ref()
+            else {
+                return Ok(());
+            };
             let input = scene
-                .landscape_input(relief, self.serial + 1)
+                .landscape_input(relief, self.serial + 1, catalog)
                 .map_err(|e| e.to_string())?;
             if self.sources.as_deref() != Some(input.sources()) {
                 let sources = input.sources().len();
                 self.desired_context = world
                     .get_resource::<crate::profiling::Profiler>()
                     .map_or(0, |p| p.context());
+                self.placement_sampler = (!settling && self.active.is_some())
+                    .then(|| openmars_scene::landscape::LandscapeSampler::new(input.clone()));
                 let (additive, obsolete) = self.queue_input(input);
                 let _event = crate::profiling::instant(world, "terrain.request")
                     .arg("landscapeRevision", self.serial + 1)
@@ -1019,19 +1091,15 @@ impl SurfaceRuntime {
 }
 
 pub fn reset(world: &mut World) {
+    crate::kit::scene::reset(world);
     world.insert_resource(crate::entry::WorldEntrance::default());
     crate::labels::scene::reset(world);
     crate::offworld::scene::reset(world);
     crate::atmosphere::reset(world);
-    crate::structures::sites::reset(world);
-    crate::structures::special::reset(world);
-    crate::particles::reset(world);
+    crate::kit::effects::reset(world);
     crate::nuclear::reset(world);
-    crate::structures::world_tree::reset(world);
     crate::fauna::reset(world);
-    crate::structures::scene::reset(world);
-    world.insert_resource(crate::structures::texture_library::TextureLibrary::default());
-    crate::vegetation::reset(world);
+    crate::kit::library::reset_bindings(world);
     super::grid::reset(world);
     let Some(mut runtime) = world.remove_resource::<SurfaceRuntime>() else {
         super::bake::reset(world);
@@ -1045,6 +1113,9 @@ pub fn reset(world: &mut World) {
     }
     if let Some(targets) = runtime.targets.take() {
         world.despawn(targets.mask_camera);
+        for entity in targets.warm_cameras {
+            world.despawn(entity);
+        }
     }
     // Future ground consumers are removed before their direct cache storage retires.
     super::bake::reset(world);
@@ -1102,16 +1173,17 @@ fn uploaded_batch(batch: &Batch, targets: &Targets, render: &World) -> bool {
         return false;
     };
     let pipelines = render.resource::<PipelineCache>();
-    batch
-        .fields
-        .iter()
-        .chain([
-            &targets.mask,
-            &targets.warm,
-            &targets.warm_mask,
-            &targets.blank,
-        ])
-        .all(|h| images.get(h.id()).is_some())
+    batch.transfer.is_none()
+        && batch
+            .fields
+            .iter()
+            .chain([
+                &targets.mask,
+                &targets.warm,
+                &targets.warm_mask,
+                &targets.blank,
+            ])
+            .all(|h| images.get(h.id()).is_some())
         && meshes.get(batch.mesh.id()).is_some()
         && batch
             .material_ids()
@@ -1122,6 +1194,7 @@ fn uploaded_batch(batch: &Batch, targets: &Targets, render: &World) -> bool {
 
 pub fn prepare(app: &mut App, size: UVec2, format: TextureFormat) -> Result<(), String> {
     let _profile = crate::profiling::span(app.world(), "terrain.prepare");
+    super::weather::prepare(app);
     crate::atmosphere::begin(app)?;
     crate::menu::prepare(app, format)?;
     crate::space::scene::prepare(app, format)?;
@@ -1164,25 +1237,35 @@ pub fn prepare(app: &mut App, size: UVec2, format: TextureFormat) -> Result<(), 
             .textures
             .highlight_data = highlight_data.clone();
     }
-    let uploaded = app
-        .world()
-        .resource::<SurfaceRuntime>()
-        .pending
-        .as_ref()
-        .is_some_and(|batch| {
-            app.world()
-                .resource::<SurfaceRuntime>()
-                .targets
-                .as_ref()
-                .is_some_and(|targets| {
-                    uploaded_batch(batch, targets, app.sub_app(RenderApp).world())
-                })
-        });
     let mut runtime = app
         .world_mut()
         .remove_resource::<SurfaceRuntime>()
         .ok_or("Missing terrain runtime")?;
     let result = (|| {
+        if let Some(batch) = runtime.pending.as_mut()
+            && let Some(transfer) = batch.transfer.as_mut()
+            && let Some(images) = app
+                .sub_app(RenderApp)
+                .world()
+                .get_resource::<RenderAssets<GpuImage>>()
+            && let [Some(a), Some(b)] = batch.fields.each_ref().map(|h| images.get(h.id()))
+        {
+            if let Some(reuse) = batch.reuse.take()
+                && let Some(active) = &runtime.active
+                && let [Some(old_a), Some(old_b)] =
+                    active.fields.each_ref().map(|h| images.get(h.id()))
+            {
+                transfer.reuse(&reuse, [old_a, old_b], [a, b], &device, &queue);
+            }
+            if transfer.advance([a, b], &queue) {
+                batch.transfer = None;
+            }
+        }
+        let uploaded = runtime.pending.as_ref().is_some_and(|batch| {
+            runtime.targets.as_ref().is_some_and(|targets| {
+                uploaded_batch(batch, targets, app.sub_app(RenderApp).world())
+            })
+        });
         runtime.advance(app.world_mut(), uploaded, size, format, &device, &queue)?;
         let nuclear = runtime
             .pending
@@ -1204,39 +1287,6 @@ pub fn prepare(app: &mut App, size: UVec2, format: TextureFormat) -> Result<(), 
             });
         crate::nuclear::blast::prepare_queued(app, nuclear.as_ref())?;
         crate::nuclear::prepare_queued(app, nuclear, &device, &queue)?;
-        let input = runtime
-            .active
-            .as_ref()
-            .map(|batch| crate::vegetation::Input {
-                context: batch.context,
-                snapshot: batch.next.clone(),
-                current: runtime.climate.as_ref().unwrap().current(),
-                reduced: app.world().resource::<crate::scene::MotionPreference>().0,
-                settled: app
-                    .world()
-                    .resource::<crate::scene::PresentationState>()
-                    .settling,
-                target: runtime.climate.as_ref().unwrap().target(),
-                step: runtime.clock.step(),
-                warm: runtime.targets.as_ref().unwrap().warm.clone(),
-            });
-        crate::structures::texture_library::prepare_queued(app, &device, &queue)?;
-        crate::vegetation::prepare_queued(app, input, &device, &queue)?;
-        let structures = runtime
-            .active
-            .as_ref()
-            .map(|batch| crate::structures::scene::Input {
-                snapshot: batch.next.clone(),
-                step: runtime.clock.step(),
-                frost: runtime.climate.as_ref().unwrap().current().frost as f32,
-                reduced: app.world().resource::<crate::scene::MotionPreference>().0,
-                settled: app
-                    .world()
-                    .resource::<crate::scene::PresentationState>()
-                    .settling,
-                warm: runtime.targets.as_ref().unwrap().warm.clone(),
-            });
-        crate::structures::scene::prepare_queued(app, structures, &device, &queue)?;
         let fauna = runtime.active.as_ref().and_then(|batch| {
             app.world()
                 .resource::<SceneState>()
@@ -1261,103 +1311,6 @@ pub fn prepare(app: &mut App, size: UVec2, format: TextureFormat) -> Result<(), 
                 })
         });
         crate::fauna::prepare_queued(app, fauna)?;
-        let trees = runtime.active.as_ref().and_then(|batch| {
-            app.world()
-                .resource::<SceneState>()
-                .0
-                .as_ref()
-                .map(|scene| {
-                    let mut trees = std::collections::BTreeMap::new();
-                    let mut nuclear = std::collections::BTreeSet::new();
-                    for tile in scene.tiles.iter().filter(|t| t.location == "mars") {
-                        let c = (tile.q, tile.r, tile.s);
-                        if tile.occupant.as_deref() == Some("nuclear-zone-tile") {
-                            nuclear.insert(c);
-                        }
-                        if tile.occupant.as_deref() == Some("world-tree-tile")
-                            && batch
-                                .next
-                                .sources()
-                                .iter()
-                                .any(|s| s.coordinate == [tile.q, tile.r, tile.s])
-                        {
-                            trees.insert(
-                                c,
-                                tile.visual.as_ref().map_or_else(
-                                    || {
-                                        openmars_scene::landscape::visual_seed(&format!(
-                                            "{}:{}",
-                                            scene.game_id, tile.id
-                                        ))
-                                    },
-                                    |v| v.seed,
-                                ),
-                            );
-                        }
-                    }
-                    crate::structures::world_tree::Input {
-                        trees,
-                        nuclear,
-                        projection: batch.next.projection(),
-                        step: runtime.clock.step(),
-                        motion_step: runtime.motion_clock.step(),
-                        reduced: app.world().resource::<crate::scene::MotionPreference>().0,
-                        settled: app
-                            .world()
-                            .resource::<crate::scene::PresentationState>()
-                            .settling,
-                        warm: runtime.targets.as_ref().unwrap().warm.clone(),
-                    }
-                })
-        });
-        crate::structures::world_tree::prepare_queued(app, trees, &device, &queue)?;
-        let sites = runtime
-            .active
-            .as_ref()
-            .map(|batch| crate::structures::sites::Input {
-                snapshot: batch.next.clone(),
-                step: runtime.clock.step(),
-                motion_step: runtime.motion_clock.step(),
-                reduced: app.world().resource::<crate::scene::MotionPreference>().0,
-                settled: app
-                    .world()
-                    .resource::<crate::scene::PresentationState>()
-                    .settling,
-                warm: runtime.targets.as_ref().unwrap().warm.clone(),
-            });
-        crate::structures::sites::prepare_queued(app, sites, &device, &queue)?;
-        let special = runtime
-            .active
-            .as_ref()
-            .map(|batch| crate::structures::special::Input {
-                snapshot: batch.next.clone(),
-                step: runtime.clock.step(),
-                motion_step: runtime.motion_clock.step(),
-                reduced: app.world().resource::<crate::scene::MotionPreference>().0,
-                settled: app
-                    .world()
-                    .resource::<crate::scene::PresentationState>()
-                    .settling,
-                warm: runtime.targets.as_ref().unwrap().warm.clone(),
-                warm_mask: runtime.targets.as_ref().unwrap().warm_mask.clone(),
-                climate: runtime.climate.as_ref().unwrap().current(),
-            });
-        crate::structures::special::prepare_queued(app, special, &device, &queue)?;
-        let particles = runtime
-            .active
-            .as_ref()
-            .map(|batch| crate::particles::Input {
-                snapshot: batch.next.clone(),
-                step: runtime.clock.step(),
-                motion_step: runtime.motion_clock.step(),
-                reduced: app.world().resource::<crate::scene::MotionPreference>().0,
-                settled: app
-                    .world()
-                    .resource::<crate::scene::PresentationState>()
-                    .settling,
-                warm: runtime.targets.as_ref().unwrap().warm.clone(),
-            });
-        crate::particles::prepare_queued(app, particles, &device, &queue)?;
         let atmosphere = runtime
             .pending
             .as_ref()
@@ -1412,47 +1365,7 @@ pub fn prepare(app: &mut App, size: UVec2, format: TextureFormat) -> Result<(), 
             atmosphere.or_else(|| crate::menu::atmosphere_input(app)),
         )?;
 
-        if let Some((texture, _, _)) = app
-            .world()
-            .resource::<crate::vegetation::FoliageRuntime>()
-            .shade()
-        {
-            let handles: Vec<_> = [&runtime.active, &runtime.pending]
-                .into_iter()
-                .flatten()
-                .flat_map(|b| b.ground.iter().chain([&b.globe]))
-                .cloned()
-                .collect();
-            let mut materials = app.world_mut().resource_mut::<Assets<GroundMaterial>>();
-            for handle in handles {
-                if let Some(material) = materials.get(&handle)
-                    && material.textures.plant_shade != texture
-                {
-                    materials.get_mut(&handle).unwrap().textures.plant_shade = texture.clone();
-                }
-            }
-        }
-        let source = if app
-            .world()
-            .resource::<crate::vegetation::FoliageRuntime>()
-            .ready()
-            && app
-                .world()
-                .resource::<crate::structures::texture_library::TextureLibrary>()
-                .ready()
-        {
-            if app
-                .world()
-                .resource::<crate::structures::scene::StructureRuntime>()
-                .ready()
-            {
-                runtime.bake_source(app.world())?
-            } else {
-                None
-            }
-        } else {
-            None
-        };
+        let source = runtime.bake_source(app.world())?;
         let warm = runtime
             .pending
             .as_ref()
@@ -1702,15 +1615,47 @@ mod tests {
             cells
                 .iter()
                 .map(|&(q, kind, seed)| LandscapeSource {
+                    protected: None,
                     coordinate: [q, 0, -q],
                     kind,
                     seed,
-                    layout: None,
                 })
                 .collect(),
         )
         .unwrap()
     }
+    #[test]
+    fn terrain_warm_views_reuse_their_targets_and_remain_inactive_between_uploads() {
+        let mut world = World::new();
+        world.init_resource::<Assets<Image>>();
+        let mut runtime = SurfaceRuntime::default();
+        let size = UVec2::new(1024, 768);
+        runtime
+            .targets(&mut world, size, TextureFormat::Rgba16Float)
+            .unwrap();
+        let cameras = runtime.targets.as_ref().unwrap().warm_cameras;
+        let count = world.entities().count_spawned();
+        for _ in 0..4 {
+            assert!(
+                cameras
+                    .iter()
+                    .all(|&e| !world.get::<Camera>(e).unwrap().is_active)
+            );
+            runtime.targets.as_ref().unwrap().warming(&mut world, true);
+            assert!(
+                cameras
+                    .iter()
+                    .all(|&e| world.get::<Camera>(e).unwrap().is_active)
+            );
+            runtime.targets.as_ref().unwrap().warming(&mut world, false);
+            runtime
+                .targets(&mut world, size, TextureFormat::Rgba16Float)
+                .unwrap();
+            assert_eq!(runtime.targets.as_ref().unwrap().warm_cameras, cameras);
+            assert_eq!(world.entities().count_spawned(), count);
+        }
+    }
+
     #[test]
     fn additions_finish_in_flight_work_and_keep_only_the_latest_successor() {
         let mut runtime = SurfaceRuntime::default();
@@ -1793,10 +1738,10 @@ mod tests {
         let mut builder = LandscapeBuilder::new();
         let sources = if ocean {
             vec![LandscapeSource {
+                protected: None,
                 coordinate: [0, 0, 0],
                 kind: LandscapeKind::Ocean,
                 seed: 3,
-                layout: None,
             }]
         } else {
             vec![]
@@ -1854,10 +1799,10 @@ mod tests {
             73,
             None,
             vec![LandscapeSource {
+                protected: None,
                 coordinate: [0, 0, 0],
                 kind: LandscapeKind::Ocean,
                 seed: 3,
-                layout: None,
             }],
         )
         .unwrap();

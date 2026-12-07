@@ -6,6 +6,7 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
+  useMemo,
 } from "react";
 import type { ReactNode, MouseEvent as ReactMouseEvent } from "react";
 import { Z_INDEX } from "../../../constants/zIndex";
@@ -54,13 +55,11 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
     [focusStack],
   );
 
-  return (
-    <WindowManagerContext.Provider
-      value={{ bringToFront, getZIndex, registerWindow, unregisterWindow }}
-    >
-      {children}
-    </WindowManagerContext.Provider>
+  const value = useMemo(
+    () => ({ bringToFront, getZIndex, registerWindow, unregisterWindow }),
+    [bringToFront, getZIndex, registerWindow, unregisterWindow],
   );
+  return <WindowManagerContext.Provider value={value}>{children}</WindowManagerContext.Provider>;
 }
 
 export function useWindowManager() {

@@ -1798,7 +1798,12 @@
       "source": "cards/ES010.png",
       "profile": "card",
       "prepare": {
-        "crop": [0, 0.42, 1, 0.58],
+        "crop": [
+          0,
+          0.42,
+          1,
+          0.58
+        ],
         "charcoalMatte": false
       }
     },
@@ -1817,7 +1822,12 @@
       "source": "cards/ES013.png",
       "profile": "card",
       "prepare": {
-        "crop": [0, 0.2, 1, 0.8],
+        "crop": [
+          0,
+          0.2,
+          1,
+          0.8
+        ],
         "charcoalMatte": false
       }
     },
@@ -1826,7 +1836,12 @@
       "source": "cards/ES014.png",
       "profile": "card",
       "prepare": {
-        "crop": [0, 0.3, 1, 0.7],
+        "crop": [
+          0,
+          0.3,
+          1,
+          0.7
+        ],
         "charcoalMatte": false
       }
     },
@@ -1890,7 +1905,12 @@
       "source": "cards/ES026.png",
       "profile": "card",
       "prepare": {
-        "crop": [0, 0.2, 1, 0.8],
+        "crop": [
+          0,
+          0.2,
+          1,
+          0.8
+        ],
         "charcoalMatte": false
       }
     },
@@ -2520,6 +2540,11 @@
       "profile": "card"
     },
     {
+      "id": "catalog/kit",
+      "source": "catalog/kit.json",
+      "profile": "copy"
+    },
+    {
       "id": "corporations/aphrodite",
       "source": "corporations/aphrodite.png",
       "profile": "corporation",
@@ -2529,7 +2554,12 @@
         "color": "#efb5b5"
       },
       "prepare": {
-        "crop": [0.02734375, 0.26157407407407407, 0.9453125, 0.47453703703703703],
+        "crop": [
+          0.02734375,
+          0.26157407407407407,
+          0.9453125,
+          0.47453703703703703
+        ],
         "charcoalMatte": true
       }
     },
@@ -2543,7 +2573,12 @@
         "color": "#a3b988"
       },
       "prepare": {
-        "crop": [0.044270833333333336, 0.142578125, 0.91015625, 0.708984375],
+        "crop": [
+          0.044270833333333336,
+          0.142578125,
+          0.91015625,
+          0.708984375
+        ],
         "charcoalMatte": true
       }
     },
@@ -2557,7 +2592,12 @@
         "color": "#f3ad18"
       },
       "prepare": {
-        "crop": [0.05859375, 0.06378132118451026, 0.8645833333333334, 0.8701594533029613],
+        "crop": [
+          0.05859375,
+          0.06378132118451026,
+          0.8645833333333334,
+          0.8701594533029613
+        ],
         "charcoalMatte": true
       }
     },
@@ -2571,7 +2611,12 @@
         "color": "#8fdddd"
       },
       "prepare": {
-        "crop": [0.11067708333333333, 0.08679245283018867, 0.7786458333333334, 0.8716981132075472],
+        "crop": [
+          0.11067708333333333,
+          0.08679245283018867,
+          0.7786458333333334,
+          0.8716981132075472
+        ],
         "charcoalMatte": true
       }
     },
@@ -2585,7 +2630,12 @@
         "color": "#ffb60b"
       },
       "prepare": {
-        "crop": [0.03515625, 0.30078125, 0.9361979166666666, 0.353515625],
+        "crop": [
+          0.03515625,
+          0.30078125,
+          0.9361979166666666,
+          0.353515625
+        ],
         "charcoalMatte": true
       }
     },
@@ -2599,7 +2649,12 @@
         "color": "#8faeff"
       },
       "prepare": {
-        "crop": [0.041666666666666664, 0.205078125, 0.9166666666666666, 0.55859375],
+        "crop": [
+          0.041666666666666664,
+          0.205078125,
+          0.9166666666666666,
+          0.55859375
+        ],
         "charcoalMatte": true
       }
     },
@@ -2613,7 +2668,12 @@
         "color": "#dd4e2d"
       },
       "prepare": {
-        "crop": [0.0625, 0.1453125, 0.8776041666666666, 0.6953125],
+        "crop": [
+          0.0625,
+          0.1453125,
+          0.8776041666666666,
+          0.6953125
+        ],
         "charcoalMatte": true
       }
     },
@@ -2627,7 +2687,12 @@
         "color": "#bda4e6"
       },
       "prepare": {
-        "crop": [0.10286458333333333, 0.16145833333333334, 0.796875, 0.6575520833333334],
+        "crop": [
+          0.10286458333333333,
+          0.16145833333333334,
+          0.796875,
+          0.6575520833333334
+        ],
         "charcoalMatte": true
       }
     },
@@ -2641,7 +2706,12 @@
         "color": "#8ce329"
       },
       "prepare": {
-        "crop": [0.037760416666666664, 0.2630208333333333, 0.9309895833333334, 0.4140625],
+        "crop": [
+          0.037760416666666664,
+          0.2630208333333333,
+          0.9309895833333334,
+          0.4140625
+        ],
         "charcoalMatte": true
       }
     },
@@ -2655,7 +2725,12 @@
         "color": "#cf7047"
       },
       "prepare": {
-        "crop": [0.06770833333333333, 0.158203125, 0.8658854166666666, 0.642578125],
+        "crop": [
+          0.06770833333333333,
+          0.158203125,
+          0.8658854166666666,
+          0.642578125
+        ],
         "charcoalMatte": true
       }
     },
@@ -2669,7 +2744,12 @@
         "color": "#ffb500"
       },
       "prepare": {
-        "crop": [0.005208333333333333, 0.21458333333333332, 0.9921875, 0.5208333333333334],
+        "crop": [
+          0.005208333333333333,
+          0.21458333333333332,
+          0.9921875,
+          0.5208333333333334
+        ],
         "charcoalMatte": true
       }
     },
@@ -2683,7 +2763,12 @@
         "color": "#ef5c52"
       },
       "prepare": {
-        "crop": [0.032552083333333336, 0.24305555555555555, 0.9348958333333334, 0.5115740740740741],
+        "crop": [
+          0.032552083333333336,
+          0.24305555555555555,
+          0.9348958333333334,
+          0.5115740740740741
+        ],
         "charcoalMatte": true
       }
     },
@@ -2697,7 +2782,12 @@
         "color": "#00cbea"
       },
       "prepare": {
-        "crop": [0.03515625, 0.31640625, 0.93359375, 0.357421875],
+        "crop": [
+          0.03515625,
+          0.31640625,
+          0.93359375,
+          0.357421875
+        ],
         "charcoalMatte": true
       }
     },
@@ -2711,7 +2801,12 @@
         "color": "#94cdd0"
       },
       "prepare": {
-        "crop": [0.032552083333333336, 0.224609375, 0.9361979166666666, 0.515625],
+        "crop": [
+          0.032552083333333336,
+          0.224609375,
+          0.9361979166666666,
+          0.515625
+        ],
         "charcoalMatte": true
       }
     },
@@ -2725,7 +2820,12 @@
         "color": "#ec8c43"
       },
       "prepare": {
-        "crop": [0.04296875, 0.28703703703703703, 0.9140625, 0.4074074074074074],
+        "crop": [
+          0.04296875,
+          0.28703703703703703,
+          0.9140625,
+          0.4074074074074074
+        ],
         "charcoalMatte": true
       }
     },
@@ -2749,7 +2849,12 @@
         "color": "#c79555"
       },
       "prepare": {
-        "crop": [0.053385416666666664, 0.0967741935483871, 0.89453125, 0.8],
+        "crop": [
+          0.053385416666666664,
+          0.0967741935483871,
+          0.89453125,
+          0.8
+        ],
         "charcoalMatte": true
       }
     },
@@ -2763,7 +2868,12 @@
         "color": "#9fceee"
       },
       "prepare": {
-        "crop": [0.041666666666666664, 0.20572916666666666, 0.9153645833333334, 0.5677083333333334],
+        "crop": [
+          0.041666666666666664,
+          0.20572916666666666,
+          0.9153645833333334,
+          0.5677083333333334
+        ],
         "charcoalMatte": true
       }
     },
@@ -2777,7 +2887,12 @@
         "color": "#ffa91c"
       },
       "prepare": {
-        "crop": [0.049479166666666664, 0.24609375, 0.90625, 0.51171875],
+        "crop": [
+          0.049479166666666664,
+          0.24609375,
+          0.90625,
+          0.51171875
+        ],
         "charcoalMatte": true
       }
     },
@@ -2791,7 +2906,12 @@
         "color": "#56d2bf"
       },
       "prepare": {
-        "crop": [0.10026041666666667, 0.15456674473067916, 0.80078125, 0.667447306791569],
+        "crop": [
+          0.10026041666666667,
+          0.15456674473067916,
+          0.80078125,
+          0.667447306791569
+        ],
         "charcoalMatte": true
       }
     },
@@ -2805,7 +2925,12 @@
         "color": "#2fc4c9"
       },
       "prepare": {
-        "crop": [0.036458333333333336, 0.279296875, 0.9309895833333334, 0.439453125],
+        "crop": [
+          0.036458333333333336,
+          0.279296875,
+          0.9309895833333334,
+          0.439453125
+        ],
         "charcoalMatte": true
       }
     },
@@ -2819,7 +2944,12 @@
         "color": "#9266ff"
       },
       "prepare": {
-        "crop": [0.049479166666666664, 0.142578125, 0.90234375, 0.693359375],
+        "crop": [
+          0.049479166666666664,
+          0.142578125,
+          0.90234375,
+          0.693359375
+        ],
         "charcoalMatte": true
       }
     },
@@ -2833,7 +2963,12 @@
         "color": "#43c8c6"
       },
       "prepare": {
-        "crop": [0.029947916666666668, 0.14040114613180515, 0.9375, 0.7220630372492837],
+        "crop": [
+          0.029947916666666668,
+          0.14040114613180515,
+          0.9375,
+          0.7220630372492837
+        ],
         "charcoalMatte": true
       }
     },
@@ -2847,7 +2982,12 @@
         "color": "#984bff"
       },
       "prepare": {
-        "crop": [0.045572916666666664, 0.201171875, 0.91015625, 0.59765625],
+        "crop": [
+          0.045572916666666664,
+          0.201171875,
+          0.91015625,
+          0.59765625
+        ],
         "charcoalMatte": true
       }
     },
@@ -2861,7 +3001,12 @@
         "color": "#22c8d0"
       },
       "prepare": {
-        "crop": [0.049479166666666664, 0.22265625, 0.9010416666666666, 0.5546875],
+        "crop": [
+          0.049479166666666664,
+          0.22265625,
+          0.9010416666666666,
+          0.5546875
+        ],
         "charcoalMatte": true
       }
     },
@@ -2875,7 +3020,12 @@
         "color": "#98b686"
       },
       "prepare": {
-        "crop": [0.18229166666666666, 0.111328125, 0.63671875, 0.77734375],
+        "crop": [
+          0.18229166666666666,
+          0.111328125,
+          0.63671875,
+          0.77734375
+        ],
         "charcoalMatte": true
       }
     },
@@ -2889,7 +3039,12 @@
         "color": "#a9ed2c"
       },
       "prepare": {
-        "crop": [0.052083333333333336, 0.11848958333333333, 0.890625, 0.7552083333333334],
+        "crop": [
+          0.052083333333333336,
+          0.11848958333333333,
+          0.890625,
+          0.7552083333333334
+        ],
         "charcoalMatte": true
       }
     },
@@ -2903,7 +3058,12 @@
         "color": "#edaa4d"
       },
       "prepare": {
-        "crop": [0.032552083333333336, 0.306640625, 0.9361979166666666, 0.333984375],
+        "crop": [
+          0.032552083333333336,
+          0.306640625,
+          0.9361979166666666,
+          0.333984375
+        ],
         "charcoalMatte": true
       }
     },
@@ -2917,7 +3077,12 @@
         "color": "#e76b4a"
       },
       "prepare": {
-        "crop": [0.052083333333333336, 0.173828125, 0.8971354166666666, 0.5859375],
+        "crop": [
+          0.052083333333333336,
+          0.173828125,
+          0.8971354166666666,
+          0.5859375
+        ],
         "charcoalMatte": true
       }
     },
@@ -2931,7 +3096,12 @@
         "color": "#cc6848"
       },
       "prepare": {
-        "crop": [0.08203125, 0.03125, 0.8359375, 0.90234375],
+        "crop": [
+          0.08203125,
+          0.03125,
+          0.8359375,
+          0.90234375
+        ],
         "charcoalMatte": true
       }
     },
@@ -2945,7 +3115,12 @@
         "color": "#cd5596"
       },
       "prepare": {
-        "crop": [0.040364583333333336, 0.19921875, 0.9244791666666666, 0.583984375],
+        "crop": [
+          0.040364583333333336,
+          0.19921875,
+          0.9244791666666666,
+          0.583984375
+        ],
         "charcoalMatte": true
       }
     },
@@ -2959,7 +3134,12 @@
         "color": "#96c6e5"
       },
       "prepare": {
-        "crop": [0.028645833333333332, 0.296875, 0.9518229166666666, 0.3828125],
+        "crop": [
+          0.028645833333333332,
+          0.296875,
+          0.9518229166666666,
+          0.3828125
+        ],
         "charcoalMatte": true
       }
     },
@@ -2973,7 +3153,12 @@
         "color": "#d6ed66"
       },
       "prepare": {
-        "crop": [0.01171875, 0.328125, 0.9765625, 0.3229166666666667],
+        "crop": [
+          0.01171875,
+          0.328125,
+          0.9765625,
+          0.3229166666666667
+        ],
         "charcoalMatte": true
       }
     },
@@ -2987,7 +3172,12 @@
         "color": "#2fc9ef"
       },
       "prepare": {
-        "crop": [0.06640625, 0.11328125, 0.87109375, 0.73046875],
+        "crop": [
+          0.06640625,
+          0.11328125,
+          0.87109375,
+          0.73046875
+        ],
         "charcoalMatte": true
       }
     },
@@ -3011,7 +3201,12 @@
         "color": "#c45e3f"
       },
       "prepare": {
-        "crop": [0.06770833333333333, 0.12871287128712872, 0.86328125, 0.7475247524752475],
+        "crop": [
+          0.06770833333333333,
+          0.12871287128712872,
+          0.86328125,
+          0.7475247524752475
+        ],
         "charcoalMatte": true
       }
     },
@@ -3025,7 +3220,12 @@
         "color": "#00aeef"
       },
       "prepare": {
-        "crop": [0.03125, 0.28125, 0.9361979166666666, 0.3932291666666667],
+        "crop": [
+          0.03125,
+          0.28125,
+          0.9361979166666666,
+          0.3932291666666667
+        ],
         "charcoalMatte": true
       }
     },
@@ -3039,7 +3239,12 @@
         "color": "#79b7ec"
       },
       "prepare": {
-        "crop": [0.026041666666666668, 0.08185840707964602, 0.9479166666666666, 0.8362831858407079],
+        "crop": [
+          0.026041666666666668,
+          0.08185840707964602,
+          0.9479166666666666,
+          0.8362831858407079
+        ],
         "charcoalMatte": true
       }
     },
@@ -3053,7 +3258,12 @@
         "color": "#b59aef"
       },
       "prepare": {
-        "crop": [0.046875, 0.2109375, 0.9049479166666666, 0.55078125],
+        "crop": [
+          0.046875,
+          0.2109375,
+          0.9049479166666666,
+          0.55078125
+        ],
         "charcoalMatte": true
       }
     },
@@ -3067,7 +3277,12 @@
         "color": "#8fd2ab"
       },
       "prepare": {
-        "crop": [0.07291666666666667, 0.140625, 0.85546875, 0.71875],
+        "crop": [
+          0.07291666666666667,
+          0.140625,
+          0.85546875,
+          0.71875
+        ],
         "charcoalMatte": true
       }
     },
@@ -3081,7 +3296,12 @@
         "color": "#4be1b2"
       },
       "prepare": {
-        "crop": [0.04296875, 0.255859375, 0.9140625, 0.4296875],
+        "crop": [
+          0.04296875,
+          0.255859375,
+          0.9140625,
+          0.4296875
+        ],
         "charcoalMatte": true
       }
     },
@@ -3095,7 +3315,12 @@
         "color": "#cda950"
       },
       "prepare": {
-        "crop": [0.0390625, 0.22395833333333334, 0.9296875, 0.5],
+        "crop": [
+          0.0390625,
+          0.22395833333333334,
+          0.9296875,
+          0.5
+        ],
         "charcoalMatte": true
       }
     },
@@ -3842,19 +4067,2779 @@
       "profile": "icon"
     },
     {
-      "id": "models/bird",
-      "source": "models/bird.glb",
-      "profile": "model"
+      "id": "models/kit/asteroid",
+      "source": "models/kit/asteroid.glb",
+      "profile": "kit-model"
     },
     {
-      "id": "models/fence",
-      "source": "models/fence.glb",
-      "profile": "model"
+      "id": "models/kit/asteroid-lod1",
+      "source": "models/kit/asteroid_lod1.glb",
+      "profile": "kit-model"
     },
     {
-      "id": "models/flowers",
-      "source": "models/flowers.glb",
-      "profile": "model"
+      "id": "models/kit/asteroid-lod2",
+      "source": "models/kit/asteroid_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bird",
+      "source": "models/kit/bird.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bush-flowering",
+      "source": "models/kit/bush_flowering.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bush-flowering-lod1",
+      "source": "models/kit/bush_flowering_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bush-flowering-lod2",
+      "source": "models/kit/bush_flowering_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bush-round",
+      "source": "models/kit/bush_round.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bush-round-lod1",
+      "source": "models/kit/bush_round_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bush-round-lod2",
+      "source": "models/kit/bush_round_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bush-spreading",
+      "source": "models/kit/bush_spreading.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bush-spreading-lod1",
+      "source": "models/kit/bush_spreading_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/bush-spreading-lod2",
+      "source": "models/kit/bush_spreading_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/capital",
+      "source": "models/kit/capital.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/capital-lod1",
+      "source": "models/kit/capital_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/capital-lod2",
+      "source": "models/kit/capital_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-dome",
+      "source": "models/kit/city_dome.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-dome-lod1",
+      "source": "models/kit/city_dome_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-dome-lod2",
+      "source": "models/kit/city_dome_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-dome-low",
+      "source": "models/kit/city_dome_low.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-dome-low-lod1",
+      "source": "models/kit/city_dome_low_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-dome-low-lod2",
+      "source": "models/kit/city_dome_low_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-a-habitat",
+      "source": "models/kit/city_low_a_habitat.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-a-habitat-lod1",
+      "source": "models/kit/city_low_a_habitat_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-a-habitat-lod2",
+      "source": "models/kit/city_low_a_habitat_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-a-research",
+      "source": "models/kit/city_low_a_research.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-a-research-lod1",
+      "source": "models/kit/city_low_a_research_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-a-research-lod2",
+      "source": "models/kit/city_low_a_research_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-a-residential",
+      "source": "models/kit/city_low_a_residential.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-a-residential-lod1",
+      "source": "models/kit/city_low_a_residential_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-a-residential-lod2",
+      "source": "models/kit/city_low_a_residential_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-b-commercial",
+      "source": "models/kit/city_low_b_commercial.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-b-commercial-lod1",
+      "source": "models/kit/city_low_b_commercial_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-b-commercial-lod2",
+      "source": "models/kit/city_low_b_commercial_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-b-habitat",
+      "source": "models/kit/city_low_b_habitat.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-b-habitat-lod1",
+      "source": "models/kit/city_low_b_habitat_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-b-habitat-lod2",
+      "source": "models/kit/city_low_b_habitat_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-b-industrial",
+      "source": "models/kit/city_low_b_industrial.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-b-industrial-lod1",
+      "source": "models/kit/city_low_b_industrial_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-b-industrial-lod2",
+      "source": "models/kit/city_low_b_industrial_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-a-commercial",
+      "source": "models/kit/city_mid_a_commercial.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-a-commercial-lod1",
+      "source": "models/kit/city_mid_a_commercial_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-a-commercial-lod2",
+      "source": "models/kit/city_mid_a_commercial_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-a-industrial",
+      "source": "models/kit/city_mid_a_industrial.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-a-industrial-lod1",
+      "source": "models/kit/city_mid_a_industrial_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-a-industrial-lod2",
+      "source": "models/kit/city_mid_a_industrial_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-a-office",
+      "source": "models/kit/city_mid_a_office.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-a-office-lod1",
+      "source": "models/kit/city_mid_a_office_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-a-office-lod2",
+      "source": "models/kit/city_mid_a_office_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-b-office",
+      "source": "models/kit/city_mid_b_office.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-b-office-lod1",
+      "source": "models/kit/city_mid_b_office_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-b-office-lod2",
+      "source": "models/kit/city_mid_b_office_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-b-research",
+      "source": "models/kit/city_mid_b_research.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-b-research-lod1",
+      "source": "models/kit/city_mid_b_research_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-b-research-lod2",
+      "source": "models/kit/city_mid_b_research_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-b-residential",
+      "source": "models/kit/city_mid_b_residential.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-b-residential-lod1",
+      "source": "models/kit/city_mid_b_residential_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-mid-b-residential-lod2",
+      "source": "models/kit/city_mid_b_residential_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-a-commercial",
+      "source": "models/kit/city_tower_a_commercial.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-a-commercial-lod1",
+      "source": "models/kit/city_tower_a_commercial_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-a-commercial-lod2",
+      "source": "models/kit/city_tower_a_commercial_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-a-office",
+      "source": "models/kit/city_tower_a_office.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-a-office-lod1",
+      "source": "models/kit/city_tower_a_office_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-a-office-lod2",
+      "source": "models/kit/city_tower_a_office_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-b-office",
+      "source": "models/kit/city_tower_b_office.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-b-office-lod1",
+      "source": "models/kit/city_tower_b_office_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-b-office-lod2",
+      "source": "models/kit/city_tower_b_office_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-b-research",
+      "source": "models/kit/city_tower_b_research.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-b-research-lod1",
+      "source": "models/kit/city_tower_b_research_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-b-research-lod2",
+      "source": "models/kit/city_tower_b_research_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-b-residential",
+      "source": "models/kit/city_tower_b_residential.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-b-residential-lod1",
+      "source": "models/kit/city_tower_b_residential_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-b-residential-lod2",
+      "source": "models/kit/city_tower_b_residential_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/clover-patch",
+      "source": "models/kit/clover_patch.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/clover-patch-lod1",
+      "source": "models/kit/clover_patch_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/clover-patch-lod2",
+      "source": "models/kit/clover_patch_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-12",
+      "source": "models/kit/enclosed_12.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-12-lod1",
+      "source": "models/kit/enclosed_12_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-12-lod2",
+      "source": "models/kit/enclosed_12_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-18",
+      "source": "models/kit/enclosed_18.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-18-lod1",
+      "source": "models/kit/enclosed_18_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-18-lod2",
+      "source": "models/kit/enclosed_18_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-24",
+      "source": "models/kit/enclosed_24.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-24-lod1",
+      "source": "models/kit/enclosed_24_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-24-lod2",
+      "source": "models/kit/enclosed_24_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-6",
+      "source": "models/kit/enclosed_6.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-6-lod1",
+      "source": "models/kit/enclosed_6_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-6-lod2",
+      "source": "models/kit/enclosed_6_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-9",
+      "source": "models/kit/enclosed_9.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-9-lod1",
+      "source": "models/kit/enclosed_9_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-9-lod2",
+      "source": "models/kit/enclosed_9_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fabrication-plant",
+      "source": "models/kit/fabrication_plant.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fabrication-plant-lod1",
+      "source": "models/kit/fabrication_plant_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fabrication-plant-lod2",
+      "source": "models/kit/fabrication_plant_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-cable-barrier",
+      "source": "models/kit/fence_cable_barrier.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-cable-barrier-lod1",
+      "source": "models/kit/fence_cable_barrier_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-cable-barrier-lod2",
+      "source": "models/kit/fence_cable_barrier_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-chainlink",
+      "source": "models/kit/fence_chainlink.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-chainlink-lod1",
+      "source": "models/kit/fence_chainlink_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-chainlink-lod2",
+      "source": "models/kit/fence_chainlink_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-gate",
+      "source": "models/kit/fence_gate.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-gate-lod1",
+      "source": "models/kit/fence_gate_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-gate-lod2",
+      "source": "models/kit/fence_gate_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-panel-wall",
+      "source": "models/kit/fence_panel_wall.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-panel-wall-lod1",
+      "source": "models/kit/fence_panel_wall_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-panel-wall-lod2",
+      "source": "models/kit/fence_panel_wall_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-railing",
+      "source": "models/kit/fence_railing.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-railing-lod1",
+      "source": "models/kit/fence_railing_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-railing-lod2",
+      "source": "models/kit/fence_railing_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-a1",
+      "source": "models/kit/floor_3x3_a1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-a1-lod1",
+      "source": "models/kit/floor_3x3_a1_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-a1-lod2",
+      "source": "models/kit/floor_3x3_a1_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-a2",
+      "source": "models/kit/floor_3x3_a2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-a2-lod1",
+      "source": "models/kit/floor_3x3_a2_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-a2-lod2",
+      "source": "models/kit/floor_3x3_a2_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-a4",
+      "source": "models/kit/floor_3x3_a4.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-a4-lod1",
+      "source": "models/kit/floor_3x3_a4_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-a4-lod2",
+      "source": "models/kit/floor_3x3_a4_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-c1",
+      "source": "models/kit/floor_3x3_c1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-c1-lod1",
+      "source": "models/kit/floor_3x3_c1_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-c1-lod2",
+      "source": "models/kit/floor_3x3_c1_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-c2",
+      "source": "models/kit/floor_3x3_c2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-c2-lod1",
+      "source": "models/kit/floor_3x3_c2_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-c2-lod2",
+      "source": "models/kit/floor_3x3_c2_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-c4",
+      "source": "models/kit/floor_3x3_c4.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-c4-lod1",
+      "source": "models/kit/floor_3x3_c4_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-3x3-c4-lod2",
+      "source": "models/kit/floor_3x3_c4_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-b1",
+      "source": "models/kit/floor_4x2_b1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-b1-lod1",
+      "source": "models/kit/floor_4x2_b1_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-b1-lod2",
+      "source": "models/kit/floor_4x2_b1_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-b2",
+      "source": "models/kit/floor_4x2_b2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-b2-lod1",
+      "source": "models/kit/floor_4x2_b2_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-b2-lod2",
+      "source": "models/kit/floor_4x2_b2_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-b4",
+      "source": "models/kit/floor_4x2_b4.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-b4-lod1",
+      "source": "models/kit/floor_4x2_b4_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-b4-lod2",
+      "source": "models/kit/floor_4x2_b4_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-h1",
+      "source": "models/kit/floor_4x2_h1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-h1-lod1",
+      "source": "models/kit/floor_4x2_h1_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-h1-lod2",
+      "source": "models/kit/floor_4x2_h1_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-h2",
+      "source": "models/kit/floor_4x2_h2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-h2-lod1",
+      "source": "models/kit/floor_4x2_h2_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-h2-lod2",
+      "source": "models/kit/floor_4x2_h2_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-h4",
+      "source": "models/kit/floor_4x2_h4.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-h4-lod1",
+      "source": "models/kit/floor_4x2_h4_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x2-h4-lod2",
+      "source": "models/kit/floor_4x2_h4_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-a1",
+      "source": "models/kit/floor_4x3_a1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-a1-lod1",
+      "source": "models/kit/floor_4x3_a1_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-a1-lod2",
+      "source": "models/kit/floor_4x3_a1_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-a2",
+      "source": "models/kit/floor_4x3_a2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-a2-lod1",
+      "source": "models/kit/floor_4x3_a2_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-a2-lod2",
+      "source": "models/kit/floor_4x3_a2_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-a4",
+      "source": "models/kit/floor_4x3_a4.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-a4-lod1",
+      "source": "models/kit/floor_4x3_a4_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-a4-lod2",
+      "source": "models/kit/floor_4x3_a4_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-b1",
+      "source": "models/kit/floor_4x3_b1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-b1-lod1",
+      "source": "models/kit/floor_4x3_b1_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-b1-lod2",
+      "source": "models/kit/floor_4x3_b1_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-b2",
+      "source": "models/kit/floor_4x3_b2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-b2-lod1",
+      "source": "models/kit/floor_4x3_b2_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-b2-lod2",
+      "source": "models/kit/floor_4x3_b2_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-b4",
+      "source": "models/kit/floor_4x3_b4.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-b4-lod1",
+      "source": "models/kit/floor_4x3_b4_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-b4-lod2",
+      "source": "models/kit/floor_4x3_b4_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-b1",
+      "source": "models/kit/floor_4x4_b1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-b1-lod1",
+      "source": "models/kit/floor_4x4_b1_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-b1-lod2",
+      "source": "models/kit/floor_4x4_b1_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-b2",
+      "source": "models/kit/floor_4x4_b2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-b2-lod1",
+      "source": "models/kit/floor_4x4_b2_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-b2-lod2",
+      "source": "models/kit/floor_4x4_b2_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-b4",
+      "source": "models/kit/floor_4x4_b4.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-b4-lod1",
+      "source": "models/kit/floor_4x4_b4_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-b4-lod2",
+      "source": "models/kit/floor_4x4_b4_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-c1",
+      "source": "models/kit/floor_4x4_c1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-c1-lod1",
+      "source": "models/kit/floor_4x4_c1_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-c1-lod2",
+      "source": "models/kit/floor_4x4_c1_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-c2",
+      "source": "models/kit/floor_4x4_c2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-c2-lod1",
+      "source": "models/kit/floor_4x4_c2_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-c2-lod2",
+      "source": "models/kit/floor_4x4_c2_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-c4",
+      "source": "models/kit/floor_4x4_c4.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-c4-lod1",
+      "source": "models/kit/floor_4x4_c4_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x4-c4-lod2",
+      "source": "models/kit/floor_4x4_c4_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/flower-patch-blue",
+      "source": "models/kit/flower_patch_blue.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/flower-patch-blue-lod1",
+      "source": "models/kit/flower_patch_blue_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/flower-patch-blue-lod2",
+      "source": "models/kit/flower_patch_blue_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/flower-patch-mixed",
+      "source": "models/kit/flower_patch_mixed.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/flower-patch-mixed-lod1",
+      "source": "models/kit/flower_patch_mixed_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/flower-patch-mixed-lod2",
+      "source": "models/kit/flower_patch_mixed_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/flower-patch-yellow",
+      "source": "models/kit/flower_patch_yellow.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/flower-patch-yellow-lod1",
+      "source": "models/kit/flower_patch_yellow_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/flower-patch-yellow-lod2",
+      "source": "models/kit/flower_patch_yellow_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/gallery-hall",
+      "source": "models/kit/gallery_hall.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/gallery-hall-lod1",
+      "source": "models/kit/gallery_hall_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/gallery-hall-lod2",
+      "source": "models/kit/gallery_hall_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/grass-meadow-patch",
+      "source": "models/kit/grass_meadow_patch.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/grass-meadow-patch-lod1",
+      "source": "models/kit/grass_meadow_patch_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/grass-meadow-patch-lod2",
+      "source": "models/kit/grass_meadow_patch_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/grass-tuft",
+      "source": "models/kit/grass_tuft.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/grass-tuft-lod1",
+      "source": "models/kit/grass_tuft_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/grass-tuft-lod2",
+      "source": "models/kit/grass_tuft_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/hq",
+      "source": "models/kit/hq.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/hq-b",
+      "source": "models/kit/hq_b.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/hq-b-lod1",
+      "source": "models/kit/hq_b_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/hq-b-lod2",
+      "source": "models/kit/hq_b_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/hq-lod1",
+      "source": "models/kit/hq_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/hq-lod2",
+      "source": "models/kit/hq_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-gantry",
+      "source": "models/kit/industrial_hall_gantry.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-gantry-lod1",
+      "source": "models/kit/industrial_hall_gantry_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-gantry-lod2",
+      "source": "models/kit/industrial_hall_gantry_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-process",
+      "source": "models/kit/industrial_hall_process.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-process-lod1",
+      "source": "models/kit/industrial_hall_process_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-process-lod2",
+      "source": "models/kit/industrial_hall_process_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-sawtooth",
+      "source": "models/kit/industrial_hall_sawtooth.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-sawtooth-lod1",
+      "source": "models/kit/industrial_hall_sawtooth_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-sawtooth-lod2",
+      "source": "models/kit/industrial_hall_sawtooth_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-silo",
+      "source": "models/kit/industrial_hall_silo.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-silo-lod1",
+      "source": "models/kit/industrial_hall_silo_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-silo-lod2",
+      "source": "models/kit/industrial_hall_silo_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-warehouse",
+      "source": "models/kit/industrial_hall_warehouse.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-warehouse-lod1",
+      "source": "models/kit/industrial_hall_warehouse_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-warehouse-lod2",
+      "source": "models/kit/industrial_hall_warehouse_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-boiler-house",
+      "source": "models/kit/industrial_service_boiler_house.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-boiler-house-lod1",
+      "source": "models/kit/industrial_service_boiler_house_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-boiler-house-lod2",
+      "source": "models/kit/industrial_service_boiler_house_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-control",
+      "source": "models/kit/industrial_service_control.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-control-lod1",
+      "source": "models/kit/industrial_service_control_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-control-lod2",
+      "source": "models/kit/industrial_service_control_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-pump-house",
+      "source": "models/kit/industrial_service_pump_house.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-pump-house-lod1",
+      "source": "models/kit/industrial_service_pump_house_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-pump-house-lod2",
+      "source": "models/kit/industrial_service_pump_house_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-substation",
+      "source": "models/kit/industrial_service_substation.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-substation-lod1",
+      "source": "models/kit/industrial_service_substation_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-substation-lod2",
+      "source": "models/kit/industrial_service_substation_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/land-claim",
+      "source": "models/kit/land_claim.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/land-claim-lod1",
+      "source": "models/kit/land_claim_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/land-claim-lod2",
+      "source": "models/kit/land_claim_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/lava-tube-settlement",
+      "source": "models/kit/lava_tube_settlement.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/lava-tube-settlement-lod1",
+      "source": "models/kit/lava_tube_settlement_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/lava-tube-settlement-lod2",
+      "source": "models/kit/lava_tube_settlement_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/mine",
+      "source": "models/kit/mine.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/mine-lod1",
+      "source": "models/kit/mine_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/mine-lod2",
+      "source": "models/kit/mine_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/mohole",
+      "source": "models/kit/mohole.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/mohole-lod1",
+      "source": "models/kit/mohole_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/mohole-lod2",
+      "source": "models/kit/mohole_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-habitat",
+      "source": "models/kit/podium_3x3_habitat.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-habitat-lod1",
+      "source": "models/kit/podium_3x3_habitat_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-habitat-lod2",
+      "source": "models/kit/podium_3x3_habitat_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-office",
+      "source": "models/kit/podium_3x3_office.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-office-lod1",
+      "source": "models/kit/podium_3x3_office_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-office-lod2",
+      "source": "models/kit/podium_3x3_office_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-research",
+      "source": "models/kit/podium_3x3_research.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-research-lod1",
+      "source": "models/kit/podium_3x3_research_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-research-lod2",
+      "source": "models/kit/podium_3x3_research_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-residential",
+      "source": "models/kit/podium_3x3_residential.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-residential-lod1",
+      "source": "models/kit/podium_3x3_residential_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-residential-lod2",
+      "source": "models/kit/podium_3x3_residential_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x2-commercial",
+      "source": "models/kit/podium_4x2_commercial.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x2-commercial-lod1",
+      "source": "models/kit/podium_4x2_commercial_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x2-commercial-lod2",
+      "source": "models/kit/podium_4x2_commercial_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x2-habitat",
+      "source": "models/kit/podium_4x2_habitat.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x2-habitat-lod1",
+      "source": "models/kit/podium_4x2_habitat_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x2-habitat-lod2",
+      "source": "models/kit/podium_4x2_habitat_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x2-industrial",
+      "source": "models/kit/podium_4x2_industrial.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x2-industrial-lod1",
+      "source": "models/kit/podium_4x2_industrial_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x2-industrial-lod2",
+      "source": "models/kit/podium_4x2_industrial_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x3-commercial",
+      "source": "models/kit/podium_4x3_commercial.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x3-commercial-lod1",
+      "source": "models/kit/podium_4x3_commercial_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x3-commercial-lod2",
+      "source": "models/kit/podium_4x3_commercial_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x3-industrial",
+      "source": "models/kit/podium_4x3_industrial.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x3-industrial-lod1",
+      "source": "models/kit/podium_4x3_industrial_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x3-industrial-lod2",
+      "source": "models/kit/podium_4x3_industrial_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x3-office",
+      "source": "models/kit/podium_4x3_office.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x3-office-lod1",
+      "source": "models/kit/podium_4x3_office_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x3-office-lod2",
+      "source": "models/kit/podium_4x3_office_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x3-research",
+      "source": "models/kit/podium_4x3_research.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x3-research-lod1",
+      "source": "models/kit/podium_4x3_research_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x3-research-lod2",
+      "source": "models/kit/podium_4x3_research_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x3-residential",
+      "source": "models/kit/podium_4x3_residential.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x3-residential-lod1",
+      "source": "models/kit/podium_4x3_residential_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x3-residential-lod2",
+      "source": "models/kit/podium_4x3_residential_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x4-commercial",
+      "source": "models/kit/podium_4x4_commercial.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x4-commercial-lod1",
+      "source": "models/kit/podium_4x4_commercial_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x4-commercial-lod2",
+      "source": "models/kit/podium_4x4_commercial_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x4-office",
+      "source": "models/kit/podium_4x4_office.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x4-office-lod1",
+      "source": "models/kit/podium_4x4_office_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x4-office-lod2",
+      "source": "models/kit/podium_4x4_office_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x4-residential",
+      "source": "models/kit/podium_4x4_residential.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x4-residential-lod1",
+      "source": "models/kit/podium_4x4_residential_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x4-residential-lod2",
+      "source": "models/kit/podium_4x4_residential_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/port-landing-pad",
+      "source": "models/kit/port_landing_pad.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/port-landing-pad-lod1",
+      "source": "models/kit/port_landing_pad_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/port-landing-pad-lod2",
+      "source": "models/kit/port_landing_pad_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/port-ops",
+      "source": "models/kit/port_ops.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/port-ops-lod1",
+      "source": "models/kit/port_ops_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/port-ops-lod2",
+      "source": "models/kit/port_ops_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/port-service-lane",
+      "source": "models/kit/port_service_lane.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/port-service-lane-lod1",
+      "source": "models/kit/port_service_lane_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-containers-small",
+      "source": "models/kit/prop_containers_small.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-containers-small-lod2",
+      "source": "models/kit/prop_containers_small_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-containers-stack",
+      "source": "models/kit/prop_containers_stack.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-containers-stack-lod2",
+      "source": "models/kit/prop_containers_stack_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-floodlight",
+      "source": "models/kit/prop_floodlight.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-floodlight-lod1",
+      "source": "models/kit/prop_floodlight_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-floodlight-lod2",
+      "source": "models/kit/prop_floodlight_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-gatehouse",
+      "source": "models/kit/prop_gatehouse.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-gatehouse-lod1",
+      "source": "models/kit/prop_gatehouse_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-globe",
+      "source": "models/kit/prop_globe.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-globe-lod1",
+      "source": "models/kit/prop_globe_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-ground-exhaust",
+      "source": "models/kit/prop_ground_exhaust.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-ground-exhaust-lod1",
+      "source": "models/kit/prop_ground_exhaust_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-ground-exhaust-lod2",
+      "source": "models/kit/prop_ground_exhaust_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-hvac-unit",
+      "source": "models/kit/prop_hvac_unit.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-hvac-unit-lod1",
+      "source": "models/kit/prop_hvac_unit_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-hvac-unit-lod2",
+      "source": "models/kit/prop_hvac_unit_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-light-bollards",
+      "source": "models/kit/prop_light_bollards.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-light-bollards-lod1",
+      "source": "models/kit/prop_light_bollards_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-light-bollards-lod2",
+      "source": "models/kit/prop_light_bollards_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-light-pylon",
+      "source": "models/kit/prop_light_pylon.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-light-pylon-lod1",
+      "source": "models/kit/prop_light_pylon_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-pipe-manifold",
+      "source": "models/kit/prop_pipe_manifold.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-pipe-manifold-lod1",
+      "source": "models/kit/prop_pipe_manifold_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-pipe-manifold-lod2",
+      "source": "models/kit/prop_pipe_manifold_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-pipe-run",
+      "source": "models/kit/prop_pipe_run.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-pipe-run-lod1",
+      "source": "models/kit/prop_pipe_run_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-pipe-run-lod2",
+      "source": "models/kit/prop_pipe_run_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-shaft-head",
+      "source": "models/kit/prop_shaft_head.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-shaft-head-lod1",
+      "source": "models/kit/prop_shaft_head_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-shaft-head-lod2",
+      "source": "models/kit/prop_shaft_head_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-smokestack",
+      "source": "models/kit/prop_smokestack.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-smokestack-lod1",
+      "source": "models/kit/prop_smokestack_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-smokestack-lod2",
+      "source": "models/kit/prop_smokestack_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-smokestack-twin",
+      "source": "models/kit/prop_smokestack_twin.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-smokestack-twin-lod1",
+      "source": "models/kit/prop_smokestack_twin_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-smokestack-twin-lod2",
+      "source": "models/kit/prop_smokestack_twin_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-solar-array",
+      "source": "models/kit/prop_solar_array.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-solar-array-lod1",
+      "source": "models/kit/prop_solar_array_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-solar-field",
+      "source": "models/kit/prop_solar_field.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-solar-field-lod1",
+      "source": "models/kit/prop_solar_field_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-tank-horizontal",
+      "source": "models/kit/prop_tank_horizontal.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-tank-horizontal-lod1",
+      "source": "models/kit/prop_tank_horizontal_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-tank-horizontal-lod2",
+      "source": "models/kit/prop_tank_horizontal_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-tank-sphere",
+      "source": "models/kit/prop_tank_sphere.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-tank-sphere-lod1",
+      "source": "models/kit/prop_tank_sphere_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-tank-vertical",
+      "source": "models/kit/prop_tank_vertical.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-tank-vertical-lod1",
+      "source": "models/kit/prop_tank_vertical_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-tank-vertical-lod2",
+      "source": "models/kit/prop_tank_vertical_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-vent-box",
+      "source": "models/kit/prop_vent_box.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-vent-box-lod1",
+      "source": "models/kit/prop_vent_box_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-vent-box-lod2",
+      "source": "models/kit/prop_vent_box_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-vent-stack",
+      "source": "models/kit/prop_vent_stack.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-vent-stack-lod1",
+      "source": "models/kit/prop_vent_stack_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-vent-stack-lod2",
+      "source": "models/kit/prop_vent_stack_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-dish-array",
+      "source": "models/kit/research_dish_array.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-dish-array-lod1",
+      "source": "models/kit/research_dish_array_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-dish-array-lod2",
+      "source": "models/kit/research_dish_array_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-dish-large",
+      "source": "models/kit/research_dish_large.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-dish-large-lod1",
+      "source": "models/kit/research_dish_large_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-dish-large-lod2",
+      "source": "models/kit/research_dish_large_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-lab-module",
+      "source": "models/kit/research_lab_module.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-lab-module-lod1",
+      "source": "models/kit/research_lab_module_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-lab-module-lod2",
+      "source": "models/kit/research_lab_module_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-mast",
+      "source": "models/kit/research_mast.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-mast-lod1",
+      "source": "models/kit/research_mast_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-mast-lod2",
+      "source": "models/kit/research_mast_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-observatory",
+      "source": "models/kit/research_observatory.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-observatory-lod1",
+      "source": "models/kit/research_observatory_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-observatory-lod2",
+      "source": "models/kit/research_observatory_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-phased-array",
+      "source": "models/kit/research_phased_array.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-phased-array-lod1",
+      "source": "models/kit/research_phased_array_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-phased-array-lod2",
+      "source": "models/kit/research_phased_array_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-radar-tower",
+      "source": "models/kit/research_radar_tower.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-radar-tower-lod1",
+      "source": "models/kit/research_radar_tower_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-radar-tower-lod2",
+      "source": "models/kit/research_radar_tower_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-radome",
+      "source": "models/kit/research_radome.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-radome-lod1",
+      "source": "models/kit/research_radome_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-radome-lod2",
+      "source": "models/kit/research_radome_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-uplink",
+      "source": "models/kit/research_uplink.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-uplink-lod1",
+      "source": "models/kit/research_uplink_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-uplink-lod2",
+      "source": "models/kit/research_uplink_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/restricted-area",
+      "source": "models/kit/restricted_area.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/restricted-area-lod1",
+      "source": "models/kit/restricted_area_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/restricted-area-lod2",
+      "source": "models/kit/restricted_area_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-boulder",
+      "source": "models/kit/rock_boulder.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-boulder-lod1",
+      "source": "models/kit/rock_boulder_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-boulder-lod2",
+      "source": "models/kit/rock_boulder_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-cluster",
+      "source": "models/kit/rock_cluster.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-cluster-lod1",
+      "source": "models/kit/rock_cluster_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-cluster-lod2",
+      "source": "models/kit/rock_cluster_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-outcrop",
+      "source": "models/kit/rock_outcrop.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-outcrop-lod1",
+      "source": "models/kit/rock_outcrop_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-outcrop-lod2",
+      "source": "models/kit/rock_outcrop_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-slab",
+      "source": "models/kit/rock_slab.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-slab-lod1",
+      "source": "models/kit/rock_slab_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-slab-lod2",
+      "source": "models/kit/rock_slab_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-spire",
+      "source": "models/kit/rock_spire.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-spire-lod1",
+      "source": "models/kit/rock_spire_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-spire-lod2",
+      "source": "models/kit/rock_spire_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-3x3-crown",
+      "source": "models/kit/roof_3x3_crown.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-3x3-plant",
+      "source": "models/kit/roof_3x3_plant.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-3x3-plant-lod1",
+      "source": "models/kit/roof_3x3_plant_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-3x3-plant-lod2",
+      "source": "models/kit/roof_3x3_plant_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-3x3-solar",
+      "source": "models/kit/roof_3x3_solar.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-3x3-solar-lod1",
+      "source": "models/kit/roof_3x3_solar_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-3x3-solar-lod2",
+      "source": "models/kit/roof_3x3_solar_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x2-crown",
+      "source": "models/kit/roof_4x2_crown.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x2-plant",
+      "source": "models/kit/roof_4x2_plant.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x2-plant-lod1",
+      "source": "models/kit/roof_4x2_plant_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x2-plant-lod2",
+      "source": "models/kit/roof_4x2_plant_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x2-solar",
+      "source": "models/kit/roof_4x2_solar.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x2-solar-lod1",
+      "source": "models/kit/roof_4x2_solar_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x2-solar-lod2",
+      "source": "models/kit/roof_4x2_solar_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x3-crown",
+      "source": "models/kit/roof_4x3_crown.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x3-crown-lod1",
+      "source": "models/kit/roof_4x3_crown_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x3-crown-lod2",
+      "source": "models/kit/roof_4x3_crown_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x3-plant",
+      "source": "models/kit/roof_4x3_plant.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x3-plant-lod1",
+      "source": "models/kit/roof_4x3_plant_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x3-plant-lod2",
+      "source": "models/kit/roof_4x3_plant_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x3-solar",
+      "source": "models/kit/roof_4x3_solar.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x3-solar-lod1",
+      "source": "models/kit/roof_4x3_solar_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x3-solar-lod2",
+      "source": "models/kit/roof_4x3_solar_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x4-crown",
+      "source": "models/kit/roof_4x4_crown.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x4-crown-lod1",
+      "source": "models/kit/roof_4x4_crown_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x4-crown-lod2",
+      "source": "models/kit/roof_4x4_crown_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x4-plant",
+      "source": "models/kit/roof_4x4_plant.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x4-plant-lod1",
+      "source": "models/kit/roof_4x4_plant_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x4-plant-lod2",
+      "source": "models/kit/roof_4x4_plant_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x4-solar",
+      "source": "models/kit/roof_4x4_solar.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x4-solar-lod1",
+      "source": "models/kit/roof_4x4_solar_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/roof-4x4-solar-lod2",
+      "source": "models/kit/roof_4x4_solar_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-12",
+      "source": "models/kit/skybridge_12.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-12-lod1",
+      "source": "models/kit/skybridge_12_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-12-lod2",
+      "source": "models/kit/skybridge_12_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-18",
+      "source": "models/kit/skybridge_18.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-18-lod1",
+      "source": "models/kit/skybridge_18_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-18-lod2",
+      "source": "models/kit/skybridge_18_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-24",
+      "source": "models/kit/skybridge_24.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-24-lod1",
+      "source": "models/kit/skybridge_24_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-24-lod2",
+      "source": "models/kit/skybridge_24_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-6",
+      "source": "models/kit/skybridge_6.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-6-lod1",
+      "source": "models/kit/skybridge_6_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-6-lod2",
+      "source": "models/kit/skybridge_6_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-9",
+      "source": "models/kit/skybridge_9.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-9-lod1",
+      "source": "models/kit/skybridge_9_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-9-lod2",
+      "source": "models/kit/skybridge_9_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/trade-ship",
+      "source": "models/kit/trade_ship.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/trade-ship-lod1",
+      "source": "models/kit/trade_ship_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/trade-ship-lod2",
+      "source": "models/kit/trade_ship_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-birch",
+      "source": "models/kit/tree_birch.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-birch-lod1",
+      "source": "models/kit/tree_birch_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-birch-lod2",
+      "source": "models/kit/tree_birch_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-cypress",
+      "source": "models/kit/tree_cypress.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-cypress-lod1",
+      "source": "models/kit/tree_cypress_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-cypress-lod2",
+      "source": "models/kit/tree_cypress_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-fir",
+      "source": "models/kit/tree_fir.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-fir-lod1",
+      "source": "models/kit/tree_fir_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-fir-lod2",
+      "source": "models/kit/tree_fir_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-larch",
+      "source": "models/kit/tree_larch.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-larch-lod1",
+      "source": "models/kit/tree_larch_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-larch-lod2",
+      "source": "models/kit/tree_larch_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-maple",
+      "source": "models/kit/tree_maple.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-maple-lod1",
+      "source": "models/kit/tree_maple_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-maple-lod2",
+      "source": "models/kit/tree_maple_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-oak",
+      "source": "models/kit/tree_oak.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-oak-lod1",
+      "source": "models/kit/tree_oak_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-oak-lod2",
+      "source": "models/kit/tree_oak_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-pine",
+      "source": "models/kit/tree_pine.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-pine-lod1",
+      "source": "models/kit/tree_pine_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-pine-lod2",
+      "source": "models/kit/tree_pine_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-poplar",
+      "source": "models/kit/tree_poplar.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-poplar-lod1",
+      "source": "models/kit/tree_poplar_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-poplar-lod2",
+      "source": "models/kit/tree_poplar_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-spruce",
+      "source": "models/kit/tree_spruce.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-spruce-lod1",
+      "source": "models/kit/tree_spruce_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-spruce-lod2",
+      "source": "models/kit/tree_spruce_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-willow",
+      "source": "models/kit/tree_willow.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-willow-lod1",
+      "source": "models/kit/tree_willow_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-willow-lod2",
+      "source": "models/kit/tree_willow_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/underground-city",
+      "source": "models/kit/underground_city.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/underground-city-lod1",
+      "source": "models/kit/underground_city_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/underground-city-lod2",
+      "source": "models/kit/underground_city_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano",
+      "source": "models/kit/volcano.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-dormant",
+      "source": "models/kit/volcano_dormant.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-dormant-lod1",
+      "source": "models/kit/volcano_dormant_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-dormant-lod2",
+      "source": "models/kit/volcano_dormant_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-erupting",
+      "source": "models/kit/volcano_erupting.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-erupting-lod1",
+      "source": "models/kit/volcano_erupting_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-erupting-lod2",
+      "source": "models/kit/volcano_erupting_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-lod1",
+      "source": "models/kit/volcano_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-lod2",
+      "source": "models/kit/volcano_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-shield",
+      "source": "models/kit/volcano_shield.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-shield-lod1",
+      "source": "models/kit/volcano_shield_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-shield-lod2",
+      "source": "models/kit/volcano_shield_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-corner",
+      "source": "models/kit/wall_armour_corner.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-corner-lod1",
+      "source": "models/kit/wall_armour_corner_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-corner-lod2",
+      "source": "models/kit/wall_armour_corner_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-end",
+      "source": "models/kit/wall_armour_end.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-end-lod1",
+      "source": "models/kit/wall_armour_end_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-end-lod2",
+      "source": "models/kit/wall_armour_end_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-gate",
+      "source": "models/kit/wall_armour_gate.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-gate-lod1",
+      "source": "models/kit/wall_armour_gate_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-gate-lod2",
+      "source": "models/kit/wall_armour_gate_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-straight",
+      "source": "models/kit/wall_armour_straight.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-straight-lod1",
+      "source": "models/kit/wall_armour_straight_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-straight-lod2",
+      "source": "models/kit/wall_armour_straight_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-tower",
+      "source": "models/kit/wall_armour_tower.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-tower-lod1",
+      "source": "models/kit/wall_armour_tower_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-tower-lod2",
+      "source": "models/kit/wall_armour_tower_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-berm-corner",
+      "source": "models/kit/wall_berm_corner.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-berm-corner-lod1",
+      "source": "models/kit/wall_berm_corner_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-berm-corner-lod2",
+      "source": "models/kit/wall_berm_corner_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-berm-end",
+      "source": "models/kit/wall_berm_end.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-berm-end-lod1",
+      "source": "models/kit/wall_berm_end_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-berm-end-lod2",
+      "source": "models/kit/wall_berm_end_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-berm-gate",
+      "source": "models/kit/wall_berm_gate.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-berm-gate-lod1",
+      "source": "models/kit/wall_berm_gate_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-berm-gate-lod2",
+      "source": "models/kit/wall_berm_gate_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-berm-straight",
+      "source": "models/kit/wall_berm_straight.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-berm-straight-lod1",
+      "source": "models/kit/wall_berm_straight_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-berm-straight-lod2",
+      "source": "models/kit/wall_berm_straight_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-berm-tower",
+      "source": "models/kit/wall_berm_tower.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-berm-tower-lod1",
+      "source": "models/kit/wall_berm_tower_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-berm-tower-lod2",
+      "source": "models/kit/wall_berm_tower_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-corner",
+      "source": "models/kit/wall_pressure_corner.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-corner-lod1",
+      "source": "models/kit/wall_pressure_corner_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-corner-lod2",
+      "source": "models/kit/wall_pressure_corner_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-end",
+      "source": "models/kit/wall_pressure_end.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-end-lod1",
+      "source": "models/kit/wall_pressure_end_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-end-lod2",
+      "source": "models/kit/wall_pressure_end_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-gate",
+      "source": "models/kit/wall_pressure_gate.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-gate-lod1",
+      "source": "models/kit/wall_pressure_gate_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-gate-lod2",
+      "source": "models/kit/wall_pressure_gate_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-straight",
+      "source": "models/kit/wall_pressure_straight.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-straight-lod1",
+      "source": "models/kit/wall_pressure_straight_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-straight-lod2",
+      "source": "models/kit/wall_pressure_straight_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-tower",
+      "source": "models/kit/wall_pressure_tower.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-tower-lod1",
+      "source": "models/kit/wall_pressure_tower_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-tower-lod2",
+      "source": "models/kit/wall_pressure_tower_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-corner",
+      "source": "models/kit/wall_rampart_corner.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-corner-lod1",
+      "source": "models/kit/wall_rampart_corner_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-corner-lod2",
+      "source": "models/kit/wall_rampart_corner_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-end",
+      "source": "models/kit/wall_rampart_end.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-end-lod1",
+      "source": "models/kit/wall_rampart_end_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-end-lod2",
+      "source": "models/kit/wall_rampart_end_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-gate",
+      "source": "models/kit/wall_rampart_gate.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-gate-lod1",
+      "source": "models/kit/wall_rampart_gate_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-gate-lod2",
+      "source": "models/kit/wall_rampart_gate_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-straight",
+      "source": "models/kit/wall_rampart_straight.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-straight-lod1",
+      "source": "models/kit/wall_rampart_straight_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-straight-lod2",
+      "source": "models/kit/wall_rampart_straight_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-tower",
+      "source": "models/kit/wall_rampart_tower.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-tower-lod1",
+      "source": "models/kit/wall_rampart_tower_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-rampart-tower-lod2",
+      "source": "models/kit/wall_rampart_tower_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/world-tree",
+      "source": "models/kit/world_tree.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/world-tree-lod1",
+      "source": "models/kit/world_tree_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/world-tree-lod2",
+      "source": "models/kit/world_tree_lod2.glb",
+      "profile": "kit-model"
     },
     {
       "id": "models/phobos",
@@ -3862,39 +6847,64 @@
       "profile": "model-detail"
     },
     {
-      "id": "models/pines",
-      "source": "models/pines.glb",
-      "profile": "model",
-      "provenance": {
-        "url": "https://www.cgtrader.com/free-3d-models/plant/conifer/free-pine-trees-sample-model-6ce9f61e2ff2bc4b922aeda874e96d5b",
-        "license": "CGTrader Royalty Free License",
-        "maps": "Pine4m LOD2 (262 tris) converted from Collada; diffuse resized to 512, leaf/branch brightened 1.3x with a cool green tint"
-      }
-    },
-    {
-      "id": "models/rock",
-      "source": "models/rock.glb",
-      "profile": "model"
-    },
-    {
-      "id": "models/satellite",
-      "source": "models/satellite.glb",
-      "profile": "model"
-    },
-    {
-      "id": "models/spaceship",
-      "source": "models/spaceship.glb",
-      "profile": "model"
-    },
-    {
-      "id": "models/trees",
-      "source": "models/trees.glb",
-      "profile": "model"
-    },
-    {
       "id": "textures/effects/smoke",
       "source": "textures/effects/smoke.png",
       "profile": "copy"
+    },
+    {
+      "id": "textures/kit-fx/fx-ash",
+      "source": "textures/kit-fx/fx_ash.png",
+      "profile": "copy"
+    },
+    {
+      "id": "textures/kit-fx/fx-dust",
+      "source": "textures/kit-fx/fx_dust.png",
+      "profile": "copy"
+    },
+    {
+      "id": "textures/kit-fx/fx-dust-soft",
+      "source": "textures/kit-fx/fx_dust_soft.png",
+      "profile": "copy"
+    },
+    {
+      "id": "textures/kit-fx/fx-ember",
+      "source": "textures/kit-fx/fx_ember.png",
+      "profile": "copy"
+    },
+    {
+      "id": "textures/kit-fx/fx-smoke",
+      "source": "textures/kit-fx/fx_smoke.png",
+      "profile": "copy"
+    },
+    {
+      "id": "textures/kit-fx/fx-spatter",
+      "source": "textures/kit-fx/fx_spatter.png",
+      "profile": "copy"
+    },
+    {
+      "id": "textures/kit-fx/fx-vapor",
+      "source": "textures/kit-fx/fx_vapor.png",
+      "profile": "copy"
+    },
+    {
+      "id": "textures/planets/callisto/overview",
+      "source": "textures/planets/callisto/surface.jpg",
+      "profile": "colony-overview",
+      "provenance": {
+        "url": "https://astrogeology.usgs.gov/search/map/callisto_galileo_voyager_global_mosaic_1km",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "USGS, NASA/JPL, Galileo SSI and Voyager"
+      }
+    },
+    {
+      "id": "textures/planets/callisto/surface",
+      "source": "textures/planets/callisto/surface.jpg",
+      "profile": "colony-surface",
+      "provenance": {
+        "url": "https://astrogeology.usgs.gov/search/map/callisto_galileo_voyager_global_mosaic_1km",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "USGS, NASA/JPL, Galileo SSI and Voyager"
+      }
     },
     {
       "id": "textures/planets/ceres/overview",
@@ -3927,6 +6937,46 @@
       "profile": "planet"
     },
     {
+      "id": "textures/planets/enceladus/overview",
+      "source": "textures/planets/enceladus/surface.jpg",
+      "profile": "colony-overview",
+      "provenance": {
+        "url": "https://science.nasa.gov/resource/color-map-of-enceladus-2014/",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute, PIA18435"
+      }
+    },
+    {
+      "id": "textures/planets/enceladus/surface",
+      "source": "textures/planets/enceladus/surface.jpg",
+      "profile": "colony-surface",
+      "provenance": {
+        "url": "https://science.nasa.gov/resource/color-map-of-enceladus-2014/",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute, PIA18435"
+      }
+    },
+    {
+      "id": "textures/planets/europa/overview",
+      "source": "textures/planets/europa/surface.jpg",
+      "profile": "colony-overview",
+      "provenance": {
+        "url": "https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "USGS, NASA/JPL, Galileo SSI and Voyager"
+      }
+    },
+    {
+      "id": "textures/planets/europa/surface",
+      "source": "textures/planets/europa/surface.jpg",
+      "profile": "colony-surface",
+      "provenance": {
+        "url": "https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "USGS, NASA/JPL, Galileo SSI and Voyager"
+      }
+    },
+    {
       "id": "textures/planets/ganymede/overview",
       "source": "textures/planets/ganymede/overview.png",
       "profile": "copy"
@@ -3935,6 +6985,26 @@
       "id": "textures/planets/ganymede/surface",
       "source": "textures/planets/ganymede/surface.png",
       "profile": "planet"
+    },
+    {
+      "id": "textures/planets/io/overview",
+      "source": "textures/planets/io/surface.jpg",
+      "profile": "colony-overview",
+      "provenance": {
+        "url": "https://astrogeology.usgs.gov/search/map/io_galileo_ssi_global_color_merge_mosaic_1km",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "USGS, NASA/JPL, Galileo SSI and Voyager"
+      }
+    },
+    {
+      "id": "textures/planets/io/surface",
+      "source": "textures/planets/io/surface.jpg",
+      "profile": "colony-surface",
+      "provenance": {
+        "url": "https://astrogeology.usgs.gov/search/map/io_galileo_ssi_global_color_merge_mosaic_1km",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "USGS, NASA/JPL, Galileo SSI and Voyager"
+      }
     },
     {
       "id": "textures/planets/jupiter/overview",
@@ -3967,6 +7037,26 @@
       "profile": "planet"
     },
     {
+      "id": "textures/planets/miranda/overview",
+      "source": "textures/planets/miranda/surface.jpg",
+      "profile": "colony-overview",
+      "provenance": {
+        "url": "https://github.com/CelestiaProject/CelestiaContent/blob/master/textures/hires/miranda.jpg",
+        "license": "CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/; resized and reoriented",
+        "maps": "ItzImcool (2025–2026), Paul Schenk (2020), NASA/JPL/Ted Stryk; Voyager 2 map adapted by Celestia"
+      }
+    },
+    {
+      "id": "textures/planets/miranda/surface",
+      "source": "textures/planets/miranda/surface.jpg",
+      "profile": "colony-surface",
+      "provenance": {
+        "url": "https://github.com/CelestiaProject/CelestiaContent/blob/master/textures/hires/miranda.jpg",
+        "license": "CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/; resized and reoriented",
+        "maps": "ItzImcool (2025–2026), Paul Schenk (2020), NASA/JPL/Ted Stryk; Voyager 2 map adapted by Celestia"
+      }
+    },
+    {
       "id": "textures/planets/moon/overview",
       "source": "textures/planets/moon/overview.jpg",
       "profile": "copy"
@@ -3987,6 +7077,26 @@
       "profile": "planet"
     },
     {
+      "id": "textures/planets/pluto/overview",
+      "source": "textures/planets/pluto/surface.jpg",
+      "profile": "colony-overview",
+      "provenance": {
+        "url": "https://science.nasa.gov/resource/pluto-global-color-map/",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "NASA/JHUAPL/SwRI, New Horizons"
+      }
+    },
+    {
+      "id": "textures/planets/pluto/surface",
+      "source": "textures/planets/pluto/surface.jpg",
+      "profile": "colony-surface",
+      "provenance": {
+        "url": "https://science.nasa.gov/resource/pluto-global-color-map/",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "NASA/JHUAPL/SwRI, New Horizons"
+      }
+    },
+    {
       "id": "textures/planets/saturn/overview",
       "source": "textures/planets/saturn/overview.jpg",
       "profile": "copy"
@@ -4005,6 +7115,46 @@
       "id": "textures/planets/sun/surface",
       "source": "textures/planets/sun/surface.jpg",
       "profile": "planet"
+    },
+    {
+      "id": "textures/planets/titan/overview",
+      "source": "textures/planets/titan/surface.jpg",
+      "profile": "colony-overview",
+      "provenance": {
+        "url": "https://science.nasa.gov/resource/titan-mosaic-the-surface-under-the-haze/",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "NASA/JPL-Caltech/University of Nantes/University of Arizona, Cassini VIMS PIA22770"
+      }
+    },
+    {
+      "id": "textures/planets/titan/surface",
+      "source": "textures/planets/titan/surface.jpg",
+      "profile": "colony-surface",
+      "provenance": {
+        "url": "https://science.nasa.gov/resource/titan-mosaic-the-surface-under-the-haze/",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "NASA/JPL-Caltech/University of Nantes/University of Arizona, Cassini VIMS PIA22770"
+      }
+    },
+    {
+      "id": "textures/planets/triton/overview",
+      "source": "textures/planets/triton/surface.jpg",
+      "profile": "colony-overview",
+      "provenance": {
+        "url": "https://astrogeology.usgs.gov/search/map/triton_voyager_2_global_color_mosaic_600m",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "USGS, NASA/JPL, Voyager 2"
+      }
+    },
+    {
+      "id": "textures/planets/triton/surface",
+      "source": "textures/planets/triton/surface.jpg",
+      "profile": "colony-surface",
+      "provenance": {
+        "url": "https://astrogeology.usgs.gov/search/map/triton_voyager_2_global_color_mosaic_600m",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "USGS, NASA/JPL, Voyager 2"
+      }
     },
     {
       "id": "textures/planets/uranus/overview",
@@ -4082,36 +7232,6 @@
       "id": "textures/terrain/concrete",
       "source": "textures/terrain/concrete.jpg",
       "profile": "copy"
-    },
-    {
-      "id": "textures/terrain/concrete-tile-facade-color",
-      "source": "textures/terrain/concrete-tile-facade-color.jpg",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/concrete_tile_facade",
-        "license": "CC0-1.0",
-        "maps": "Diffuse (sRGB), 1K"
-      }
-    },
-    {
-      "id": "textures/terrain/concrete-tile-facade-normal",
-      "source": "textures/terrain/concrete-tile-facade-normal.png",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/concrete_tile_facade",
-        "license": "CC0-1.0",
-        "maps": "OpenGL normal XYZ; linear 8-bit from EXR, 1K"
-      }
-    },
-    {
-      "id": "textures/terrain/concrete-tile-facade-roughness",
-      "source": "textures/terrain/concrete-tile-facade-roughness.png",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/concrete_tile_facade",
-        "license": "CC0-1.0",
-        "maps": "Roughness; linear 8-bit from EXR, 1K"
-      }
     },
     {
       "id": "textures/terrain/detail-array",
@@ -4262,66 +7382,6 @@
       "id": "textures/terrain/noise-mid",
       "source": "textures/terrain/noise-mid.png",
       "profile": "copy"
-    },
-    {
-      "id": "textures/terrain/rectangular-facade-tiles-color",
-      "source": "textures/terrain/rectangular-facade-tiles-color.jpg",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/rectangular_facade_tiles",
-        "license": "CC0-1.0",
-        "maps": "Diffuse (sRGB), 1K"
-      }
-    },
-    {
-      "id": "textures/terrain/rectangular-facade-tiles-normal",
-      "source": "textures/terrain/rectangular-facade-tiles-normal.png",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/rectangular_facade_tiles",
-        "license": "CC0-1.0",
-        "maps": "OpenGL normal XYZ; linear 8-bit from EXR, 1K"
-      }
-    },
-    {
-      "id": "textures/terrain/rectangular-facade-tiles-roughness",
-      "source": "textures/terrain/rectangular-facade-tiles-roughness.png",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/rectangular_facade_tiles",
-        "license": "CC0-1.0",
-        "maps": "Roughness; linear 8-bit from EXR, 1K"
-      }
-    },
-    {
-      "id": "textures/terrain/ribbed-concrete-wall-color",
-      "source": "textures/terrain/ribbed-concrete-wall-color.jpg",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/ribbed_concrete_wall",
-        "license": "CC0-1.0",
-        "maps": "Diffuse (sRGB), 1K"
-      }
-    },
-    {
-      "id": "textures/terrain/ribbed-concrete-wall-normal",
-      "source": "textures/terrain/ribbed-concrete-wall-normal.png",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/ribbed_concrete_wall",
-        "license": "CC0-1.0",
-        "maps": "OpenGL normal XYZ; linear 8-bit from EXR, 1K"
-      }
-    },
-    {
-      "id": "textures/terrain/ribbed-concrete-wall-roughness",
-      "source": "textures/terrain/ribbed-concrete-wall-roughness.png",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/ribbed_concrete_wall",
-        "license": "CC0-1.0",
-        "maps": "Roughness; linear 8-bit from EXR, 1K"
-      }
     },
     {
       "id": "textures/terrain/rock",

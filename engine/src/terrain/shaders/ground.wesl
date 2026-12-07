@@ -1,3 +1,6 @@
+import openmars_engine::terrain::weather::sample_weather;
+@if(!TERRAIN_BAKE_DIRECT)
+import openmars_engine::terrain::shaders::regolith::regolith_detail;
 @if(!TERRAIN_BAKE_DIRECT)
 import openmars_engine::atmosphere::common::source_pbr;
 @if(!TERRAIN_BAKE_DIRECT)
@@ -13,8 +16,6 @@ import bevy_pbr::render::{forward_io::{Vertex,decompress_vertex},mesh_functions,
 @group(3) @binding(7) var details:texture_2d_array<f32>;
 @group(3) @binding(8) var mars:texture_2d<f32>;
 @group(3) @binding(9) var mars_sampler:sampler;
-@group(3) @binding(10) var plant_shade:texture_2d<f32>;
-@group(3) @binding(11) var shade_sampler:sampler;
 @group(3) @binding(12) var surface_mask:texture_2d<f32>;
 @group(3) @binding(13) var bake_albedo:texture_2d<f32>;
 @group(3) @binding(14) var bake_surface:texture_2d<f32>;
@@ -57,9 +58,10 @@ fn channel_field(local:vec2<f32>,lb:vec3<f32>,detail_channel:bool)->vec4<f32> {
     if w.y>0.0 {middle=mix(middle,textureSampleLevel(surface_fields,field_sampler,uv,layers.z,0.0),w.y);}
     return middle;
 }
-struct Surface {base:vec3<f32>,alpha:f32,slope:vec2<f32>,roughness:f32,ao:f32,paving_gradient:vec2<f32>}
+struct Surface { uncovered:f32,base:vec3<f32>,alpha:f32,slope:vec2<f32>,roughness:f32,ao:f32,paving_gradient:vec2<f32>}
 fn compose(in:TerrainVertex,uvdx:vec2<f32>,uvdy:vec2<f32>)->Surface {
     var out:Surface;let f=field(in.local,in.layer_birth);let shore=f.y;let foundation=f.w;
+    out.uncovered=(1.0-clamp(f.z+f.w,0.0,1.0))*smoothstep(0.045,0.085,shore);
     let paving=color_layer(in.board*9.0,8,uvdx*9.0,uvdy*9.0).rgb;
     let paving_height=dot(paving,vec3<f32>(0.2126,0.7152,0.0722))*0.00004*foundation;
     out.paving_gradient=vec2<f32>(dpdx(paving_height),dpdy(paving_height));
@@ -93,7 +95,7 @@ fn compose(in:TerrainVertex,uvdx:vec2<f32>,uvdy:vec2<f32>)->Surface {
     let heights=vec4<f32>(0.5,lush_detail.a,litter_detail.a,soil_detail.a);let lifted=(weights+heights*0.5)*present;
     let crest=max(max(lifted.x,lifted.y),max(lifted.z,lifted.w))-0.2;var mw=max(lifted-vec4<f32>(crest),vec4<f32>(0.0))*present;mw/=max(0.0001,dot(mw,vec4<f32>(1.0)));
     var mud=vec3<f32>(0.0);if present.w>0.0 {mud=color_layer(material_uv*0.65,2,uvdx*11.7,uvdy*11.7).rgb*vec3<f32>(0.65,0.7,0.6);}
-    var nature=vec3<f32>(0.0);var macro_noise=0.5;var plant_shadow=0.0;
+    var nature=vec3<f32>(0.0);var macro_noise=0.5;
     if nature_weight>0.0 {
         var dry=vec3<f32>(0.0);var lush=dry;var litter=dry;
         if mw.x>0.001 {dry=color_layer(in.board*80.0,5,uvdx*80.0,uvdy*80.0).rgb*vec3<f32>(0.48,0.66,0.32);}
@@ -107,8 +109,6 @@ fn compose(in:TerrainVertex,uvdx:vec2<f32>,uvdy:vec2<f32>)->Surface {
         let tone_detail=0.12+0.16*dot(heights.yw,vec2<f32>(0.6,0.4));nature=mix(tone*(0.55+tone_detail*1.8),nature,smoothstep(3.0,4.0,stage));
         macro_noise=noise(in.board*2.4,uvdx*2.4,uvdy*2.4);nature*=mix(0.84,1.12,macro_noise);nature=mix(nature,nature*vec3<f32>(1.04,1.0,0.9),smoothstep(0.55,0.8,macro_noise)*0.25);
         let hill=clamp((df.g-0.25)/0.45,0.0,1.0);nature*=mix(1.0,mix(0.84,1.06,hill),df.b)*natural_shade;
-        let shade_uv=(in.board-params.shade_bounds.xy)/params.shade_bounds.zw;
-        plant_shadow=textureSampleGrad(plant_shade,shade_sampler,shade_uv,uvdx/params.shade_bounds.zw,uvdy/params.shade_bounds.zw).r;
     }
     var bank_color=vec3<f32>(0.0);let cold_meadow=df.r*(1.0-params.climate.w);
     if bank>0.001 || cold_meadow>0.001 {
@@ -123,8 +123,11 @@ fn compose(in:TerrainVertex,uvdx:vec2<f32>,uvdy:vec2<f32>)->Surface {
         frost_detail=detail_layer(frost_uv,4,fdx,fdy);let hollow_b=detail_layer(frost_turn*material_uv*0.29+vec2<f32>(0.37),4,frost_turn*uvdx*5.22,frost_turn*uvdy*5.22).a;
         let hollow=1.0-(frost_detail.a*0.55+hollow_b*0.45);let threshold=1.0-params.climate.x*0.8;
         let cover=smoothstep(0.0,0.8,clamp(growth+bank,0.0,1.0)+(hollow_b-0.5)*0.3);
-        frost_amount=smoothstep(threshold,threshold+0.3,hollow)*(1.0-foundation)*cover;
-        let drift=params.climate.y*(1.0-smoothstep(0.0,0.03,max(shore,0.0)))*smoothstep(0.3,0.6,hollow);frost_amount=max(frost_amount,drift*(1.0-foundation));
+        frost_amount=smoothstep(threshold,threshold+0.3,hollow)*cover;
+        let drift=params.climate.y*(1.0-smoothstep(0.0,0.03,max(shore,0.0)))*smoothstep(0.3,0.6,hollow);frost_amount=max(frost_amount,drift);
+        let weather=sample_weather(in.board);
+        // Activity supplies humidity; broad noise leaves the original ground visible.
+        frost_amount*=0.45*weather.x*(1.0-weather.y);
         if frost_amount>0.0 {
             let solid=dot(color_layer(frost_uv,3,fdx,fdy).rgb,vec3<f32>(0.3333));let snow=vec3<f32>(0.9,0.94,1.0)*(0.92+0.08*solid);base=mix(base,snow,frost_amount);
             frost_detail=mix(frost_detail,detail_layer(frost_uv,3,fdx,fdy),smoothstep(0.5,0.9,params.climate.x));
@@ -137,13 +140,13 @@ fn compose(in:TerrainVertex,uvdx:vec2<f32>,uvdy:vec2<f32>)->Surface {
     var roughness=dot(mw,vec4<f32>(0.93,lush_detail.b,litter_detail.b,soil_detail.b));roughness=mix(roughness,frost_detail.b,frost_amount);
     out.roughness=mix(0.9,clamp(roughness+(macro_noise-0.5)*0.1,0.65,1.0),nature_surface);
     let cavity=mix(dot(mw,heights),frost_detail.a,frost_amount);let cavity_ao=mix(1.0,clamp(cavity*1.3,0.0,1.0),0.45*nature_surface);
-    out.ao=cavity_ao*(1.0-plant_shadow*0.55*nature_surface)*(1.0-weights.z*0.25);out.base=base;return out;
+    out.ao=cavity_ao*(1.0-weights.z*0.25);out.base=base;return out;
 }
 @if(!TERRAIN_BAKE_DIRECT)
 @fragment fn fragment(in:TerrainVertex)->@location(0) vec4<f32> {
     let dx=dpdx(in.world_position.xyz);let dy=dpdy(in.world_position.xyz);let uvdx=dpdx(in.board);let uvdy=dpdy(in.board);
     @if(TERRAIN_GLOBE) {
-        let color=textureSample(mars,mars_sampler,in.local).rgb;
+        let color=textureSample(mars,mars_sampler,in.local).rgb*regolith_detail(in.world_position.xyz,dx,dy,params.camera.xyz);
         let mask=textureLoad(surface_mask,vec2<i32>(in.position.xy),0).rgb;if any(mask>vec3<f32>(0.5)){discard;}
         var p=pbr_input_new();p.world_position=in.world_position;p.world_normal=normalize(in.world_normal);p.N=p.world_normal;p.V=normalize(params.camera.xyz-in.world_position.xyz);p.frag_coord=in.position;
         p.material.base_color=vec4<f32>(apply_tile_highlight(mix(color,color*vec3<f32>(0.9,0.96,1.08),params.water_extra.w*0.6),in.world_position.xyz),1.0);p.material.perceptual_roughness=1.0;
@@ -168,7 +171,12 @@ fn compose(in:TerrainVertex,uvdx:vec2<f32>,uvdy:vec2<f32>)->Surface {
             let mask=textureLoad(surface_mask,vec2<i32>(in.position.xy),0).rgb;if mask.r>0.5||mask.b>0.5 {discard;}
             var p=pbr_input_new();p.world_position=in.world_position;p.world_normal=normalize(in.world_normal);p.N=normal;p.V=normalize(params.camera.xyz-in.world_position.xyz);p.frag_coord=in.position;
             var alpha=surface.alpha;@if(TERRAIN_BASIN){alpha=1.0;}
-            p.material.base_color=vec4<f32>(apply_tile_highlight(surface.base,in.world_position.xyz),alpha);p.material.perceptual_roughness=surface.roughness;p.diffuse_occlusion=vec3<f32>(surface.ao);
+            // The overlay includes bare Mars between the placed materials. Resolve
+            // that grain at screen resolution on both cached and live ground.
+            let uncovered=surface.uncovered;
+            var base=surface.base;
+            if uncovered>0.0 {base*=mix(1.0,regolith_detail(in.world_position.xyz,dx,dy,params.camera.xyz),uncovered);}
+            p.material.base_color=vec4<f32>(apply_tile_highlight(base,in.world_position.xyz),alpha);p.material.perceptual_roughness=surface.roughness;p.diffuse_occlusion=vec3<f32>(surface.ao);
             let nv=clamp(dot(normal,p.V),0.0,1.0);p.specular_occlusion=clamp(pow(nv+surface.ao,exp2(-16.0*surface.roughness-1.0))-1.0+surface.ao,0.0,1.0);
             let micro=clamp(dot(normal,normalize(params.sun_direction.xyz))+2.0*surface.ao*surface.ao-1.0,0.0,1.0);p.directional_shadow_factor=mix(1.0,micro,0.75);
             @if(TERRAIN_EDGE){p.material.flags=STANDARD_MATERIAL_FLAGS_ALPHA_MODE_BLEND;}
@@ -181,11 +189,11 @@ fn compose(in:TerrainVertex,uvdx:vec2<f32>,uvdy:vec2<f32>)->Surface {
 // Dedicated cache entry points use the exact live compose() implementation and
 // existing patch UV/layer data. No camera, PBR view state, HDR or depth target.
 @if(TERRAIN_BAKE_DIRECT)
-struct BakeVertex { @location(0) uv:vec2<f32>, @location(1) color:vec4<f32>, @location(2) clocks:vec2<f32> }
+struct BakeVertex { @location(0) uv:vec2<f32>, @location(1) color:vec4<f32> }
 @if(TERRAIN_BAKE_DIRECT)
 @vertex fn bake_vertex(input:BakeVertex)->TerrainVertex {
     var out:TerrainVertex;
-    out.local=input.uv;out.board=input.color.xy+input.uv*params.geometry.y;out.layer_birth=vec3<f32>(input.color.zw,input.clocks.x);
+    out.local=input.uv;out.board=input.color.xy+input.uv*params.geometry.y;out.layer_birth=params.slots[u32(input.color.z)].xyz;
     let h=field(out.local,out.layer_birth).x;
     out.world_position=vec4<f32>(project(out.board,h),1.0);out.world_normal=normalize(project(out.board,0.0));
     let uv=(out.board-params.bake_bounds.xy)/params.bake_bounds.zw;

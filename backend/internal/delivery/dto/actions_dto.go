@@ -352,6 +352,7 @@ type SetGlobalParamsAdminCommand struct {
 
 // StartTileSelectionAdminCommand represents starting tile selection for testing
 type StartTileSelectionAdminCommand struct {
+	CardID   string `json:"cardId,omitempty"`
 	PlayerID string `json:"playerId"`
 	TileType string `json:"tileType"`
 }

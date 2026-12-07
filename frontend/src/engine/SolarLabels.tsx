@@ -17,6 +17,7 @@ const NAMES: Partial<Record<BodyId, string>> = {
   saturn: "Saturn",
   uranus: "Uranus",
   neptune: "Neptune",
+  pluto: "Pluto",
 };
 
 function Marker({

@@ -10,7 +10,7 @@ export type EngineStatus = { backend?: EngineBackend } & (
       capabilities: RendererCapabilities;
       scene: { gameId: string; mapId: string } | null;
     }
-  | { phase: "error"; message: string }
+  | { phase: "error"; message: string; stage?: "startup" | "running" }
 );
 
 /** Menu readiness must never unlock a game that has not finished preparing. */

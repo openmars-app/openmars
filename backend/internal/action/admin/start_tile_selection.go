@@ -7,28 +7,32 @@ import (
 
 	"openmars/internal/game"
 	"openmars/internal/game/board"
+	"openmars/internal/game/cards"
 	"openmars/internal/game/shared"
 )
 
 // StartTileSelectionAction handles the admin action to start tile selection for a player
 type StartTileSelectionAction struct {
-	gameRepo game.GameRepository
-	logger   *slog.Logger
+	gameRepo     game.GameRepository
+	cardRegistry cards.CardRegistry
+	logger       *slog.Logger
 }
 
 // NewStartTileSelectionAction creates a new start tile selection admin action
 func NewStartTileSelectionAction(
 	gameRepo game.GameRepository,
+	cardRegistry cards.CardRegistry,
 	logger *slog.Logger,
 ) *StartTileSelectionAction {
 	return &StartTileSelectionAction{
-		gameRepo: gameRepo,
-		logger:   logger,
+		gameRepo:     gameRepo,
+		cardRegistry: cardRegistry,
+		logger:       logger,
 	}
 }
 
 // Execute performs the start tile selection admin action
-func (a *StartTileSelectionAction) Execute(ctx context.Context, gameID string, playerID string, tileType string) error {
+func (a *StartTileSelectionAction) Execute(ctx context.Context, gameID string, playerID string, tileType string, cardID string) error {
 	log := a.logger.With(
 		slog.String("game_id", gameID),
 		slog.String("player_id", playerID),
@@ -54,10 +58,19 @@ func (a *StartTileSelectionAction) Execute(ctx context.Context, gameID string, p
 		return fmt.Errorf("player not found: %s", playerID)
 	}
 
-	queue := &shared.PendingTileSelectionQueue{
-		Items:  []string{tileType},
-		Source: "admin-tile-selection",
+	item := shared.QueuedTilePlacement{TileType: tileType, Source: "admin-tile-selection"}
+	if cardID != "" {
+		card, err := cards.ForGame(a.cardRegistry, g).GetByID(cardID)
+		if err != nil {
+			return fmt.Errorf("tile preset card unavailable: %w", err)
+		}
+		if card.Style == nil || card.Style.Tiles[tileType] == nil {
+			return fmt.Errorf("card %s has no %s tile preset", cardID, tileType)
+		}
+		item.SourceCardID = cardID
+		item.Appearance = card.Style.Tiles[tileType].Clone()
 	}
+	queue := &shared.PendingTileSelectionQueue{Items: []shared.QueuedTilePlacement{item}}
 
 	if err := g.SetPendingTileSelectionQueue(ctx, playerID, queue); err != nil {
 		log.Error("Failed to set tile selection queue", slog.Any("error", err))

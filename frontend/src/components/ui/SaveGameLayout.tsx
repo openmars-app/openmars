@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import BackButton from "./buttons/BackButton.tsx";
+import { useEscapeBack } from "@/hooks/useEscapeBack.ts";
 import { useLayoutMode } from "@/hooks/useLayoutMode.ts";
 import { useVisualViewport } from "@/hooks/useVisualViewport.ts";
 import { useRenderPause } from "@/stores/renderPauseStore.ts";
@@ -75,6 +76,7 @@ export default function SaveGameLayout({
   const { isCompact } = useLayoutMode();
   const viewport = useVisualViewport(isCompact);
   useRenderPause("save-page", isCompact);
+  useEscapeBack(onBack);
   if (isCompact) {
     return (
       <main

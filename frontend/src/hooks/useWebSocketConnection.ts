@@ -8,7 +8,7 @@ import { useGameStore } from "@/stores/gameStore.ts";
 import { useUIOverlayStore } from "@/stores/uiOverlayStore.ts";
 import { useBotPresenceStore } from "@/stores/botPresenceStore.ts";
 import { useSoundEffects } from "@/hooks/useSoundEffects.ts";
-import { deepClone, findChangedPaths } from "@/utils/deepCompare.ts";
+import { findChangedPaths, shareUnchanged } from "@/utils/deepCompare.ts";
 import { clearGameSession, getGameSession, saveGameSession } from "@/utils/sessionStorage.ts";
 import { gatewayServer } from "@/utils/gateway.ts";
 import type {
@@ -126,7 +126,10 @@ export function useWebSocketConnection(
       globalWebSocketManager.setCurrentPlayerId(initialPlayerId);
     }
 
-    const handleGameUpdated = (updatedGame: GameDto) => {
+    const handleGameUpdated = (receivedGame: GameDto) => {
+      const previous = useGameStore.getState().game;
+      const updatedGame =
+        previous?.id === receivedGame.id ? shareUnchanged(previous, receivedGame) : receivedGame;
       const myPlayerId = useGameStore.getState().playerId;
       if (!myPlayerId && !updatedGame.isSpectator) {
         return;
@@ -195,7 +198,8 @@ export function useWebSocketConnection(
         useGameStore.getState().setChatMessages(updatedGame.chatMessages ?? []);
       }
 
-      previousGameRef.current = deepClone(updatedGame);
+      // Authoritative snapshots are immutable; retain their shared subtrees for the next diff.
+      previousGameRef.current = updatedGame;
 
       // The corporation showcase presents corp and prelude effects itself.
       const isInitApply =

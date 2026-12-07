@@ -278,7 +278,7 @@ func New(cfg Config) (*App, error) {
 	adminSetGlobalParametersAction := admin.NewSetGlobalParametersAction(gameRepo, log)
 	adminGiveCardAction := admin.NewGiveCardAction(gameRepo, cardRegistry, log)
 	adminSetCorporationAction := admin.NewSetCorporationAction(gameRepo, cardRegistry, awardRegistry, log)
-	adminStartTileSelectionAction := admin.NewStartTileSelectionAction(gameRepo, log)
+	adminStartTileSelectionAction := admin.NewStartTileSelectionAction(gameRepo, cardRegistry, log)
 	adminSetTRAction := admin.NewSetTRAction(gameRepo, log)
 	adminSetActionsRemainingAction := admin.NewSetActionsRemainingAction(gameRepo, log)
 	adminRestartGameAction := admin.NewRestartGameAction(gameRepo, createGameAction, startGameAction, cardRegistry, colonyRegistry, botController, log)

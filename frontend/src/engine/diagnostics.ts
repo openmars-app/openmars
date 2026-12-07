@@ -60,53 +60,6 @@ export interface CraterDiagnostics {
   }[];
 }
 
-/** Native worksite ownership and public appearance, never authoritative game state. */
-export interface WorksiteDiagnostics {
-  ready: boolean;
-  sites: number;
-  building: boolean;
-  uniforms: number;
-  meshBytes: number;
-  geometryBuilds: number;
-  uniformWrites: number;
-  retiredUniforms: number;
-  highlightBuffer: string | null;
-  sample: {
-    coordinate: [number, number, number];
-    kind: "Mining" | "Reserved";
-    seed: number;
-    entity: string;
-    mesh: string;
-    buffer: string;
-    born: number;
-    destroy: number | null;
-    cart: number[];
-    collapseParts: number;
-    collapse: number[][];
-    color: number[];
-    warmFrames: number;
-  }[];
-}
-
-/** Actual special-surface ownership and uploaded shader state. */
-export interface SpecialSurfaceDiagnostics extends Omit<WorksiteDiagnostics, "sample"> {
-  accessoryMeshes: number;
-  fenceBytes: number;
-  sample: {
-    coordinate: [number, number, number];
-    kind: "Volcano" | "Mohole";
-    seed: number;
-    entity: string;
-    mesh: string;
-    buffer: string;
-    born: number;
-    destroy: number | null;
-    clock: number[];
-    collapse: number[][];
-    warmFrames: number;
-  }[];
-}
-
 /** Bounded shared sprite ownership and actual native simulation samples. */
 export interface ParticleDiagnostics {
   ready: boolean;
@@ -137,58 +90,6 @@ export interface ParticleDiagnostics {
   }[];
 }
 
-/** Read-only render diagnostics; these never feed authoritative gameplay state. */
-export interface WorldTreeDiagnostics {
-  ready: boolean;
-  trees: number;
-  uniforms: number;
-  uniformWrites: number;
-  retiredUniforms: number;
-  geometryBuilds: number;
-  mesh: string | null;
-  groundMesh: string | null;
-  sample: {
-    coordinate: [number, number, number];
-    seed: number;
-    entity: string;
-    buffer: string;
-    born: number;
-    destroy: number | null;
-    collapse: number[];
-    groundCollapse: number[];
-    depths: number[];
-    motionClock: number;
-    warmFrames: number;
-  }[];
-}
-
-export interface FaunaDiagnostics {
-  ready: boolean;
-  birds: number;
-  spawns: number;
-  graphs: number;
-  clips: number;
-  worldAssets: number;
-  inverseBindposes: number;
-  flocks: number;
-  clipDuration: number | null;
-  gpuSkins: number;
-  skinBufferBytes: number;
-  skinBufferIds: [string, string] | null;
-  sample: {
-    tile: [number, number, number];
-    index: number;
-    root: string;
-    player: string | null;
-    skin: string | null;
-    wing: number;
-    joints: number[][] | null;
-    position: number[] | null;
-    visible: boolean;
-    warmFrames: number;
-  }[];
-}
-
 /** Authored celestial bodies and queued GPU warm-up readiness. */
 export interface SpaceDiagnostics {
   ready: boolean;
@@ -213,42 +114,47 @@ export interface SpaceDiagnostics {
   phobos: { radius: number; contentRadius: number; vertices: number; triangles: number } | null;
 }
 
+export interface KitDiagnostics {
+  batched: boolean;
+  batchDraws: number;
+  lodFading: number;
+  retainedBatches: number;
+  ready: boolean;
+  tiles: number;
+  instances: number;
+  pending: number;
+  sample: {
+    coordinate: number[];
+    seed: number;
+    ready: boolean;
+    retiring: boolean;
+    unmet: string[];
+    assets: string[];
+    lods: number[];
+  }[];
+}
+
+export interface FaunaDiagnostics {
+  ready: boolean;
+  birds: number;
+  spawns: number;
+  graphs: number;
+  sample: { tile: number[]; index: number; root: string; position: number[] | null }[];
+}
+
 export interface OffworldDiagnostics {
-  root: string | null;
-  stationEntity: string | null;
-  entranceScale: number;
-  entranceStart: number | null;
-  stationStart: number | null;
-  stationScale: number;
-  effects: {
-    warmNodes: number;
-    materials: number;
-    entries: {
-      owner: string;
-      ordinal: number;
-      serial: number;
-      complete: boolean;
-      last: number | null;
-      groups: { kind: string; capacity: number; instances: number; visible: number }[];
-    }[];
-  };
+  modules: number;
+  ports: BodyId[];
+  ready: boolean;
+  ships: number;
   fleet: {
     owner: string;
     ordinal: number;
-    entity: string | null;
-    status: "Parked" | "Unavailable" | "Flying" | "Landed";
-    serial: number;
+    status: "Parked" | "Unavailable" | "Flying" | "Landed" | "Departing";
     position: number[];
     rotation: number[];
-    started: number | null;
     destination: BodyId | null;
   }[];
-  ready: boolean;
-  warmFrames: number;
-  ships: number;
-  stationParts: number;
-  stationMaterials: { ior: number; transmission: number; reflectance: number }[];
-  warmCamera: boolean;
 }
 
 export interface LabelDiagnostics {
@@ -351,66 +257,11 @@ export interface SceneDiagnostics {
     tag: number;
   }[];
   blast: BlastDiagnostics;
-  vegetationPoses: {
-    tile: [number, number, number];
-    entity: string;
-    kind: string;
-    position: number[];
-    rotation: number[];
-    scale: number[];
-  }[];
   nuclearTimeline: NuclearTimelineDiagnostics;
   craters: CraterDiagnostics;
-  specialSurfaces: SpecialSurfaceDiagnostics;
-  worksites: WorksiteDiagnostics;
   step: number;
   settling: boolean;
-  worldTrees: WorldTreeDiagnostics;
-  structures: {
-    pending: number;
-    retiringMeshes: number;
-    warmFrames: number;
-    ready: boolean;
-    plots: number;
-    chunks: number;
-    materials: number;
-    groups: number;
-    uniforms: number;
-    groupImages: number;
-    textureWrites: number;
-    uniformWrites: number;
-    retiredUniforms: number;
-    geometryBuilds: number;
-    meshIds: string[];
-    bufferIds: string[];
-    groupImage: string | null;
-    sample: {
-      coordinate: [number, number, number];
-      name: string;
-      parts: number[];
-      groups: number;
-      born: number;
-      collapseTimes: number[];
-    }[];
-  };
-  vegetation: {
-    models: {
-      name: string;
-      extent: number;
-      min: number[];
-      max: number[];
-      vertices: number;
-      indices: number;
-      parts: number;
-    }[];
-    sample: {
-      kind: string;
-      cell: [number, number];
-      entity: string;
-      variant: number;
-      born: number;
-    }[];
-  };
+  kit: KitDiagnostics;
   terrain: { revision: number; transitioning: boolean };
   camera: {
     framing: boolean;

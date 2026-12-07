@@ -41,20 +41,20 @@ type PlaceableTileType struct {
 // PlaceableTileTypes is the single registry of all tile types available for placement.
 // Adding a new entry here automatically updates backend validation and frontend UI.
 var PlaceableTileTypes = []PlaceableTileType{
-	{Type: TileTypeCommercialDistrict, Label: "Commercial District", Group: "Special"},
-	{Type: TileTypeIndustrialCenter, Label: "Industrial Center", Group: "Industrial"},
-	{Type: TileTypeCity, Label: "City", Group: "Base"},
-	{Type: TileTypeGreenery, Label: "Greenery", Group: "Base"},
-	{Type: TileTypeOcean, Label: "Ocean", Group: "Base"},
-	{Type: TileTypeNaturalPreserve, Label: "Natural Preserve", Group: "Special"},
-	{Type: TileTypeEcologicalZone, Label: "Ecological Zone", Group: "Special"},
-	{Type: TileTypeMining, Label: "Mining", Group: "Special"},
-	{Type: TileTypeColony, Label: "Colony", Group: "Special"},
-	{Type: TileTypeVolcano, Label: "Volcano", Group: "Industrial"},
-	{Type: TileTypeNuclearZone, Label: "Nuclear Zone", Group: "Industrial"},
-	{Type: TileTypeMohole, Label: "Mohole", Group: "Industrial"},
-	{Type: TileTypeRestricted, Label: "Restricted", Group: "Industrial"},
-	{Type: TileTypeWorldTree, Label: "World Tree", Group: "Special"},
+	{Type: TileTypeCommercialDistrict, Label: "Commercial District", Group: "Settlements"},
+	{Type: TileTypeIndustrialCenter, Label: "Industrial Center", Group: "Industry"},
+	{Type: TileTypeCity, Label: "City", Group: "Settlements"},
+	{Type: TileTypeGreenery, Label: "Greenery", Group: "Terrain"},
+	{Type: TileTypeOcean, Label: "Ocean", Group: "Terrain"},
+	{Type: TileTypeNaturalPreserve, Label: "Natural Preserve", Group: "Nature"},
+	{Type: TileTypeEcologicalZone, Label: "Ecological Zone", Group: "Nature"},
+	{Type: TileTypeMining, Label: "Mining", Group: "Industry"},
+	{Type: TileTypeColony, Label: "Colony", Group: "Settlements"},
+	{Type: TileTypeVolcano, Label: "Volcano", Group: "Industry"},
+	{Type: TileTypeNuclearZone, Label: "Nuclear Zone", Group: "Industry"},
+	{Type: TileTypeMohole, Label: "Mohole", Group: "Industry"},
+	{Type: TileTypeRestricted, Label: "Restricted", Group: "Industry"},
+	{Type: TileTypeWorldTree, Label: "World Tree", Group: "Nature"},
 	{Type: TileTypeLandClaim, Label: "Land Claim", Group: "Tools"},
 	{Type: TileTypeClear, Label: "Clear", Group: "Tools"},
 }
@@ -106,13 +106,13 @@ type TileBonus struct {
 // TileOccupant represents what currently occupies a tile
 type TileOccupant struct {
 	DisplayName string              `json:"displayName,omitempty"`
-	Visual      *shared.TileVisual  `json:"visual,omitempty"`
 	Type        shared.ResourceType `json:"type"`
 	Tags        []string            `json:"tags"`
 }
 
 // Tile represents a single hexagonal tile on the game board
 type Tile struct {
+	Visual      *shared.TileVisual  `json:"visual,omitempty"`
 	Coordinates shared.HexPosition  `json:"coordinates"`
 	Tags        []string            `json:"tags"`
 	Type        shared.ResourceType `json:"type"`
@@ -131,27 +131,30 @@ type TilesPtr = *[]Tile
 // Board represents the complete game board state.
 type Board struct {
 	tiles    TilesPtr
+	seed     *uint64
 	gameID   string
 	eventBus *events.EventBusImpl
 }
 
 // NewBoard creates a new Board view backed by the given tiles pointer.
-func NewBoard(tiles TilesPtr, gameID string, eventBus *events.EventBusImpl) *Board {
+func NewBoard(tiles TilesPtr, gameID string, eventBus *events.EventBusImpl, seed *uint64) *Board {
 	return &Board{
 		tiles:    tiles,
 		gameID:   gameID,
+		seed:     seed,
 		eventBus: eventBus,
 	}
 }
 
 // NewBoardWithTiles creates a new Board view and initializes the tiles.
-func NewBoardWithTiles(tiles TilesPtr, gameID string, initialTiles []Tile, eventBus *events.EventBusImpl) *Board {
+func NewBoardWithTiles(tiles TilesPtr, gameID string, initialTiles []Tile, eventBus *events.EventBusImpl, seed *uint64) *Board {
 	tilesCopy := make([]Tile, len(initialTiles))
 	copy(tilesCopy, initialTiles)
 	*tiles = tilesCopy
 	return &Board{
 		tiles:    tiles,
 		gameID:   gameID,
+		seed:     seed,
 		eventBus: eventBus,
 	}
 }
@@ -352,7 +355,7 @@ func (b *Board) SetTiles(ctx context.Context, tiles []Tile) error {
 }
 
 // UpdateTileOccupancy updates a tile's occupancy state and publishes TilePlacedEvent
-func (b *Board) UpdateTileOccupancy(ctx context.Context, coords shared.HexPosition, occupant TileOccupant, ownerID string) error {
+func (b *Board) UpdateTileOccupancy(ctx context.Context, coords shared.HexPosition, occupant TileOccupant, ownerID string, requests ...*shared.TileAppearanceRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -360,10 +363,13 @@ func (b *Board) UpdateTileOccupancy(ctx context.Context, coords shared.HexPositi
 	var found bool
 	for i := range *b.tiles {
 		if (*b.tiles)[i].Coordinates == coords {
-			if occupant.Visual != nil || occupant.Type == shared.ResourceCityTile || occupant.Type == shared.ResourceGreeneryTile {
-				occupant.Visual = occupant.Visual.Clone()
-				if occupant.Visual == nil {
-					occupant.Visual = &shared.TileVisual{}
+			request := shared.DefaultTileAppearance(strings.TrimSuffix(string(occupant.Type), "-tile"))
+			if len(requests) > 0 && requests[0] != nil {
+				request = requests[0].Clone()
+			}
+			if request != nil {
+				if err := request.Validate(); err != nil {
+					return err
 				}
 				source := "standard"
 				for _, tag := range occupant.Tags {
@@ -373,8 +379,10 @@ func (b *Board) UpdateTileOccupancy(ctx context.Context, coords shared.HexPositi
 					}
 				}
 				hash := fnv.New32a()
-				_, _ = fmt.Fprintf(hash, "landscape-v1|%s|%s|%s|%s|%s", b.gameID, (*b.tiles)[i].Location, coords.String(), occupant.Type, source)
-				occupant.Visual.Seed = hash.Sum32()
+				_, _ = fmt.Fprintf(hash, "tile-visual-v2|%d|%s|%s|%s|%s", *b.seed, (*b.tiles)[i].Location, coords.String(), occupant.Type, source)
+				(*b.tiles)[i].Visual = &shared.TileVisual{Seed: hash.Sum32(), Request: request}
+			} else {
+				(*b.tiles)[i].Visual = nil
 			}
 			(*b.tiles)[i].OccupiedBy = &occupant
 			(*b.tiles)[i].OwnerID = &ownerID
@@ -412,6 +420,7 @@ func (b *Board) ClearTileOccupant(ctx context.Context, coords shared.HexPosition
 	for i := range *b.tiles {
 		if (*b.tiles)[i].Coordinates == coords {
 			(*b.tiles)[i].OccupiedBy = nil
+			(*b.tiles)[i].Visual = nil
 			(*b.tiles)[i].OwnerID = nil
 			(*b.tiles)[i].ReservedBy = nil
 			found = true
@@ -456,7 +465,7 @@ func (b *Board) ClearTileBonuses(ctx context.Context, coords shared.HexPosition)
 }
 
 // ReserveTile reserves a tile for exclusive future placement by a player
-func (b *Board) ReserveTile(ctx context.Context, coords shared.HexPosition, playerID string) error {
+func (b *Board) ReserveTile(ctx context.Context, coords shared.HexPosition, playerID string, requests ...*shared.TileAppearanceRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -469,6 +478,16 @@ func (b *Board) ReserveTile(ctx context.Context, coords shared.HexPosition, play
 			if (*b.tiles)[i].ReservedBy != nil {
 				return fmt.Errorf("cannot reserve tile at %v: already reserved by another player", coords)
 			}
+			request := shared.DefaultTileAppearance("land-claim")
+			if len(requests) > 0 && requests[0] != nil {
+				request = requests[0].Clone()
+			}
+			if err := request.Validate(); err != nil {
+				return err
+			}
+			hash := fnv.New32a()
+			_, _ = fmt.Fprintf(hash, "tile-visual-v2|%d|%s|%s|land-claim", *b.seed, (*b.tiles)[i].Location, coords.String())
+			(*b.tiles)[i].Visual = &shared.TileVisual{Seed: hash.Sum32(), Request: request}
 			(*b.tiles)[i].ReservedBy = &playerID
 
 			if b.eventBus != nil {
@@ -496,6 +515,7 @@ func (b *Board) deepCopyTiles() []Tile {
 // deepCopyTile creates a deep copy of a single tile
 func (b *Board) deepCopyTile(tile *Tile) *Tile {
 	tileCopy := *tile
+	tileCopy.Visual = tile.Visual.Clone()
 
 	tileCopy.Tags = make([]string, len(tile.Tags))
 	copy(tileCopy.Tags, tile.Tags)
@@ -510,7 +530,7 @@ func (b *Board) deepCopyTile(tile *Tile) *Tile {
 
 	if tile.OccupiedBy != nil {
 		occupantCopy := *tile.OccupiedBy
-		occupantCopy.Visual = tile.OccupiedBy.Visual.Clone()
+
 		occupantCopy.Tags = make([]string, len(tile.OccupiedBy.Tags))
 		copy(occupantCopy.Tags, tile.OccupiedBy.Tags)
 		tileCopy.OccupiedBy = &occupantCopy

@@ -5,10 +5,10 @@ use openmars_scene::{
 use std::sync::Arc;
 fn source(coordinate: [i32; 3], kind: LandscapeKind) -> LandscapeSource {
     LandscapeSource {
+        protected: None,
         coordinate,
         kind,
         seed: 17,
-        layout: None,
     }
 }
 fn input(seed: u32, sources: Vec<LandscapeSource>) -> LandscapeInput {
@@ -115,7 +115,7 @@ fn lake_neighbor_triangle_has_no_dry_center_and_stays_below_water() {
     assert!(sample.blocked);
 }
 #[test]
-fn relief_identity_is_content_based_and_exclusions_keep_their_own_ground() {
+fn relief_identity_is_content_based_and_site_exclusions_preserve_mars_relief() {
     let a = ReliefMap::new(4, 2, vec![0.012; 8]).unwrap();
     let b = ReliefMap::new(4, 2, vec![0.012; 8]).unwrap();
     let c = ReliefMap::new(4, 2, vec![0.013; 8]).unwrap();
@@ -129,5 +129,6 @@ fn relief_identity_is_content_based_and_exclusions_keep_their_own_ground() {
     assert_eq!(s.coverage, 0.0);
     assert_eq!(s.greenery, 0.0);
     assert_eq!(s.forest, 0.0);
-    assert!((s.height - 0.0003).abs() < 1e-12);
+    assert!((s.height - (s.relief + 0.0003)).abs() < 1e-12);
+    assert!(s.height < -0.011);
 }

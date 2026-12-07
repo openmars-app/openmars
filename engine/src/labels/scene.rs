@@ -52,7 +52,7 @@ pub struct LabelRuntime {
     images: Vec<Handle<Image>>,
     materials: BTreeMap<Key, Handle<LabelMaterial>>,
     probes: Option<Entry>,
-    previous: Vec<SceneTile>,
+    previous: Option<std::sync::Arc<openmars_scene::SceneSnapshot>>,
     compact: bool,
     sync_pending: bool,
     wanted: usize,
@@ -350,33 +350,44 @@ impl LabelRuntime {
                 self.probes = Some(self.build_entry(world, tile, probe, 0)?);
             }
         }
-        let current = &world
+        let current = world
             .resource::<crate::scene::SceneState>()
             .0
+            .clone()
+            .ok_or("Missing label scene")?;
+        let previous = self
+            .previous
             .as_ref()
-            .ok_or("Missing label scene")?
-            .tiles;
+            .map_or(&[][..], |scene| scene.tiles.as_slice());
+        let new_snapshot = self
+            .previous
+            .as_ref()
+            .is_none_or(|old| !std::sync::Arc::ptr_eq(old, &current));
         let captions_changed = self.captions.reconcile(
-            current,
-            &self.previous,
+            &current.tiles,
+            previous,
             world.resource::<crate::nuclear::timeline::Timeline>(),
             world
                 .resource::<crate::terrain::surface::SurfaceRuntime>()
                 .step(),
             world.resource::<crate::scene::MotionPreference>().0,
         );
-        if captions_changed || *current != self.previous || compact != self.compact {
-            self.previous = current.clone();
+        if captions_changed
+            || (new_snapshot && current.tiles != previous)
+            || compact != self.compact
+        {
             self.compact = compact;
             self.sync_pending = true;
         }
+        if new_snapshot {
+            self.previous = Some(current.clone());
+        }
         if self.sync_pending {
-            let tiles = self.previous.clone();
             self.sync_pending = false;
             let mut work = 0;
             let mut counts = BTreeMap::<BodyId, usize>::new();
             let mut wanted = BTreeSet::new();
-            for tile in &tiles {
+            for tile in &current.tiles {
                 let Some(body) = BodyId::from_location(&tile.location) else {
                     continue;
                 };
@@ -517,11 +528,12 @@ pub fn prepare(app: &mut App) -> Result<(), String> {
     let _profile = crate::profiling::span(app.world(), "labels.prepare");
     let mut uploaded = BTreeSet::new();
     let render = app.sub_app(RenderApp).world();
-    if render
-        .resource::<PipelineCache>()
-        .waiting_pipelines()
-        .next()
-        .is_none()
+    if app.world().resource::<LabelRuntime>().warm < 2
+        && render
+            .resource::<PipelineCache>()
+            .waiting_pipelines()
+            .next()
+            .is_none()
     {
         let meshes = render.resource::<RenderAssets<RenderMesh>>();
         let materials = render.resource::<ErasedRenderAssets<PreparedMaterial>>();

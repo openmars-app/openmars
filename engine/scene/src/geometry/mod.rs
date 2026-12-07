@@ -9,7 +9,6 @@ pub mod nuclear_site;
 mod projection;
 mod ray;
 pub mod terrain;
-pub mod volcano;
 pub use framing::{CameraFrame, HudInsets, camera_frame};
 pub use noise::landscape_noise;
 pub use projection::{
@@ -110,6 +109,5 @@ mod tests {
 }
 
 pub mod placement;
-mod placement_predicate;
 
 pub mod collapse;

@@ -1,4 +1,6 @@
 //! Authored Phobos hierarchy shared by menu framing and game surface geometry.
+use crate::atmosphere::standard::HazeMaterial;
+use bevy::gltf::{GltfMaterial, GltfMesh};
 use bevy::{
     camera::{
         primitives::Aabb,
@@ -8,6 +10,10 @@ use bevy::{
     prelude::*,
     world_serialization::WorldInstance,
 };
+use std::collections::BTreeMap;
+
+pub type SourceMaterials = BTreeMap<(Option<AssetId<GltfMaterial>>, bool), Handle<HazeMaterial>>;
+
 pub fn source(world: &World) -> Result<Option<Handle<WorldAsset>>, String> {
     let Some(handle) = crate::assets::model(world, "models/phobos") else {
         return Ok(None);
@@ -39,7 +45,7 @@ pub struct Prepared {
 pub fn prepare(
     world: &mut World,
     root: Entity,
-    materials: &mut crate::atmosphere::standard::SourceMaterials,
+    materials: &mut SourceMaterials,
 ) -> Result<Option<Prepared>, String> {
     let Some(instance) = world.get::<WorldInstance>(root) else {
         return Ok(None);
@@ -59,11 +65,30 @@ pub fn prepare(
     }
     let inverse = matrix.inverse();
     let (mut low, mut high) = (Vec3::splat(f32::INFINITY), Vec3::splat(f32::NEG_INFINITY));
+    // Phobos keeps its original glTF shading. Resolve each primitive to the
+    // authored PBR data before wrapping it with the scene atmosphere.
+    let model = crate::assets::model(world, "models/phobos").ok_or("Missing Phobos handle")?;
+    let model = world
+        .resource::<Assets<bevy::gltf::Gltf>>()
+        .get(&model)
+        .ok_or("Missing Phobos source")?;
+    let meshes = world.resource::<Assets<GltfMesh>>();
+    let mut sources = BTreeMap::new();
+    for handle in &model.meshes {
+        let mesh = meshes.get(handle).ok_or("Missing Phobos mesh")?;
+        for primitive in &mesh.primitives {
+            sources.insert(
+                primitive.mesh.id(),
+                primitive.material.as_ref().map(Handle::id),
+            );
+        }
+    }
     let mut parts = Vec::new();
     for &child in &children {
-        if world.get::<Mesh3d>(child).is_none() {
+        let Some(mesh) = world.get::<Mesh3d>(child) else {
             continue;
-        }
+        };
+        let source = *sources.get(&mesh.id()).ok_or("Missing Phobos primitive")?;
         let Some(aabb) = world.get::<Aabb>(child) else {
             return Ok(None);
         };
@@ -84,6 +109,29 @@ pub fn prepare(
                 }
             }
         }
+        let inverted = local.determinant() < 0.;
+        let key = (source, inverted);
+        let material = if let Some(handle) = materials.get(&key) {
+            handle.clone()
+        } else {
+            if materials.len() >= 64 {
+                return Err("Source haze material bound exceeded".into());
+            }
+            let default_material = GltfMaterial::default();
+            let source_materials = world.resource::<Assets<GltfMaterial>>();
+            let source = match source {
+                Some(id) => source_materials.get(id).ok_or("Missing Phobos material")?,
+                None => &default_material,
+            };
+            let mut base = bevy::pbr::gltf::standard_material_from_gltf_material(source);
+            if inverted && !base.double_sided {
+                base.cull_mode = Some(bevy::render::render_resource::Face::Front);
+            }
+            let handle = crate::atmosphere::standard::material(world, base)?;
+            materials.insert(key, handle.clone());
+            handle
+        };
+        world.entity_mut(child).insert(MeshMaterial3d(material));
         parts.push(child);
     }
     let extent = (high - low).max_element();
@@ -95,7 +143,6 @@ pub fn prepare(
     {
         return Err("Invalid Phobos extent".into());
     }
-    crate::atmosphere::standard::wrap_sources(world, &parts, materials)?;
     for &part in &parts {
         world.entity_mut(part).insert((
             NoFrustumCulling,
@@ -111,7 +158,10 @@ pub fn prepare(
     }))
 }
 
+mod glow;
+
 pub struct Shape {
+    pub glow: glow::Silhouette,
     pub hull: Handle<Mesh>,
     pub radius: f64,
     pub content_radius: f64,
@@ -155,15 +205,12 @@ impl Shape {
     }
 }
 pub fn game_shape(world: &mut World, root: Entity, parts: &[Entity]) -> Result<Shape, String> {
-    use bevy::{
-        asset::RenderAssetUsages,
-        mesh::{Indices, PrimitiveTopology, VertexAttributeValues},
-    };
+    use bevy::mesh::{PrimitiveTopology, VertexAttributeValues};
     let inverse = crate::nuclear::blast_geometry::current_matrix(world, root)
         .ok_or("Missing Phobos transform")?
         .inverse();
     let meshes = world.resource::<Assets<Mesh>>();
-    let (mut points, mut normals, mut indices) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut points, mut indices) = (Vec::new(), Vec::new());
     for &part in parts {
         let handle = world.get::<Mesh3d>(part).ok_or("Missing Phobos mesh")?;
         let mesh = meshes
@@ -177,29 +224,19 @@ pub fn game_shape(world: &mut World, root: Entity, parts: &[Entity]) -> Result<S
         else {
             return Err("Missing Phobos vertices".into());
         };
-        let Some(VertexAttributeValues::Float32x3(source_normals)) =
-            mesh.attribute(Mesh::ATTRIBUTE_NORMAL)
-        else {
-            return Err("Missing Phobos normals".into());
-        };
-        if vertices.len() != source_normals.len() || points.len() + vertices.len() > 1_000_000 {
+        if points.len() + vertices.len() > 1_000_000 {
             return Err("Phobos mesh bound exceeded".into());
         }
         let matrix = inverse
             * crate::nuclear::blast_geometry::current_matrix(world, part)
                 .ok_or("Missing Phobos node transform")?;
-        let normal_matrix = matrix.inverse().transpose();
         let offset = points.len() as u32;
-        for (p, n) in vertices.iter().zip(source_normals) {
+        for p in vertices {
             let point = matrix.transform_point3(Vec3::from_array(*p)) * 0.027;
-            let normal = normal_matrix
-                .transform_vector3(Vec3::from_array(*n))
-                .normalize();
-            if !point.is_finite() || !normal.is_finite() {
+            if !point.is_finite() {
                 return Err("Invalid Phobos surface".into());
             }
             points.push(point);
-            normals.push(normal.to_array());
         }
         if let Some(source) = mesh.indices() {
             for i in source.iter() {
@@ -235,8 +272,11 @@ pub fn game_shape(world: &mut World, root: Entity, parts: &[Entity]) -> Result<S
     if !radius.is_finite() || !(0.01..=10.).contains(&radius) {
         return Err("Invalid Phobos hull radius".into());
     }
+    let glow = glow::Silhouette::new(&points, &indices);
+    let hull = world.resource_mut::<Assets<Mesh>>().add(glow.mesh());
     let mut shape = Shape {
-        hull: Handle::default(),
+        glow,
+        hull,
         radius: f64::from(radius),
         content_radius: 0.,
         points,
@@ -249,20 +289,5 @@ pub fn game_shape(world: &mut World, root: Entity, parts: &[Entity]) -> Result<S
     if shape.content_radius <= 0. || shape.content_radius > shape.radius {
         return Err("Invalid Phobos settlement radius".into());
     }
-    let hull = Mesh::new(
-        PrimitiveTopology::TriangleList,
-        RenderAssetUsages::RENDER_WORLD,
-    )
-    .with_inserted_attribute(
-        Mesh::ATTRIBUTE_POSITION,
-        shape
-            .points
-            .iter()
-            .map(|p| (*p / radius).to_array())
-            .collect::<Vec<_>>(),
-    )
-    .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
-    .with_inserted_indices(Indices::U32(shape.indices.clone()));
-    shape.hull = world.resource_mut::<Assets<Mesh>>().add(hull);
     Ok(shape)
 }

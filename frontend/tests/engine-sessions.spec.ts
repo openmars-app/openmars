@@ -78,24 +78,9 @@ function quietLandingOwnership(scene: SceneDiagnostics) {
     celestialGrids: scene.celestialGrids.bodies.length,
     gameBodies: scene.space.bodies.length,
     orbitLines: scene.space.orbitLines,
-    structures: scene.structures.plots,
-    structureChunks: scene.structures.chunks,
-    structurePending: scene.structures.pending,
-    structureRetiringMeshes: scene.structures.retiringMeshes,
-    structureUniforms: scene.structures.uniforms,
-    structureMaterials: scene.structures.materials,
-    structureGroups: scene.structures.groups,
-    structureImages: scene.structures.groupImages,
-    structureMeshIds: scene.structures.meshIds.length,
-    structureBufferIds: scene.structures.bufferIds.length,
-    trees: scene.worldTrees.trees,
-    treeUniforms: scene.worldTrees.uniforms,
-    worksites: scene.worksites.sites,
-    worksiteUniforms: scene.worksites.uniforms,
-    worksiteMeshBytes: scene.worksites.meshBytes,
-    specialSurfaces: scene.specialSurfaces.sites,
-    specialUniforms: scene.specialSurfaces.uniforms,
-    specialMeshBytes: scene.specialSurfaces.meshBytes,
+    kitTiles: scene.kit.tiles,
+    kitInstances: scene.kit.instances,
+    kitPending: scene.kit.pending,
     craters: scene.craters.sites,
     craterPending: scene.craters.pending,
     craterUniforms: scene.craters.uniforms,
@@ -107,10 +92,8 @@ function quietLandingOwnership(scene: SceneDiagnostics) {
     atmosphereUniforms: scene.atmosphere.uniforms,
     atmosphereRetirementQueue: scene.atmosphere.retired,
     nuclearDebris: scene.nuclearDebris.length,
-    vegetation: scene.vegetationPoses.length,
     labels: scene.labels.entries.length,
     offworldShips: scene.offworld.ships,
-    offworldEffects: scene.offworld.effects.entries.length,
   };
 }
 
@@ -126,7 +109,6 @@ function landingResourceCounts(performance: EnginePerformance, scene: SceneDiagn
     menuParts: scene.menu.moon?.parts ?? 0,
     labelMaterials: scene.labels.materials,
     labelAtlasPages: scene.labels.atlasPages,
-    offworldMaterials: scene.offworld.effects.materials,
   };
 }
 
@@ -151,8 +133,7 @@ async function quietLandingBaseline(page: Page, backend: string) {
     expect(scene.menu.warmFrames).toBeGreaterThanOrEqual(2);
     expect(scene.terrain.transitioning).toBe(false);
     expect(scene.craters.building).toBe(false);
-    expect(scene.worksites.building).toBe(false);
-    expect(scene.specialSurfaces.building).toBe(false);
+    expect(scene.kit.pending).toBe(0);
     expect(performance).toBeTruthy();
     expect(performance!.backend).toBe(backend);
     expect(performance!.state).toBe("rendering");

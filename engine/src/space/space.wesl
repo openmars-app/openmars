@@ -44,7 +44,8 @@ fn orbit_color(phase:f32)->vec3<f32> {
   let heat=clamp(dot(source,vec3<f32>(0.5,0.35,0.15))*1.5,0.0,1.0);
   let granules=noise(p*120.0+flow*1.8+vec3<f32>(t));
   let color=mix(vec3<f32>(0.9,0.06,0.003),vec3<f32>(2.4,0.8,0.12),heat)*(0.68+0.65*granules)*(0.55+0.45*pow(max(facing,0.0),0.35));
-  return vec4<f32>(source_aces(color),1.0);
+  // Above one the disc outshines anything white, so camera bloom gathers mostly around the sun.
+  return vec4<f32>(source_aces(color)*atmosphere.display.x,1.0);
  }
  if parameters.x<1.5 {
   let altitude=max(1.5*sqrt(max(1.0-facing*facing,0.0))-1.0,0.0);let tangent=unit(normal-facing*direction);let t=time*0.12;
@@ -54,7 +55,7 @@ fn orbit_color(phase:f32)->vec3<f32> {
   let density=(exp(-altitude*length_scale)*(0.14+0.11*streamers)+0.4*exp(-altitude*65.0))*(1.0-smoothstep(0.28,0.5,altitude));
   // Bevy's additive mode uses premultiplied blending. Alpha zero preserves
   // the destination sky; alpha one would replace it with a black sphere.
-  let color=mix(vec3<f32>(1.,0.5,0.14),vec3<f32>(1.,0.13,0.018),smoothstep(0.,0.2,altitude));return vec4<f32>(source_aces(color*density),0.0);
+  let color=mix(vec3<f32>(1.,0.5,0.14),vec3<f32>(1.,0.13,0.018),smoothstep(0.,0.2,altitude));return vec4<f32>(source_aces(color*density)*atmosphere.display.x,0.0);
  }
  let flow=0.7+0.3*sin(in.uv.x*55.0-time*1.4+sin(in.uv.x*19.0+time*0.4));let f=abs(facing);
  return vec4<f32>(source_aces(mix(vec3<f32>(0.45,0.018,0.002),vec3<f32>(1.2,0.16,0.012),f)*flow),pow(f,1.5)*0.65);

@@ -282,10 +282,10 @@ mod tests {
     }
     fn ocean() -> LandscapeSource {
         LandscapeSource {
+            protected: None,
             coordinate: [0, 0, 0],
             kind: LandscapeKind::Ocean,
             seed: 3,
-            layout: None,
         }
     }
     fn complete(mut job: FieldUploadBuilder, budget: usize) -> FieldUpload {

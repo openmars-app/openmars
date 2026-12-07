@@ -1,6 +1,7 @@
 import openmars_engine::atmosphere::common::source_pbr;
 import openmars_engine::nuclear::nuclear_io::{Vertex,Output,vertex as project,params,visible};
 import openmars_engine::terrain::shaders::highlight::apply_tile_highlight;
+import openmars_engine::terrain::shaders::regolith::regolith_detail;
 import bevy_pbr::render::{pbr_types::{pbr_input_new,STANDARD_MATERIAL_FLAGS_ALPHA_MODE_BLEND},pbr_functions::{apply_pbr_lighting,calculate_view,winding_corrected_front_facing},mesh_bindings::mesh,mesh_view_bindings::view};
 @group(3) @binding(1) var mars_texture:texture_2d<f32>;
 @group(3) @binding(2) var mars_sampler:sampler;
@@ -12,7 +13,7 @@ fn noise(p:vec2<f32>)->f32 {
 }
 @fragment fn fragment(in:Output,@builtin(front_facing) front:bool)->@location(0) vec4<f32>{
  let radial=normalize(in.direction);let mars_uv=vec2<f32>(atan2(radial.z,-radial.x)/6.28318530718,1.0-acos(clamp(radial.y,-1.0,1.0))/3.14159265359);
- let sampled=textureSampleGrad(mars_texture,mars_sampler,mars_uv,dpdx(mars_uv),dpdy(mars_uv)).rgb;
+ let sampled=textureSampleGrad(mars_texture,mars_sampler,mars_uv,dpdx(mars_uv),dpdy(mars_uv)).rgb*regolith_detail(in.world_position.xyz,dpdx(in.world_position.xyz),dpdy(in.world_position.xyz),view.world_position);
  let mars=mix(sampled,sampled*vec3<f32>(0.9,0.96,1.08),params.surface.y*0.6);
  let r=in.uv.y;let p=in.local/0.1;let seed=vec2<f32>((params.surface.x%997.0)*0.037,params.surface.x%113.0);
  let warped=p+vec2<f32>(noise(p*3.1+seed),noise(p*3.7-seed))*0.12;

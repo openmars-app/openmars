@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import "../../src/index.css";
 import DebugDropdown from "../../src/components/ui/debug/DebugDropdown";
+import PerformanceWindow from "../../src/components/ui/debug/PerformanceWindow";
 import { WindowManagerProvider } from "../../src/components/ui/debug/WindowManager";
 import EngineCanvas from "../../src/engine/EngineCanvas";
 import { toSceneSnapshot } from "../../src/engine/scene";
@@ -10,7 +11,71 @@ import { globalWebSocketManager } from "../../src/services/globalWebSocketManage
 import { assetUrl } from "../../src/assets";
 import { Z_INDEX } from "../../src/constants/zIndex";
 import { sceneGame } from "./scene";
-import type { AdminCommandRequest } from "../../src/types/generated/api-types";
+import CardFanOverlay, {
+  type CardFanOverlayHandle,
+} from "../../src/components/ui/overlay/CardFanOverlay";
+import { useCardInspection } from "../../src/hooks/useCardInspection";
+import type {
+  AdminCommandRequest,
+  PlaceableTileTypeDto,
+  PlayerCardDto,
+} from "../../src/types/generated/api-types";
+
+export function mountCardHand(cards: PlayerCardDto[]) {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const hand = React.createRef<CardFanOverlayHandle>();
+  let hidden = false;
+  function Hand() {
+    const inspection = useCardInspection();
+    return (
+      <CardFanOverlay
+        ref={hand}
+        cards={cards}
+        hideWhenModalOpen={hidden}
+        inspectionStore={inspection}
+        onInspectCard={inspection.getState().inspectCard}
+        onDismissInspection={inspection.getState().clearInspection}
+      />
+    );
+  }
+  const render = () => root.render(<Hand />);
+  render();
+  return {
+    setHidden(value: boolean) {
+      hidden = value;
+      render();
+    },
+    expand() {
+      hand.current?.toggleExpand();
+    },
+    get expanded() {
+      return hand.current?.isExpanded ?? false;
+    },
+    dispose() {
+      root.unmount();
+      host.remove();
+    },
+  };
+}
+
+/** Exercise the real performance HUD alongside the production preview canvas. */
+export function mountPerformance() {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const close = () => {
+    root.unmount();
+    host.remove();
+  };
+  root.render(
+    <WindowManagerProvider>
+      <PerformanceWindow isVisible onClose={close} />
+    </WindowManagerProvider>,
+  );
+  return close;
+}
 
 function gameData(id: string, prefix: string) {
   const game = sceneGame(id);
@@ -88,6 +153,10 @@ export function mountFeedback(canvas: boolean) {
   return {
     status,
     commands,
+    setTileTypes(types: PlaceableTileTypeDto[]) {
+      game = { ...game, placeableTileTypes: types };
+      render();
+    },
     replaceGame() {
       game = gameData("second-game", "second");
       render();

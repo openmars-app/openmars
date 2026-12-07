@@ -60,7 +60,13 @@ export class TerrainPreparation {
       this.pending.delete(data.id);
       try {
         if (data.type === "error") throw new Error(data.message || "Terrain preparation failed");
-        engineProfiler.worker(pending.capture, data.started, data.duration, data.metadata);
+        engineProfiler.worker(
+          "terrain",
+          pending.capture,
+          data.started,
+          data.duration,
+          data.metadata,
+        );
         if (this.engine.accept_terrain(data.bytes)) this.completed();
         this.poll();
       } catch (error) {

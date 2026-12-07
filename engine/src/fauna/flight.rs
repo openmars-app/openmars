@@ -82,11 +82,11 @@ pub(super) fn flight_transform(
     Transform {
         translation: p.as_vec3(),
         rotation: Quat::from_mat3(&Mat3::from_cols(
-            right.as_vec3(),
+            -right.as_vec3(),
             up.as_vec3(),
-            forward.as_vec3(),
+            -forward.as_vec3(),
         )),
-        scale: Vec3::splat(0.0015),
+        scale: Vec3::ONE,
     }
 }
 
@@ -112,7 +112,7 @@ mod tests {
             let pose = flight_transform(f, center, 10., |_, _| 0.5);
             assert!(pose.to_matrix().is_finite());
             assert!((pose.rotation.length() - 1.).abs() < 1e-6);
-            assert_eq!(pose.scale, Vec3::splat(0.0015));
+            assert_eq!(pose.scale, Vec3::ONE);
             assert!(pose.translation.as_dvec3().distance(center) < 0.2);
             assert_eq!(pose, flight_transform(f, center, 10., |_, _| 0.5));
             assert_ne!(pose, flight_transform(f, center, 11., |_, _| 0.5));

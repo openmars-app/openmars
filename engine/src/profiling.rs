@@ -324,6 +324,46 @@ fn end_schedule(mut spans: ResMut<ScheduleSpans>) {
     spans.current = None;
 }
 
+#[derive(Resource, Default)]
+struct RenderStageSpans {
+    assets: Option<Span>,
+    queue: Option<Span>,
+    prepare: Option<Span>,
+    draw: Option<Span>,
+}
+fn begin_assets(profiler: Res<Profiler>, mut spans: ResMut<RenderStageSpans>) {
+    spans.assets = profiler
+        .enabled()
+        .then(|| profiler.span("bevy.render.assets"));
+}
+fn end_assets(mut spans: ResMut<RenderStageSpans>) {
+    spans.assets = None;
+}
+fn begin_queue(profiler: Res<Profiler>, mut spans: ResMut<RenderStageSpans>) {
+    spans.queue = profiler
+        .enabled()
+        .then(|| profiler.span("bevy.render.queue"));
+}
+fn end_queue(mut spans: ResMut<RenderStageSpans>) {
+    spans.queue = None;
+}
+fn begin_prepare(profiler: Res<Profiler>, mut spans: ResMut<RenderStageSpans>) {
+    spans.prepare = profiler
+        .enabled()
+        .then(|| profiler.span("bevy.render.prepare"));
+}
+fn end_prepare(mut spans: ResMut<RenderStageSpans>) {
+    spans.prepare = None;
+}
+fn begin_draw(profiler: Res<Profiler>, mut spans: ResMut<RenderStageSpans>) {
+    spans.draw = profiler
+        .enabled()
+        .then(|| profiler.span("bevy.render.draw"));
+}
+fn end_draw(mut spans: ResMut<RenderStageSpans>) {
+    spans.draw = None;
+}
+
 pub fn install(app: &mut App, profiler: Profiler) {
     use bevy::render::{Render, RenderApp, RenderSystems};
     app.insert_resource(profiler.clone())
@@ -334,6 +374,55 @@ pub fn install(app: &mut App, profiler: Profiler) {
         render
             .insert_resource(profiler)
             .init_resource::<ScheduleSpans>()
+            .init_resource::<RenderStageSpans>()
+            .add_systems(
+                Render,
+                begin_assets
+                    .after(RenderSystems::ExtractCommands)
+                    .before(RenderSystems::PrepareAssets),
+            )
+            .add_systems(
+                Render,
+                end_assets
+                    .after(RenderSystems::PrepareAssets)
+                    .before(RenderSystems::PrepareMeshes),
+            )
+            .add_systems(
+                Render,
+                begin_queue
+                    .after(RenderSystems::PrepareViews)
+                    .before(RenderSystems::Queue),
+            )
+            .add_systems(
+                Render,
+                end_queue
+                    .after(RenderSystems::Queue)
+                    .before(RenderSystems::PhaseSort),
+            )
+            .add_systems(
+                Render,
+                begin_prepare
+                    .after(RenderSystems::PhaseSort)
+                    .before(RenderSystems::Prepare),
+            )
+            .add_systems(
+                Render,
+                end_prepare
+                    .after(RenderSystems::Prepare)
+                    .before(RenderSystems::Render),
+            )
+            .add_systems(
+                Render,
+                begin_draw
+                    .after(RenderSystems::Prepare)
+                    .before(RenderSystems::Render),
+            )
+            .add_systems(
+                Render,
+                end_draw
+                    .after(RenderSystems::Render)
+                    .before(RenderSystems::Cleanup),
+            )
             .add_systems(Render, begin_render.before(RenderSystems::ExtractCommands))
             .add_systems(Render, end_schedule.after(RenderSystems::PostCleanup));
     }

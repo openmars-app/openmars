@@ -112,13 +112,13 @@ func ToGameDtoFull(g *game.Game, cardRegistry gamecards.CardRegistry, playerID s
 			Location:    string(tile.Location),
 			DisplayName: tile.DisplayName,
 			ReservedBy:  tile.ReservedBy,
+			Visual:      toTileVisualDto(tile.Visual),
 		}
 		if tile.OccupiedBy != nil {
 			occupant := &TileOccupantDto{
 				DisplayName: tile.OccupiedBy.DisplayName,
 				Type:        string(tile.OccupiedBy.Type),
 				Tags:        tile.OccupiedBy.Tags,
-				Visual:      toTileVisualDto(tile.OccupiedBy.Visual),
 			}
 			tileDtos[i].OccupiedBy = occupant
 		}
@@ -181,7 +181,7 @@ func ToGameDtoFull(g *game.Game, cardRegistry gamecards.CardRegistry, playerID s
 		AwardResults:       ToAwardResultsDto(g, cardRegistry, registries.AwardRegistry),
 		FinalScores:        finalScoreDtos,
 		TriggeredEffects:   triggeredEffectDtos,
-		PlaceableTileTypes: ToPlaceableTileTypeDtos(),
+		PlaceableTileTypes: ToPlaceableTileTypeDtos(cardRegistry, settings.DevelopmentMode),
 		InitPhase:          initPhaseDto,
 		Spectators:         toSpectatorDtos(g),
 		ChatMessages:       toChatMessageDtos(g),
@@ -252,8 +252,8 @@ func toChatMessageDtos(g *game.Game) []ChatMessageDto {
 	return dtos
 }
 
-// ToPlaceableTileTypeDtos converts the board PlaceableTileTypes registry to DTOs
-func ToPlaceableTileTypeDtos() []PlaceableTileTypeDto {
+// ToPlaceableTileTypeDtos includes card presets only for development player views.
+func ToPlaceableTileTypeDtos(cardRegistry gamecards.CardRegistry, includePresets bool) []PlaceableTileTypeDto {
 	dtos := make([]PlaceableTileTypeDto, len(board.PlaceableTileTypes))
 	for i, pt := range board.PlaceableTileTypes {
 		dtos[i] = PlaceableTileTypeDto{
@@ -262,6 +262,14 @@ func ToPlaceableTileTypeDtos() []PlaceableTileTypeDto {
 			Group: pt.Group,
 		}
 	}
+	if includePresets && cardRegistry != nil {
+		for _, card := range cardRegistry.GetAll() {
+			if card.Style != nil && card.Style.Tiles["city"] != nil {
+				dtos = append(dtos, PlaceableTileTypeDto{Type: "city", Label: card.Name, Group: "City presets", CardID: card.ID})
+			}
+		}
+	}
+
 	return dtos
 }
 
@@ -791,17 +799,18 @@ func mapColonyStates(g *game.Game, colonyRegistry colony.ColonyRegistry, cardReg
 			buildErrors = append(buildErrors, reason)
 		}
 		dtos = append(dtos, ColonyDto{
-			Active:         state.AwaitingResource == "",
-			ID:             def.ID,
-			Name:           def.Name,
-			Location:       def.Location,
-			Steps:          steps,
-			ColonyBonus:    colonyBonus,
-			Colonies:       colonySlots,
-			MarkerPosition: state.MarkerPosition,
-			PlayerColonies: playerColonies,
-			TradedThisGen:  state.TradedThisGen,
-			TraderID:       state.TraderID,
+			Active:          state.AwaitingResource == "",
+			ID:              def.ID,
+			Name:            def.Name,
+			Location:        def.Location,
+			DestinationBody: colony.DestinationBody(def.Location),
+			Steps:           steps,
+			ColonyBonus:     colonyBonus,
+			Colonies:        colonySlots,
+			MarkerPosition:  state.MarkerPosition,
+			PlayerColonies:  playerColonies,
+			TradedThisGen:   state.TradedThisGen,
+			TraderID:        state.TraderID,
 			Style: StyleDto{
 				Color: def.Style.Color,
 				Icon:  def.Style.Icon,

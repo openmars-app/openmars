@@ -3,7 +3,7 @@ use bevy::prelude::*;
 use openmars_scene::SceneSnapshot;
 
 #[derive(Resource, Default)]
-pub struct SceneState(pub Option<SceneSnapshot>);
+pub struct SceneState(pub Option<std::sync::Arc<SceneSnapshot>>);
 
 /// Local browser accessibility preference, independent of authoritative DTOs.
 #[derive(Resource, Default)]

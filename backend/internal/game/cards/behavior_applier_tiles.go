@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"strings"
 
 	"openmars/internal/game/shared"
 )
@@ -14,6 +15,10 @@ func (a *BehaviorApplier) applyTilePlacementOutput(ctx context.Context, o *share
 	}
 	if a.player == nil {
 		return fmt.Errorf("cannot apply tile placement: no player context")
+	}
+
+	if amount <= 0 {
+		return nil
 	}
 
 	rt := o.ResourceType
@@ -27,7 +32,7 @@ func (a *BehaviorApplier) applyTilePlacementOutput(ctx context.Context, o *share
 		for i := range tileTypes {
 			tileTypes[i] = "land-claim"
 		}
-		if err := a.game.AppendToPendingTileSelectionQueue(ctx, a.player.ID(), tileTypes, a.source, a.sourceCardID, o.TileRestrictions.Clone()); err != nil {
+		if err := a.game.AppendToPendingTileSelectionQueue(ctx, a.player.ID(), tileTypes, a.source, a.sourceCardID, o.TileRestrictions.Clone(), a.tileAppearance("land-claim")); err != nil {
 			return fmt.Errorf("failed to append land claim to pending tile selection queue: %w", err)
 		}
 		log.Debug("Added land claim tile selection to queue", slog.Int("count", amount))
@@ -44,7 +49,7 @@ func (a *BehaviorApplier) applyTilePlacementOutput(ctx context.Context, o *share
 			tileTypes[i] = o.TileType
 		}
 		restrictions := o.TileRestrictions.Clone()
-		if err := a.game.AppendToPendingTileSelectionQueue(ctx, a.player.ID(), tileTypes, a.source, a.sourceCardID, restrictions); err != nil {
+		if err := a.game.AppendToPendingTileSelectionQueue(ctx, a.player.ID(), tileTypes, a.source, a.sourceCardID, restrictions, a.tileAppearance(tileTypes[0])); err != nil {
 			return fmt.Errorf("failed to append to pending tile selection queue: %w", err)
 		}
 		log.Debug("Added special tile placements to queue",
@@ -83,7 +88,7 @@ func (a *BehaviorApplier) applyTilePlacementOutput(ctx context.Context, o *share
 		}
 	}
 
-	if err := a.game.AppendToPendingTileSelectionQueue(ctx, a.player.ID(), tileTypes, a.source, a.sourceCardID, restrictions); err != nil {
+	if err := a.game.AppendToPendingTileSelectionQueue(ctx, a.player.ID(), tileTypes, a.source, a.sourceCardID, restrictions, a.tileAppearance(tileTypes[0])); err != nil {
 		return fmt.Errorf("failed to append to pending tile selection queue: %w", err)
 	}
 	log.Debug("Added tile placements to queue",
@@ -99,13 +104,17 @@ func (a *BehaviorApplier) applyTileModificationOutput(ctx context.Context, o *sh
 		return fmt.Errorf("cannot apply tile modification: no player context")
 	}
 
+	if amount <= 0 {
+		return nil
+	}
+
 	switch o.ResourceType {
 	case shared.ResourceTileDestruction:
 		tileTypes := make([]string, amount)
 		for i := range tileTypes {
 			tileTypes[i] = "tile-destruction"
 		}
-		if err := a.game.AppendToPendingTileSelectionQueue(ctx, a.player.ID(), tileTypes, a.source, a.sourceCardID, nil); err != nil {
+		if err := a.game.AppendToPendingTileSelectionQueue(ctx, a.player.ID(), tileTypes, a.source, a.sourceCardID, nil, a.tileAppearance(tileTypes[0])); err != nil {
 			return fmt.Errorf("failed to append tile destruction to queue: %w", err)
 		}
 		log.Debug("Added tile destruction selection to queue")
@@ -115,10 +124,22 @@ func (a *BehaviorApplier) applyTileModificationOutput(ctx context.Context, o *sh
 		for i := range tileTypes {
 			tileTypes[i] = "tile-replacement:" + o.TileType
 		}
-		if err := a.game.AppendToPendingTileSelectionQueue(ctx, a.player.ID(), tileTypes, a.source, a.sourceCardID, nil); err != nil {
+		if err := a.game.AppendToPendingTileSelectionQueue(ctx, a.player.ID(), tileTypes, a.source, a.sourceCardID, nil, a.tileAppearance(tileTypes[0])); err != nil {
 			return fmt.Errorf("failed to append tile replacement to queue: %w", err)
 		}
 		log.Debug("Added tile replacement selection to queue", slog.String("replacement_tile", o.TileType))
 	}
 	return nil
+}
+
+func (a *BehaviorApplier) tileAppearance(tileType string) *shared.TileAppearanceRequest {
+	tileType = strings.TrimPrefix(tileType, "tile-replacement:")
+	if a.cardRegistry != nil && a.sourceCardID != "" {
+		if card, err := a.cardRegistry.GetByID(a.sourceCardID); err == nil && card.Style != nil {
+			if request := card.Style.Tiles[tileType]; request != nil {
+				return request.Clone()
+			}
+		}
+	}
+	return shared.DefaultTileAppearance(tileType)
 }

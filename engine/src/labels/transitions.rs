@@ -50,7 +50,13 @@ impl Captions {
         let transition = self.0.get(&tile.id);
         let has_structure = transition.is_none()
             && (tile.occupant.as_deref() == Some("city-tile")
-                || tile.visual.as_ref().is_some_and(|v| v.structure.is_some()));
+                || tile.visual.as_ref().is_some_and(|v| {
+                    matches!(
+                        v.request.kind,
+                        openmars_scene::tile_appearance::TileKind::Settlement
+                            | openmars_scene::tile_appearance::TileKind::Site
+                    )
+                }));
         let mut content = Content::new(
             tile,
             has_structure,

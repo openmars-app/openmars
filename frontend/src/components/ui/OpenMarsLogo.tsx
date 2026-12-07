@@ -9,6 +9,7 @@ export default function OpenMarsLogo({ surface }: LogoProps) {
     <span
       role="img"
       aria-label="Open Mars"
+      data-signal-fault={surface === "menu" ? "" : undefined}
       className="inline-flex w-full max-w-[520px] flex-col items-center justify-center text-[#eaf1f7] compact:max-w-[340px]"
     >
       <FrontierLogo surface={surface} />

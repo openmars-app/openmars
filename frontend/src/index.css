@@ -1382,6 +1382,11 @@ code {
     }
   }
 }
+:root.signal-fault [data-engine-canvas],
+:root.signal-fault [data-signal-fault] {
+  filter: url("#signal-fault");
+}
+
 @keyframes menu-enter {
   from {
     opacity: 0;

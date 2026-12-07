@@ -22,12 +22,7 @@ const POOL_BYTES: u64 = 256 * 1024 * 1024;
 const MAX_POLL: usize = 1024;
 const CELLS: usize = FIELD_SIZE * FIELD_SIZE;
 const PATCH_BASE_BYTES: u64 = (CELLS * 40 + 512) as u64;
-// One admitted scatter output plus its shrink-to-fit replacement can overlap.
-// Published patches retain only their actual vector capacity in the same pool.
-const PATCH_BYTES: u64 = PATCH_BASE_BYTES
-    + (2 * vegetation::MAX_PLANTS_PER_PATCH * std::mem::size_of::<vegetation::LandscapePlant>()
-        + std::mem::size_of::<vegetation::PlantScatter>()
-        + 4096) as u64;
+const PATCH_BYTES: u64 = PATCH_BASE_BYTES;
 struct Pool {
     used: AtomicU64,
     limit: u64,
@@ -78,7 +73,6 @@ pub struct LandscapePatch {
     materials: Vec<u8>,
     detail: Vec<u8>,
     water: bool,
-    plants: Vec<vegetation::LandscapePlant>,
     bare: Option<Arc<[f64]>>,
     contact: std::sync::OnceLock<TerrainPatch>,
     packed: std::sync::OnceLock<Arc<super::upload::PackedField>>,
@@ -116,9 +110,6 @@ impl LandscapePatch {
             .get_or_init(|| Arc::new(super::upload::PackedField::from_patch(self)))
             .clone()
     }
-    pub fn plants(&self) -> &[vegetation::LandscapePlant] {
-        &self.plants
-    }
 }
 struct SampleView {
     body: BodyId,
@@ -152,7 +143,7 @@ pub struct LandscapeSnapshot {
     _allocation: Allocation,
 }
 impl LandscapeSnapshot {
-    /// The exact immutable layouts used by the published terrain and scatter.
+    /// The exact semantic sources used by the published terrain.
     pub fn sources(&self) -> &[LandscapeSource] {
         &self.sources
     }
@@ -180,6 +171,48 @@ impl LandscapeSnapshot {
     }
     pub fn height_shore(&self, p: BoardPoint) -> Result<[f32; 2], TerrainError> {
         self.sampler.field.height_shore(p)
+    }
+    /// Coverage of the rendered landscape overlay, matching ground.wesl. Where
+    /// this is zero the visible surface is the relief globe, not this field.
+    pub fn surface_coverage(&self, p: BoardPoint) -> Result<f64, TerrainError> {
+        if !p.x.is_finite() || !p.y.is_finite() {
+            return Err(TerrainError::NonFinite);
+        }
+        if p.x.abs() > 1e6 || p.y.abs() > 1e6 {
+            return Err(TerrainError::OutsideDomain);
+        }
+        let key = [
+            (p.x / PATCH_SIZE).floor() as i32,
+            (p.y / PATCH_SIZE).floor() as i32,
+        ];
+        let Some(patch) = self.patches.get(&key) else {
+            return Ok(0.);
+        };
+        let x = (p.x - f64::from(key[0]) * PATCH_SIZE) / FIELD_STEP + FIELD_BORDER as f64;
+        let y = (p.y - f64::from(key[1]) * PATCH_SIZE) / FIELD_STEP + FIELD_BORDER as f64;
+        let ix = (x.floor() as usize).min(FIELD_SIZE - 2);
+        let iy = (y.floor() as usize).min(FIELD_SIZE - 2);
+        let (tx, ty) = (x - ix as f64, y - iy as f64);
+        let sample = |channel: usize, material: bool| {
+            let at = |dx, dy| {
+                let index = ((iy + dy) * FIELD_SIZE + ix + dx) * 4 + channel;
+                if material {
+                    f64::from(patch.materials[index]) / 255.
+                } else {
+                    f64::from(crate::geometry::terrain::half(patch.terrain[index]))
+                }
+            };
+            let a = at(0, 0) * (1. - tx) + at(1, 0) * tx;
+            let b = at(0, 1) * (1. - tx) + at(1, 1) * tx;
+            a * (1. - ty) + b * ty
+        };
+        let coverage = sample(2, false).clamp(0., 1.);
+        let growth =
+            coverage + (1. - (1. - coverage).powf(2.2) - coverage) * smooth(0.2, 0.7, coverage);
+        let ground = (sample(3, false) + growth).clamp(0., 1.);
+        let bank_width = 0.075 - 0.025 * (sample(1, true) + sample(2, true)).clamp(0., 1.);
+        let visible = ground.max(1. - smooth(bank_width, bank_width + 0.012, sample(1, false)));
+        Ok(smooth(0.001, 0.02, visible))
     }
     /// Prepared canonical lattice values; no projection or relief lookup occurs
     /// while packing an old bare side of a live update.
@@ -224,7 +257,6 @@ struct BasisGrid {
 struct ActivePatch {
     basis: Option<Arc<BasisGrid>>,
     basis_work: Option<BasisGrid>,
-    scatter: Option<vegetation::PlantScatter>,
     sampler: Arc<LandscapeSampler>,
     visible: bool,
     cells: usize,
@@ -247,7 +279,6 @@ struct Request {
 pub struct PreparationWork {
     pub field_samples: usize,
     pub noise_samples: usize,
-    pub scatter_checks: usize,
     pub reused_patches: usize,
 }
 pub struct LandscapeBuilder {
@@ -376,17 +407,8 @@ impl LandscapeBuilder {
             identity.update(hash);
         }
         let identity = identity.finalize().into();
-        let source_bytes = input
-            .sources
-            .iter()
-            .filter_map(|s| s.layout.as_ref())
-            .try_fold(0usize, |bytes, layout| {
-                bytes.checked_add(layout.layout().storage_bytes())
-            })
-            .ok_or(TerrainError::ResourceLimit)?;
         let allocation = self.pool.allocate(
-            (source_bytes
-                + input.sources.capacity() * std::mem::size_of::<LandscapeSource>()
+            (input.sources.capacity() * std::mem::size_of::<LandscapeSource>()
                 + input.sources.len() * 2048
                 + 65536) as u64,
         )?;
@@ -475,7 +497,6 @@ impl LandscapeBuilder {
                     materials: vec![0; CELLS * 4],
                     detail: vec![0; CELLS * 4],
                     water: false,
-                    plants: Vec::new(),
                     bare: None,
                     contact: std::sync::OnceLock::new(),
                     packed: std::sync::OnceLock::new(),
@@ -494,7 +515,6 @@ impl LandscapeBuilder {
                             _allocation: allocation,
                         })
                     },
-                    scatter: None,
                     patch,
                     sampler: Arc::new(sampler),
                     visible: false,
@@ -553,36 +573,13 @@ impl LandscapeBuilder {
                 request.done += 1;
                 spent += 1;
             }
-            if current.cells == CELLS && current.visible {
-                if current.scatter.is_none() {
-                    current.patch.plants = Vec::with_capacity(vegetation::MAX_PLANTS_PER_PATCH);
-                    current.scatter =
-                        Some(vegetation::PlantScatter::new(current.sampler.clone(), key)?);
-                }
-                let scatter = current.scatter.as_mut().expect("admitted scatter");
-                if spent < budget {
-                    let checks = scatter.step(&mut current.patch.plants, budget - spent)?;
-                    self.work.scatter_checks += checks;
-                    spent += checks;
-                }
-                if !scatter.complete() {
-                    continue;
-                }
-            }
             if current.cells == CELLS {
                 let mut current = request.current.take().expect("complete current patch");
                 if let Some(basis) = current.basis_work.take() {
                     self.basis.insert(key, Arc::new(basis));
                 }
                 if current.visible {
-                    current.scatter = None;
-                    current.patch.plants.shrink_to_fit();
-                    current.patch._allocation.resize(
-                        PATCH_BASE_BYTES
-                            + (current.patch.plants.capacity()
-                                * std::mem::size_of::<vegetation::LandscapePlant>())
-                                as u64,
-                    )?;
+                    current.patch._allocation.resize(PATCH_BASE_BYTES)?;
                     let patch = Arc::new(current.patch);
                     request.patches.insert(key, patch.clone());
                     self.cache.insert(key, patch);
@@ -697,10 +694,10 @@ mod tests {
             73,
             None,
             vec![LandscapeSource {
+                protected: None,
                 coordinate: [0, 0, 0],
                 kind,
                 seed: 3,
-                layout: None,
             }],
         )
         .unwrap()
@@ -710,6 +707,52 @@ mod tests {
             assert!(b.step(NonZeroUsize::new(1024).unwrap()).unwrap() <= 1024)
         }
         b.take_ready().unwrap()
+    }
+    #[test]
+    fn placement_height_agrees_with_published_terrain() {
+        let input = input(1, LandscapeKind::Greenery);
+        let sampler = LandscapeSampler::new(input.clone());
+        let mut builder = builder();
+        builder.begin(input).unwrap();
+        let snapshot = complete(&mut builder);
+        for x in [-0.109, -0.02, 0., 0.079, 0.135] {
+            for y in [-0.145, -0.013, 0.028, 0.142] {
+                let point = BoardPoint { x, y };
+                assert_eq!(
+                    sampler.placement_height(point).unwrap(),
+                    f64::from(snapshot.height_shore(point).unwrap()[0]),
+                    "{point:?}"
+                );
+            }
+        }
+    }
+    #[test]
+    fn visible_surface_coverage_distinguishes_bare_sites_from_landscape_overlays() {
+        for (kind, expected) in [
+            (LandscapeKind::Excluded, 0.),
+            (LandscapeKind::Greenery, 1.),
+            (LandscapeKind::Settlement, 1.),
+            (LandscapeKind::Ocean, 1.),
+        ] {
+            let mut b = builder();
+            b.begin(input(1, kind)).unwrap();
+            let snapshot = complete(&mut b);
+            let center = snapshot.projection().hex_center(AxialPoint { q: 0, r: 0 });
+            assert!(
+                (snapshot.surface_coverage(center).unwrap() - expected).abs() < 1e-6,
+                "{kind:?}"
+            );
+            assert_eq!(
+                snapshot
+                    .surface_coverage(BoardPoint { x: 8., y: 8. })
+                    .unwrap(),
+                0.
+            );
+            assert_eq!(
+                snapshot.surface_coverage(BoardPoint { x: f64::NAN, y: 0. }),
+                Err(TerrainError::NonFinite)
+            );
+        }
     }
     #[test]
     fn preparation_has_exact_seams_atomic_readiness_cancellation_and_retained_budget() {
@@ -756,31 +799,6 @@ mod tests {
         assert_eq!(pool.used.load(Ordering::Relaxed), 0);
     }
     #[test]
-    fn published_layouts_keep_their_pool_charge_after_builder_and_cache_drop() {
-        let layout =
-            crate::structure::layout::generate(19, &Default::default(), "Published city").unwrap();
-        let bytes = layout.layout().storage_bytes() as u64;
-        let mut source = input(1, LandscapeKind::Structure);
-        source.sources[0].layout = Some(layout.clone());
-        let mut b = builder();
-        let pool = b.pool.clone();
-        b.begin(source).unwrap();
-        assert!(b.reserved_bytes() >= bytes);
-        let snapshot = complete(&mut b);
-        assert_eq!(snapshot.sources()[0].layout.as_ref().unwrap(), &layout);
-        assert!(snapshot._sources_allocation.bytes >= bytes);
-        drop(layout);
-        b.clear_cache();
-        drop(b);
-        assert!(pool.used.load(Ordering::Relaxed) >= bytes);
-        assert_eq!(
-            snapshot.sources()[0].layout.as_ref().unwrap().layout().name,
-            "Published city"
-        );
-        drop(snapshot);
-        assert_eq!(pool.used.load(Ordering::Relaxed), 0);
-    }
-    #[test]
     fn admission_failure_releases_work_and_never_publishes_partial_fields() {
         let mut b = LandscapeBuilder::with_byte_limit(128 * 1024).unwrap();
         b.begin(input(1, LandscapeKind::Ocean)).unwrap();
@@ -815,10 +833,10 @@ mod tests {
         .into_iter()
         .enumerate()
         .map(|(index, (coordinate, kind))| LandscapeSource {
+            protected: None,
             coordinate,
             kind,
             seed: index as u32 + 37,
-            layout: None,
         })
         .collect();
         let input = LandscapeInput::new(
@@ -835,11 +853,6 @@ mod tests {
         let snapshot = complete(&mut preparation);
         assert!(snapshot.patches().count() > 1);
         assert!(snapshot.patches().any(|p| p.water));
-        assert!(snapshot.patches().any(|p| !p.plants().is_empty()));
-        let mut plant_ids = BTreeSet::new();
-        for plant in snapshot.patches().flat_map(|p| p.plants()) {
-            assert!(plant_ids.insert(plant.id));
-        }
         // Completion constructs the real immutable TerrainField, including its
         // exact horizontal, vertical and corner seam checks. No tolerance or
         // duplicate-border filtering can hide mismatched neighbouring texels.
@@ -915,10 +928,10 @@ mod tests {
     #[test]
     fn local_edits_match_full_rebuild_including_lake_triangles_and_removals() {
         let source = |q, r, kind| LandscapeSource {
+            protected: None,
             coordinate: [q, r, -q - r],
             kind,
             seed: 17,
-            layout: None,
         };
         let mut sources = vec![
             source(-4, 0, LandscapeKind::Greenery),
@@ -948,24 +961,14 @@ mod tests {
             source(1, -1, LandscapeKind::Excluded),
             source(0, 0, LandscapeKind::Greenery),
             source(1, -1, LandscapeKind::SpecialGreenery),
-            source(-1, 0, LandscapeKind::Volcano),
+            source(-1, 0, LandscapeKind::Excluded),
+            source(0, 0, LandscapeKind::Settlement),
             LandscapeSource {
-                layout: Some(
-                    crate::structure::layout::generate(17, &Default::default(), "City").unwrap(),
-                ),
-                ..source(0, 0, LandscapeKind::Structure)
+                ..source(1, 0, LandscapeKind::Settlement)
             },
             LandscapeSource {
-                layout: Some(
-                    crate::structure::layout::generate(31, &Default::default(), "City").unwrap(),
-                ),
-                ..source(1, 0, LandscapeKind::Structure)
-            },
-            LandscapeSource {
-                layout: Some(
-                    crate::structure::layout::generate(71, &Default::default(), "Capital").unwrap(),
-                ),
-                ..source(0, 0, LandscapeKind::Structure)
+                seed: 71,
+                ..source(0, 0, LandscapeKind::Settlement)
             },
         ]
         .into_iter()
@@ -988,7 +991,6 @@ mod tests {
                 assert_eq!(patch.terrain, full.terrain, "height/shore {key:?}");
                 assert_eq!(patch.materials, full.materials, "materials {key:?}");
                 assert_eq!(patch.detail, full.detail, "detail {key:?}");
-                assert_eq!(patch.plants, full.plants, "scatter {key:?}");
                 reused += usize::from(
                     initial
                         .patches
@@ -1007,7 +1009,6 @@ mod tests {
         let expected = complete(&mut reference);
         for (key, patch) in &actual.patches {
             assert_eq!(patch.terrain, expected.patches[key].terrain);
-            assert_eq!(patch.plants, expected.patches[key].plants);
         }
         assert!(reused > 0, "distant unchanged patches must retain identity");
     }

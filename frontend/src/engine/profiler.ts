@@ -190,15 +190,24 @@ export class EngineProfiler {
   workerCapture() {
     return this.active ? this.workerEpoch : -1;
   }
-  worker(capture: number, started: number, duration: number, args: TraceArgs) {
+  worker(
+    kind: "terrain" | "layout",
+    capture: number,
+    started: number,
+    duration: number,
+    args: TraceArgs,
+  ) {
     if (!this.active || capture !== this.workerEpoch) return;
-    this.recorder.complete({
-      name: "terrain.worker.generate",
-      cat: "worker.cpu",
-      ts: (started - performance.timeOrigin) * 1000,
-      dur: duration * 1000,
-      args,
-    });
+    this.recorder.complete(
+      {
+        name: `${kind}.worker.generate`,
+        cat: "worker.cpu",
+        ts: (started - performance.timeOrigin) * 1000,
+        dur: duration * 1000,
+        args,
+      },
+      kind === "terrain" ? 4 : 5,
+    );
   }
   span(name: string, args?: TraceArgs, category?: string) {
     return this.recorder.span(name, args, category);

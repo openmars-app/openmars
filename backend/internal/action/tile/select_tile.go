@@ -182,7 +182,7 @@ func (a *SelectTileAction) Execute(ctx context.Context, gameID string, playerID 
 		}
 
 		occupant := a.createTileOccupant(g, replacementTileType, pendingTileSelection.SourceCardID)
-		if err := g.Board().UpdateTileOccupancy(ctx, *coords, occupant, playerID); err != nil {
+		if err := g.Board().UpdateTileOccupancy(ctx, *coords, occupant, playerID, a.placementAppearance(g, strings.TrimPrefix(tileType, "tile-replacement:"), pendingTileSelection.SourceCardID, pendingTileSelection.Appearance)); err != nil {
 			log.Warn("Failed to place replacement tile", slog.Any("error", err))
 			return nil, fmt.Errorf("failed to place replacement tile: %w", err)
 		}
@@ -274,7 +274,7 @@ func (a *SelectTileAction) Execute(ctx context.Context, gameID string, playerID 
 
 	// Handle land claims differently - they reserve a tile instead of placing an occupant
 	if tileType == "land-claim" {
-		if err := g.Board().ReserveTile(ctx, *coords, playerID); err != nil {
+		if err := g.Board().ReserveTile(ctx, *coords, playerID, a.placementAppearance(g, "land-claim", pendingTileSelection.SourceCardID, pendingTileSelection.Appearance)); err != nil {
 			log.Warn("Failed to reserve tile", slog.Any("error", err))
 			return nil, fmt.Errorf("failed to reserve tile: %w", err)
 		}
@@ -318,7 +318,7 @@ func (a *SelectTileAction) Execute(ctx context.Context, gameID string, playerID 
 	}
 
 	occupant := a.createTileOccupant(g, tileType, pendingTileSelection.SourceCardID)
-	if err := g.Board().UpdateTileOccupancy(ctx, *coords, occupant, playerID); err != nil {
+	if err := g.Board().UpdateTileOccupancy(ctx, *coords, occupant, playerID, a.placementAppearance(g, strings.TrimPrefix(tileType, "tile-replacement:"), pendingTileSelection.SourceCardID, pendingTileSelection.Appearance)); err != nil {
 		log.Warn("Failed to place tile", slog.Any("error", err))
 		return nil, fmt.Errorf("failed to place tile: %w", err)
 	}
@@ -651,23 +651,28 @@ func (a *SelectTileAction) createTileOccupant(g *game.Game, tileType, sourceCard
 		return occupant
 	}
 	if sourceCardID == "" {
-		if occupant.Type != shared.ResourceCityTile {
-			if card := cards.UniqueStructureCard(registry, tileType); card != nil {
-				occupant.DisplayName = card.Name
-				occupant.Visual = &shared.TileVisual{Structure: card.Style.Tile.Clone()}
-			}
-		}
 		return occupant
 	}
 	card, err := registry.GetByID(sourceCardID)
 	if err != nil {
 		return occupant
 	}
-	if occupant.Type == shared.ResourceCityTile || (card.Style != nil && card.Style.Tile != nil) {
+	if occupant.Type == shared.ResourceCityTile || card.Style != nil {
 		occupant.DisplayName = card.Name
 	}
-	if card.Style != nil && card.Style.Tile != nil {
-		occupant.Visual = &shared.TileVisual{Structure: card.Style.Tile.Clone()}
-	}
 	return occupant
+}
+
+func (a *SelectTileAction) placementAppearance(g *game.Game, tileType, cardID string, pending *shared.TileAppearanceRequest) *shared.TileAppearanceRequest {
+	if pending != nil {
+		return pending.Clone()
+	}
+	if registry := a.CardRegistryForGame(g); registry != nil && cardID != "" {
+		if card, err := registry.GetByID(cardID); err == nil && card.Style != nil {
+			if request := card.Style.Tiles[tileType]; request != nil {
+				return request.Clone()
+			}
+		}
+	}
+	return shared.DefaultTileAppearance(tileType)
 }

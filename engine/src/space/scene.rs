@@ -5,10 +5,7 @@ use super::{
     material::{Mode, SpaceMaterial, Textures},
     phobos,
 };
-use crate::atmosphere::{
-    BodySpec,
-    standard::{HazeMaterial, SourceMaterials},
-};
+use crate::atmosphere::{BodySpec, standard::HazeMaterial};
 use bevy::{
     camera::{
         RenderTarget,
@@ -45,7 +42,7 @@ pub struct CelestialRuntime {
     sun_warm: u8,
     orbit_warm: u8,
     model: Option<Entity>,
-    model_materials: SourceMaterials,
+    model_materials: phobos::SourceMaterials,
     phobos_prepared: Option<phobos::Prepared>,
     shape: Option<phobos::Shape>,
     warm: Option<Handle<Image>>,
@@ -54,10 +51,50 @@ pub struct CelestialRuntime {
     focus: FocusTarget,
     ready: bool,
     seconds: f64,
+    detail_body: Option<BodyId>,
 }
 impl CelestialRuntime {
     pub fn ready(&self) -> bool {
         self.ready
+    }
+    fn bind_detail(&mut self, world: &mut World, loaded: Option<Handle<Image>>) {
+        let focused = crate::assets::focus(world);
+        let desired = match (focused, loaded.as_ref()) {
+            (FocusTarget::Body(b), Some(_)) if self.bodies.contains_key(&b) => Some(b),
+            _ => None,
+        };
+        if desired == self.detail_body {
+            return;
+        }
+        for (body, texture) in self
+            .detail_body
+            .and_then(|b| {
+                crate::assets::texture(
+                    world,
+                    &format!("textures/planets/{}/overview", b.location()),
+                )
+                .map(|t| (b, t))
+            })
+            .into_iter()
+            .chain(desired.zip(loaded))
+        {
+            let Some(material) = self
+                .bodies
+                .get(&body)
+                .and_then(|b| b.surface)
+                .and_then(|e| world.get::<MeshMaterial3d<HazeMaterial>>(e))
+                .map(|m| m.id())
+            else {
+                continue;
+            };
+            if let Some(mut m) = world
+                .resource_mut::<Assets<HazeMaterial>>()
+                .get_mut(material)
+            {
+                m.base.base_color_texture = Some(texture);
+            }
+        }
+        self.detail_body = desired;
     }
     pub fn marker_centers(&self) -> Vec<(BodyId, Vec3)> {
         if !self.ready || self.focus != FocusTarget::SolarSystem {
@@ -168,7 +205,12 @@ impl CelestialRuntime {
                 );
                 continue;
             }
-            let name = format!("textures/planets/{}/surface", cfg.texture);
+            let level = if openmars_scene::assets::focused_surface(id).is_some() {
+                "overview"
+            } else {
+                "surface"
+            };
+            let name = format!("textures/planets/{}/{level}", cfg.texture);
             let Some(texture) = crate::assets::texture(world, &name) else {
                 continue;
             };
@@ -388,6 +430,7 @@ impl CelestialRuntime {
             }
             return Ok(());
         }
+        let previous_seconds = self.seconds;
         self.seconds = world
             .resource::<crate::terrain::surface::SurfaceRuntime>()
             .motion_step() as f64
@@ -402,6 +445,10 @@ impl CelestialRuntime {
                 body.grid_revision = revision;
                 body.grid_parts = parts;
                 body.warm = 0;
+                self.ready = false;
+            }
+            if self.ready && self.seconds == previous_seconds {
+                continue;
             }
             body.pose = config::in_mars_frame(config::body_pose(id, self.seconds)?, self.seconds)?;
             world.entity_mut(body.root).insert(
@@ -412,7 +459,7 @@ impl CelestialRuntime {
             if let Some((cloud, _)) = &body.cloud {
                 world.entity_mut(*cloud).insert(
                     Transform::from_scale(Vec3::splat(cfg.radius as f32 * 1.005))
-                        .with_rotation(Quat::from_rotation_y(self.seconds as f32 * 0.02)),
+                        .with_rotation(Quat::from_rotation_y(self.seconds as f32 * 0.004)),
                 );
             }
         }
@@ -429,8 +476,10 @@ impl CelestialRuntime {
                     .with_rotation(pose.rotation.as_quat()),
             );
         }
-        self.warm(world, uploaded, warm_allowed)?;
-        self.ready = self.bodies.len() == 11
+        if !self.ready {
+            self.warm(world, uploaded, warm_allowed)?;
+        }
+        self.ready = self.bodies.len() + 1 == BODIES.len()
             && self.shape.is_some()
             && self.bodies.values().all(|b| b.warm >= 2)
             && self.sun_warm >= 2
@@ -442,11 +491,7 @@ impl CelestialRuntime {
             view.focus = requested;
             view.yaw = home.theta as f32;
             view.pitch = (std::f64::consts::FRAC_PI_2 - home.phi) as f32;
-            view.distance = if requested == FocusTarget::default() {
-                6.8
-            } else {
-                home.radius as f32
-            };
+            view.distance = home.radius as f32;
             view.hovered = None;
         }
         let binding =
@@ -454,6 +499,18 @@ impl CelestialRuntime {
         world.resource_mut::<crate::world::WorldView>().binding =
             Transform::from_translation(binding.center.as_vec3())
                 .with_rotation(binding.rotation.as_quat());
+        if let Some(shape) = self.shape.as_mut() {
+            let body = &self.bodies[&BodyId::Phobos];
+            let eye = world.resource::<crate::world::WorldView>().eye().as_dvec3();
+            shape.glow.update(
+                body.pose.world_to_local(eye).as_vec3(),
+                shape.radius as f32,
+                config::config(BodyId::Phobos).atmosphere.thickness,
+                &shape.points,
+                &shape.hull,
+                world.resource_mut::<Assets<Mesh>>().as_mut(),
+            );
+        }
         let orbit_warming = self.warming == Some(self.bodies.len() + 1);
         for &entity in &self.orbits {
             let layers = if self.focus == FocusTarget::SolarSystem {
@@ -461,11 +518,14 @@ impl CelestialRuntime {
             } else {
                 RenderLayers::none()
             };
-            world.entity_mut(entity).insert(if orbit_warming {
+            let desired = if orbit_warming {
                 layers.with(2)
             } else {
                 layers
-            });
+            };
+            if world.get::<RenderLayers>(entity) != Some(&desired) {
+                world.entity_mut(entity).insert(desired);
+            }
         }
         Ok(())
     }
@@ -513,6 +573,21 @@ impl CelestialRuntime {
                     for &e in &batch.0 {
                         world.entity_mut(e).insert(RenderLayers::layer(0));
                     }
+                    // Grid vertices are projected in the shader. Celestial meshes
+                    // have ordinary local bounds and can now be culled normally.
+                    let geometry = self
+                        .bodies
+                        .values()
+                        .nth(index)
+                        .map(|body| &body.parts)
+                        .unwrap_or(if index == self.bodies.len() {
+                            &self.sun
+                        } else {
+                            &self.orbits
+                        });
+                    for &entity in geometry {
+                        world.entity_mut(entity).remove::<NoFrustumCulling>();
+                    }
                     if let Some(camera) = self.camera.take() {
                         world.despawn(camera);
                     }
@@ -536,7 +611,9 @@ impl CelestialRuntime {
                 .find(|(i, b)| Some(*i) != completed && !b.0.is_empty() && b.3 < 2)
         {
             for &e in &batch.0 {
-                world.entity_mut(e).insert(RenderLayers::layer(0).with(2));
+                world
+                    .entity_mut(e)
+                    .insert((RenderLayers::layer(0).with(2), NoFrustumCulling));
             }
             self.camera = Some(
                 world
@@ -654,11 +731,12 @@ pub fn prepare(app: &mut App, format: TextureFormat) -> Result<(), String> {
     let meshes = render.resource::<RenderAssets<RenderMesh>>();
     let materials = render.resource::<ErasedRenderAssets<PreparedMaterial>>();
     let images = render.resource::<RenderAssets<GpuImage>>();
-    if render
-        .resource::<PipelineCache>()
-        .waiting_pipelines()
-        .next()
-        .is_none()
+    if !world.resource::<CelestialRuntime>().ready
+        && render
+            .resource::<PipelineCache>()
+            .waiting_pipelines()
+            .next()
+            .is_none()
     {
         let r = world.resource::<CelestialRuntime>();
         for &e in r
@@ -705,12 +783,16 @@ pub fn prepare(app: &mut App, format: TextureFormat) -> Result<(), String> {
             }
         }
     }
+    let detail = crate::assets::detail_texture(world)
+        .filter(|h| images.get(h.id()).is_some())
+        .cloned();
     let allowed = crate::assets::board_ready(world);
     let mut r = app
         .world_mut()
         .remove_resource::<CelestialRuntime>()
         .unwrap();
     let result = r.update(app.world_mut(), format, &uploaded, allowed);
+    r.bind_detail(app.world_mut(), detail);
     app.world_mut().insert_resource(r);
     result?;
     super::focus::prepare(app.world_mut());

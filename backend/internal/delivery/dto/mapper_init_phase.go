@@ -79,8 +79,8 @@ func pendingSourceCardID(g *game.Game, playerID string) string {
 	if selection := g.GetPendingTileSelection(playerID); selection != nil && selection.SourceCardID != "" {
 		return selection.SourceCardID
 	}
-	if queue := g.GetPendingTileSelectionQueue(playerID); queue != nil && queue.SourceCardID != "" {
-		return queue.SourceCardID
+	if queue := g.GetPendingTileSelectionQueue(playerID); queue != nil && len(queue.Items) > 0 && queue.Items[0].SourceCardID != "" {
+		return queue.Items[0].SourceCardID
 	}
 	p, err := g.GetPlayer(playerID)
 	if err != nil {

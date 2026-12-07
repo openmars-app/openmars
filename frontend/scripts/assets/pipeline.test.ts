@@ -515,3 +515,78 @@ test("environment recipes build linear HDR maps, cache their policy and prune re
   await fs.writeFile(path.join(root, "assets/profiles.json"), JSON.stringify(profiles));
   await expect(loadCatalog(root)).rejects.toThrow("Invalid environment profile");
 });
+
+test("shared model resources survive warm builds and retire only after their final consumer", async () => {
+  const root = await fixture();
+  const document = new Document();
+  const buffer = document.createBuffer();
+  const position = document
+    .createAccessor()
+    .setType("VEC3")
+    .setArray(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]))
+    .setBuffer(buffer);
+  const texture = document
+    .createTexture()
+    .setImage(
+      await sharp({ create: { width: 4, height: 4, channels: 3, background: "red" } })
+        .png()
+        .toBuffer(),
+    )
+    .setMimeType("image/png");
+  const material = document.createMaterial("paint").setBaseColorTexture(texture);
+  document
+    .createScene()
+    .addChild(
+      document
+        .createNode("building")
+        .setMesh(
+          document
+            .createMesh()
+            .addPrimitive(
+              document.createPrimitive().setAttribute("POSITION", position).setMaterial(material),
+            ),
+        ),
+    );
+  const io = new NodeIO();
+  await fs.writeFile(path.join(root, "assets/original/kit.glb"), await io.writeBinary(document));
+  const entry = (id: string) => ({ id, source: "kit.glb", profile: "kit" });
+  const catalog = async (ids: string[]) =>
+    fs.writeFile(
+      path.join(root, "assets/catalog.json"),
+      JSON.stringify({ version: 1, assets: ids.map(entry) }),
+    );
+  await fs.writeFile(
+    path.join(root, "assets/profiles.json"),
+    JSON.stringify({ kit: { gltf: { maxTextureSize: 4, sharedMaterials: true } } }),
+  );
+  await catalog(["models/first", "models/second"]);
+  await buildAssets(root);
+  const initial = await state(root);
+  expect(initial.entries["models/first"].resources).toEqual(
+    initial.entries["models/second"].resources,
+  );
+  const resources = Object.values(initial.entries["models/first"].resources) as Array<{
+    variants: Variant[];
+  }>;
+  expect(resources).toHaveLength(2);
+  expect((await buildAssets(root)).built).toBe(0);
+  await buildAssets(root, true);
+  await catalog(["models/second"]);
+  await buildAssets(root);
+  for (const resource of resources)
+    expect(await fs.exists(path.join(root, "frontend/public", resource.variants[0].url))).toBe(
+      true,
+    );
+  const registry = await fs.readFile(
+    path.join(root, "frontend/src/assets/generated/registry.ts"),
+    "utf8",
+  );
+  expect(registry).toContain("materials/kit/");
+  expect(registry).not.toContain("models/first");
+  await catalog([]);
+  await buildAssets(root);
+  for (const resource of resources)
+    expect(await fs.exists(path.join(root, "frontend/public", resource.variants[0].url))).toBe(
+      false,
+    );
+});

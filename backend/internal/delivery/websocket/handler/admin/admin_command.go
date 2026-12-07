@@ -258,7 +258,7 @@ func (h *AdminCommandHandler) handleStartTileSelection(ctx context.Context, game
 	if cmd.PlayerID == "" || cmd.TileType == "" {
 		return errors.New("missing playerId or tileType")
 	}
-	return h.startTileSelectionAction.Execute(ctx, gameID, cmd.PlayerID, cmd.TileType)
+	return h.startTileSelectionAction.Execute(ctx, gameID, cmd.PlayerID, cmd.TileType, cmd.CardID)
 }
 
 func (h *AdminCommandHandler) handleSetTR(ctx context.Context, gameID string, payload any) error {

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import EngineCanvas from "./EngineCanvas";
+import { isGameSceneReady } from "./status";
 import { useEngineStore } from "@/stores/engineStore";
 import { Z_INDEX } from "@/constants/zIndex";
 import GameButton from "@/components/ui/buttons/GameButton";
@@ -19,12 +20,27 @@ import { audioService } from "@/services/audioService";
 import { describeTile } from "./tileInspection";
 import ClientSettings from "../components/ui/overlay/ClientSettings";
 import SolarLabels from "./SolarLabels";
-import StationMarker from "./StationMarker";
 import type { MenuPlacement, SceneEvent } from "./scene.generated";
 import { useEngineProfilerStore } from "../stores/engineProfilerStore";
 import { engineProfiler } from "./profiler";
 import { useGraphicsSettingsStore } from "../stores/graphicsSettingsStore";
 import { residentGraphicsKey } from "./graphics";
+
+function lastRendererFailure(): string | null {
+  try {
+    return sessionStorage.getItem("openmars.renderer.failure");
+  } catch {
+    return null;
+  }
+}
+function downloadRendererFailure(data: string) {
+  const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "openmars-renderer-failure.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 export default function EngineBackground({
   paused = false,
@@ -97,7 +113,14 @@ export default function EngineBackground({
     }
   }, [activeGame]);
   const onEvent = (event: SceneEvent) => {
-    routeSceneEvent(event, activeGame, {
+    if (
+      status.phase !== "ready" ||
+      (activeGame && !isGameSceneReady(status, activeGame.id, activeGame.settings.mapId)) ||
+      paused
+    ) {
+      return;
+    }
+    routeSceneEvent(event, scene, {
       focus: (body) => {
         void audioService.playTravelSound();
         useEngineStore.getState().setFocus({ type: "body", body });
@@ -134,6 +157,7 @@ export default function EngineBackground({
       },
     });
   };
+  const failureDetails = status.phase === "error" ? lastRendererFailure() : null;
   return (
     <>
       <ClientSettings />
@@ -161,10 +185,7 @@ export default function EngineBackground({
         )}
       </div>
       {activeGame && status.phase === "ready" && !paused && (
-        <>
-          <SolarLabels key={activeGame.id} gameId={activeGame.id} />
-          <StationMarker key={`station-${activeGame.id}`} gameId={activeGame.id} />
-        </>
+        <SolarLabels key={activeGame.id} gameId={activeGame.id} />
       )}
       {status.phase === "error" &&
         createPortal(
@@ -173,10 +194,17 @@ export default function EngineBackground({
             className="fixed inset-0 flex flex-col items-center justify-center gap-5 bg-black p-6 text-center text-white"
             style={{ zIndex: Z_INDEX.ENGINE_ERROR }}
           >
-            <h1 className="font-orbitron text-xl">Unable to start the renderer</h1>
+            <h1 className="font-orbitron text-xl">
+              {status.stage === "running" ? "The renderer stopped" : "Unable to start the renderer"}
+            </h1>
             <p className="max-w-lg">{status.message}</p>
             <div className="flex flex-wrap justify-center gap-3">
               <GameButton onClick={() => setAttempt((value) => value + 1)}>Try again</GameButton>
+              {failureDetails && (
+                <GameButton onClick={() => downloadRendererFailure(failureDetails)}>
+                  Download diagnostics
+                </GameButton>
+              )}
               {hasCapture && <GameButton onClick={downloadTrace}>Download trace</GameButton>}
             </div>
           </div>,

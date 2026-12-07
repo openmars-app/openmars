@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import CloseButton from "@/components/ui/buttons/CloseButton.tsx";
 import { Z_INDEX } from "@/constants/zIndex.ts";
+import { useBackDismiss } from "@/hooks/useBackDismiss.ts";
 import { useRenderPause } from "@/stores/renderPauseStore.ts";
 import { useUIOverlayStore } from "@/stores/uiOverlayStore.ts";
 import ServerList from "./ServerList.tsx";
@@ -30,6 +31,7 @@ export function ServerSelectorScreenView({
   onClose: () => void;
   children: ReactNode;
 }) {
+  useBackDismiss(onClose);
   return (
     <div
       className="fixed inset-0 overflow-y-auto bg-black text-white font-orbitron"

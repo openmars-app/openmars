@@ -399,13 +399,21 @@
     "id": "008",
     "name": "Capital",
     "style": {
-      "tile": {
-        "plan": "grid",
-        "perimeter": "low-wall",
-        "landmark": "hall",
-        "landscaping": "lush",
-        "entranceMin": 3,
-        "entranceMax": 3
+      "tiles": {
+        "city": {
+          "kind": "settlement",
+          "use": "residential",
+          "plan": "grid",
+          "density": "dense",
+          "heights": "low",
+          "connections": "paths",
+          "parts": [
+            {
+              "kind": "capital",
+              "count": 1
+            }
+          ]
+        }
       }
     },
     "type": "automated",
@@ -1014,15 +1022,24 @@
     "id": "017",
     "name": "Noctis City",
     "style": {
-      "tile": {
-        "plan": "clustered",
-        "connections": "skybridges",
-        "landscaping": "lush",
-        "entranceMin": 2,
-        "entranceMax": 3,
-        "details": [
-          "antennas"
-        ]
+      "tiles": {
+        "city": {
+          "kind": "settlement",
+          "use": "residential",
+          "plan": "clustered",
+          "connections": "skybridges",
+          "cover": "dome",
+          "landscaping": "lush",
+          "heights": "mixed",
+          "density": "dense",
+          "parts": [
+            {
+              "kind": "building",
+              "construction": "mixed",
+              "count": 18
+            }
+          ]
+        }
       }
     },
     "type": "automated",
@@ -1220,20 +1237,64 @@
     "id": "020",
     "name": "Research Outpost",
     "style": {
-      "tile": {
-        "plan": "clustered",
-        "density": "sparse",
-        "heights": "low",
-        "landmark": "observatory",
-        "connections": "enclosed",
-        "perimeter": "high-wall",
-        "landscaping": "parks",
-        "entranceMin": 2,
-        "entranceMax": 3,
-        "details": [
-          "antennas",
-          "dishes"
-        ]
+      "tiles": {
+        "city": {
+          "kind": "settlement",
+          "use": "research",
+          "plan": "clustered",
+          "density": "sparse",
+          "heights": "low",
+          "cover": "none",
+          "connections": "enclosed",
+          "perimeter": {
+            "kind": "wall",
+            "style": "pressure",
+            "entranceMin": 2,
+            "entranceMax": 3
+          },
+          "parts": [
+            {
+              "kind": "observatory",
+              "count": 1
+            },
+            {
+              "kind": "lab-module",
+              "count": 1
+            },
+            {
+              "kind": "uplink",
+              "count": 1
+            },
+            {
+              "kind": "solar",
+              "count": 2
+            },
+            {
+              "kind": "radar",
+              "count": 1
+            },
+            {
+              "kind": "dish",
+              "count": 1
+            },
+            {
+              "kind": "dish-array",
+              "count": 1
+            },
+            {
+              "kind": "radome",
+              "count": 1
+            },
+            {
+              "kind": "phased-array",
+              "count": 1
+            },
+            {
+              "kind": "mast",
+              "count": 1
+            }
+          ]
+        }
       }
     },
     "type": "active",
@@ -1352,19 +1413,14 @@
       }
     ],
     "style": {
-      "tile": {
-        "plan": "radial",
-        "cover": "dome",
-        "heights": "low",
-        "perimeter": "high-wall",
-        "connections": "enclosed",
-        "landscaping": "sparse",
-        "details": [
-          "antennas",
-          "dishes"
-        ],
-        "entranceMin": 2,
-        "entranceMax": 2
+      "tiles": {
+        "city": {
+          "kind": "settlement",
+          "use": "habitat",
+          "plan": "radial",
+          "cover": "dome",
+          "heights": "low"
+        }
       }
     },
     "gameModes": [
@@ -1799,15 +1855,14 @@
     "id": "029",
     "name": "Cupola City",
     "style": {
-      "tile": {
-        "plan": "radial",
-        "cover": "dome",
-        "heights": "low",
-        "perimeter": "high-wall",
-        "connections": "enclosed",
-        "landscaping": "sparse",
-        "entranceMin": 2,
-        "entranceMax": 2
+      "tiles": {
+        "city": {
+          "kind": "settlement",
+          "use": "habitat",
+          "plan": "radial",
+          "cover": "dome",
+          "heights": "low"
+        }
       }
     },
     "type": "automated",
@@ -2070,20 +2125,11 @@
     "id": "032",
     "name": "Underground City",
     "style": {
-      "tile": {
-        "exposure": "mostly-buried",
-        "ground": "recessed",
-        "cover": "flat-glass",
-        "density": "sparse",
-        "heights": "low",
-        "landscaping": "sparse",
-        "entranceMin": 2,
-        "entranceMax": 2,
-        "details": [
-          "vents",
-          "shafts",
-          "pipes"
-        ]
+      "tiles": {
+        "city": {
+          "kind": "site",
+          "site": "underground-city"
+        }
       }
     },
     "type": "automated",
@@ -2820,7 +2866,22 @@
     ],
     "gameModes": [
       "classic"
-    ]
+    ],
+    "style": {
+      "tiles": {
+        "natural-preserve": {
+          "kind": "nature",
+          "site": "preserve",
+          "cover": "none",
+          "perimeter": {
+            "kind": "wall",
+            "style": "rampart",
+            "entranceMin": 1,
+            "entranceMax": 1
+          }
+        }
+      }
+    }
   },
   {
     "id": "045",
@@ -4045,7 +4106,15 @@
     "gameModes": [
       "classic",
       "earth-withdrawal"
-    ]
+    ],
+    "style": {
+      "tiles": {
+        "mining": {
+          "kind": "site",
+          "site": "mine"
+        }
+      }
+    }
   },
   {
     "id": "065",
@@ -4120,7 +4189,15 @@
     ],
     "gameModes": [
       "classic"
-    ]
+    ],
+    "style": {
+      "tiles": {
+        "land-claim": {
+          "kind": "site",
+          "site": "land-claim"
+        }
+      }
+    }
   },
   {
     "id": "067",
@@ -4213,7 +4290,15 @@
     "gameModes": [
       "classic",
       "earth-withdrawal"
-    ]
+    ],
+    "style": {
+      "tiles": {
+        "mining": {
+          "kind": "site",
+          "site": "mine"
+        }
+      }
+    }
   },
   {
     "id": "068",
@@ -5384,17 +5469,23 @@
     "id": "085",
     "name": "Commercial District",
     "style": {
-      "tile": {
-        "plan": "grid",
-        "density": "dense",
-        "heights": "mixed",
-        "ground": "level",
-        "cover": "none",
-        "landmark": "globe",
-        "landscaping": "sparse",
-        "details": [
-          "accent-lights"
-        ]
+      "tiles": {
+        "commercial-district": {
+          "kind": "settlement",
+          "use": "commercial",
+          "plan": "grid",
+          "density": "dense",
+          "parts": [
+            {
+              "kind": "hall",
+              "count": 1
+            },
+            {
+              "kind": "globe",
+              "count": 1
+            }
+          ]
+        }
       }
     },
     "type": "automated",
@@ -6759,13 +6850,16 @@
     "id": "108",
     "name": "Open City",
     "style": {
-      "tile": {
-        "plan": "courtyard",
-        "heights": "low",
-        "landscaping": "lush",
-        "perimeter": "open",
-        "entranceMin": 3,
-        "entranceMax": 4
+      "tiles": {
+        "city": {
+          "kind": "settlement",
+          "use": "residential",
+          "plan": "courtyard",
+          "heights": "low",
+          "cover": "none",
+          "perimeter": {"kind": "fence", "style": "panel-wall", "entranceMin": 3, "entranceMax": 3, "entranceMode": "open"},
+          "landscaping": "lush"
+        }
       }
     },
     "type": "automated",
@@ -7566,15 +7660,36 @@
     "id": "120",
     "name": "Urbanized Area",
     "style": {
-      "tile": {
-        "plan": "grid",
-        "density": "dense",
-        "heights": "tall",
-        "lighting": "bright",
-        "connections": "skybridges",
-        "landscaping": "sparse",
-        "entranceMin": 2,
-        "entranceMax": 3
+      "tiles": {
+        "city": {
+          "kind": "settlement",
+          "use": "office",
+          "plan": "grid",
+          "density": "dense",
+          "heights": "tall",
+          "lighting": "bright",
+          "connections": "skybridges",
+          "parts": [
+            {
+              "kind": "building",
+              "use": "residential",
+              "construction": "whole",
+              "count": 2
+            },
+            {
+              "kind": "building",
+              "use": "research",
+              "construction": "whole",
+              "count": 2
+            },
+            {
+              "kind": "building",
+              "use": "office",
+              "construction": "mixed",
+              "count": 64
+            }
+          ]
+        }
       }
     },
     "type": "automated",
@@ -7752,19 +7867,63 @@
     "id": "123",
     "name": "Industrial Center",
     "style": {
-      "tile": {
-        "plan": "grid",
-        "density": "dense",
-        "heights": "low",
-        "ground": "level",
-        "cover": "none",
-        "landmark": "factory",
-        "landscaping": "sparse",
-        "details": [
-          "smokestacks",
-          "tanks",
-          "pipes"
-        ]
+      "tiles": {
+        "industrial-center": {
+          "kind": "settlement",
+          "use": "industrial",
+          "plan": "grid",
+          "density": "dense",
+          "connections": "paths",
+          "heights": "low",
+          "parts": [
+            {
+              "kind": "factory",
+              "count": 1
+            },
+            {
+              "kind": "hall",
+              "count": 6
+            },
+            {
+              "kind": "building",
+              "count": 4,
+              "use": "industrial",
+              "construction": "mixed"
+            },
+            {
+              "kind": "container",
+              "count": 2
+            },
+            {
+              "kind": "hvac",
+              "count": 2
+            },
+            {
+              "kind": "shaft",
+              "count": 1
+            },
+            {
+              "kind": "accent-light",
+              "count": 2
+            },
+            {
+              "kind": "smokestack",
+              "count": 2
+            },
+            {
+              "kind": "tank",
+              "count": 4
+            },
+            {
+              "kind": "pipe",
+              "count": 4
+            },
+            {
+              "kind": "ground-exhaust",
+              "count": 1
+            }
+          ]
+        }
       }
     },
     "type": "active",
@@ -8112,7 +8271,22 @@
     "gameModes": [
       "classic",
       "earth-withdrawal"
-    ]
+    ],
+    "style": {
+      "tiles": {
+        "ecological-zone": {
+          "kind": "nature",
+          "site": "ecological-zone",
+          "cover": "none",
+          "perimeter": {
+            "kind": "wall",
+            "style": "rampart",
+            "entranceMin": 1,
+            "entranceMax": 1
+          }
+        }
+      }
+    }
   },
   {
     "id": "129",
@@ -8878,7 +9052,15 @@
     "gameModes": [
       "classic",
       "earth-withdrawal"
-    ]
+    ],
+    "style": {
+      "tiles": {
+        "volcano": {
+          "kind": "site",
+          "site": "volcano"
+        }
+      }
+    }
   },
   {
     "id": "141",
@@ -8975,7 +9157,15 @@
     "gameModes": [
       "classic",
       "earth-withdrawal"
-    ]
+    ],
+    "style": {
+      "tiles": {
+        "mohole": {
+          "kind": "site",
+          "site": "mohole"
+        }
+      }
+    }
   },
   {
     "id": "143",
@@ -11218,20 +11408,29 @@
     "id": "182",
     "name": "Corporate Stronghold",
     "style": {
-      "tile": {
-        "plan": "grid",
-        "density": "dense",
-        "heights": "mixed",
-        "ground": "level",
-        "perimeter": "high-wall",
-        "cover": "none",
-        "landmark": "headquarters",
-        "landscaping": "sparse",
-        "entranceMin": 2,
-        "entranceMax": 2,
-        "details": [
-          "gatehouses"
-        ]
+      "tiles": {
+        "city": {
+          "kind": "settlement",
+          "use": "office",
+          "plan": "grid",
+          "perimeter": {
+            "kind": "wall",
+            "style": "armour",
+            "entranceMin": 2,
+            "entranceMax": 2
+          },
+          "parts": [
+            {
+              "kind": "headquarters",
+              "count": 1
+            },
+            {
+              "kind": "gatehouse",
+              "count": 2
+            }
+          ],
+          "density": "dense"
+        }
       }
     },
     "type": "automated",
@@ -12294,7 +12493,15 @@
     ],
     "gameModes": [
       "classic"
-    ]
+    ],
+    "style": {
+      "tiles": {
+        "restricted": {
+          "kind": "site",
+          "site": "restricted-area"
+        }
+      }
+    }
   },
   {
     "id": "200",
@@ -23436,20 +23643,11 @@
     "id": "P37",
     "name": "Lava Tube Settlement",
     "style": {
-      "tile": {
-        "plan": "grid",
-        "density": "sparse",
-        "heights": "low",
-        "ground": "level",
-        "exposure": "mostly-buried",
-        "cover": "none",
-        "landmark": "none",
-        "landscaping": "sparse",
-        "details": [
-          "pipes",
-          "ground-exhausts",
-          "shafts"
-        ]
+      "tiles": {
+        "city": {
+          "kind": "site",
+          "site": "lava-tube-settlement"
+        }
       }
     },
     "type": "automated",
@@ -28965,7 +29163,15 @@
         "description": "1 VP per adjacent forest"
       }
     ],
-    "gameModes": []
+    "gameModes": [],
+    "style": {
+      "tiles": {
+        "world-tree": {
+          "kind": "nature",
+          "site": "world-tree"
+        }
+      }
+    }
   },
   {
     "id": "EXP004",

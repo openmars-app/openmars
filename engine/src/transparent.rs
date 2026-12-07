@@ -24,8 +24,6 @@ impl TransparentOrder {
     pub const BLAST_WAVE: Self = Self([2, 0, 0, 0, 0, 0, 0]);
     pub const OCEAN: Self = Self([0, 1, 0, 0, 0, 0, 0]);
     pub const GRID_VISIBLE: Self = Self([0, 2, 0, 0, 0, 0, 0]);
-    pub const WORLD_TREE_GROUND: Self = Self([0, 4, 0, 0, 0, 0, 0]);
-    pub const WORLD_TREE_CANOPY: Self = Self([0, 5, 0, 0, 0, 0, 0]);
     pub const GRID_OCCLUDED: Self = Self([0, 3, 0, 0, 0, 0, 0]);
     pub const fn particle(key: [i64; 6]) -> Self {
         Self([1, key[0], key[1], key[2], key[3], key[4], key[5]])

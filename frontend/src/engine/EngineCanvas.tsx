@@ -132,6 +132,7 @@ export default function EngineCanvas({
     <div
       ref={canvas}
       className="block h-full w-full"
+      data-engine-canvas=""
       style={{ touchAction: "none", pointerEvents: scene ? "auto" : "none" }}
     />
   );
