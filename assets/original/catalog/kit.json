@@ -10917,6 +10917,123 @@
       "triangles": 184,
       "materialCount": 5
     },
+    "prop_pipe_manifold": {
+      "file": "prop_pipe_manifold.glb",
+      "category": "prop",
+      "tags": [
+        "pipe"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.009428572,
+            -0.007857143
+          ],
+          [
+            0.009428572,
+            -0.007857143
+          ],
+          [
+            0.009428572,
+            0.007857143
+          ],
+          [
+            -0.009428572,
+            0.007857143
+          ]
+        ],
+        "radius": 0.012273251033422214,
+        "swept": null
+      },
+      "height": 0.008391428738832474,
+      "depth": 0,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "dark_panel": "structure",
+        "light_cool": "light",
+        "metal_panels_ffffff": "structure",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "prop_pipe_manifold.glb",
+          "triangles": 448
+        },
+        {
+          "file": "prop_pipe_manifold_lod1.glb",
+          "triangles": 188
+        },
+        {
+          "file": "prop_pipe_manifold_lod2.glb",
+          "triangles": 144
+        }
+      ],
+      "triangles": 448,
+      "materialCount": 7
+    },
+    "prop_pipe_run": {
+      "file": "prop_pipe_run.glb",
+      "category": "prop",
+      "tags": [
+        "pipe"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.020428572,
+            -0.003771429
+          ],
+          [
+            0.020428572,
+            -0.003771429
+          ],
+          [
+            0.020428572,
+            0.003771429
+          ],
+          [
+            -0.020428572,
+            0.003771429
+          ]
+        ],
+        "radius": 0.020773788125228888,
+        "swept": null
+      },
+      "height": 0.012571428902447224,
+      "depth": 0,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "metal_panels_ffffff": "structure",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "prop_pipe_run.glb",
+          "triangles": 1284
+        },
+        {
+          "file": "prop_pipe_run_lod1.glb",
+          "triangles": 112
+        },
+        {
+          "file": "prop_pipe_run_lod2.glb",
+          "triangles": 48
+        }
+      ],
+      "triangles": 1284,
+      "materialCount": 4
+    },
     "roof_3x3_crown": {
       "file": "roof_3x3_crown.glb",
       "category": "part",

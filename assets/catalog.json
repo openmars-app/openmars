@@ -5482,6 +5482,36 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/prop-pipe-manifold",
+      "source": "models/kit/prop_pipe_manifold.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-pipe-manifold-lod1",
+      "source": "models/kit/prop_pipe_manifold_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-pipe-manifold-lod2",
+      "source": "models/kit/prop_pipe_manifold_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-pipe-run",
+      "source": "models/kit/prop_pipe_run.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-pipe-run-lod1",
+      "source": "models/kit/prop_pipe_run_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-pipe-run-lod2",
+      "source": "models/kit/prop_pipe_run_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/roof-3x3-crown",
       "source": "models/kit/roof_3x3_crown.glb",
       "profile": "kit-model"
