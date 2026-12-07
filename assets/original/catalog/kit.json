@@ -12633,6 +12633,169 @@
       "triangles": 3378,
       "materialCount": 9
     },
+    "research_mast": {
+      "file": "research_mast.glb",
+      "category": "prop",
+      "tags": [
+        "mast"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.015547472,
+            -0.009779403
+          ],
+          [
+            -0.013976043,
+            -0.009779403
+          ],
+          [
+            0.015955355,
+            -0.009072927
+          ],
+          [
+            0.015955355,
+            -0.007501498
+          ],
+          [
+            0.00037783,
+            0.018066615
+          ],
+          [
+            -0.001193598,
+            0.018066615
+          ],
+          [
+            -0.015547472,
+            -0.008207974
+          ]
+        ],
+        "radius": 0.01836737994480087,
+        "swept": null
+      },
+      "height": 0.04610571637749672,
+      "depth": 0,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "light_cool": "light",
+        "metal_panels_dde3e6": "structure",
+        "metal_panels_ffffff": "structure",
+        "solar_ffffff": "solar",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "research_mast.glb",
+          "triangles": 836
+        },
+        {
+          "file": "research_mast_lod1.glb",
+          "triangles": 652
+        },
+        {
+          "file": "research_mast_lod2.glb",
+          "triangles": 352
+        }
+      ],
+      "triangles": 836,
+      "materialCount": 8
+    },
+    "research_uplink": {
+      "file": "research_uplink.glb",
+      "category": "prop",
+      "tags": [
+        "uplink"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.018920001,
+            0.012571429
+          ],
+          [
+            -0.018857144,
+            -0.012571429
+          ],
+          [
+            0.018857144,
+            -0.012571429
+          ],
+          [
+            0.019499356,
+            0.001343098
+          ],
+          [
+            0.019432658,
+            0.00290002
+          ],
+          [
+            0.018920001,
+            0.01276
+          ],
+          [
+            -0.018920001,
+            0.01276
+          ]
+        ],
+        "radius": 0.022820694216499127,
+        "swept": null
+      },
+      "height": 0.028191430494189262,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            -0.010685714585440499,
+            0,
+            0.0010999999812671116
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "dark_panel": "structure",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "metal_panels_dde3e6": "structure",
+        "metal_panels_ffffff": "structure",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "research_uplink.glb",
+          "triangles": 1560
+        },
+        {
+          "file": "research_uplink_lod1.glb",
+          "triangles": 1170
+        },
+        {
+          "file": "research_uplink_lod2.glb",
+          "triangles": 768
+        }
+      ],
+      "triangles": 1560,
+      "materialCount": 10
+    },
     "roof_3x3_crown": {
       "file": "roof_3x3_crown.glb",
       "category": "part",
