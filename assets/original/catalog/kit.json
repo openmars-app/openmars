@@ -3924,6 +3924,103 @@
       "triangles": 356,
       "materialCount": 11
     },
+    "industrial_hall_silo": {
+      "file": "industrial_hall_silo.glb",
+      "category": "building",
+      "tags": [
+        "industrial",
+        "hall"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.049657144,
+            -0.020428572
+          ],
+          [
+            -0.025928572,
+            -0.021842858
+          ],
+          [
+            0.051071431,
+            -0.021842858
+          ],
+          [
+            0.051542856,
+            -0.021685716
+          ],
+          [
+            0.051542856,
+            0.021685716
+          ],
+          [
+            0.046514288,
+            0.025928572
+          ],
+          [
+            0.0352,
+            0.025928572
+          ],
+          [
+            -0.049657144,
+            0.020428572
+          ]
+        ],
+        "radius": 0.055919016453808416,
+        "swept": null
+      },
+      "height": 0.042742859572172165,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0.040857142857142856,
+            0,
+            0.021685714585440496
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "corrugated_56646d": "structure",
+        "corrugated_a9c0ce": "structure",
+        "dark_panel": "structure",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "light_dim": "light",
+        "light_warm": "light",
+        "metal_panels_ffffff": "structure",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "industrial_hall_silo.glb",
+          "triangles": 416
+        },
+        {
+          "file": "industrial_hall_silo_lod1.glb",
+          "triangles": 244
+        },
+        {
+          "file": "industrial_hall_silo_lod2.glb",
+          "triangles": 158
+        }
+      ],
+      "triangles": 416,
+      "materialCount": 12
+    },
     "port_landing_pad": {
       "file": "port_landing_pad.glb",
       "category": "port",

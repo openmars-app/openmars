@@ -4507,6 +4507,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/industrial-hall-silo",
+      "source": "models/kit/industrial_hall_silo.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-silo-lod1",
+      "source": "models/kit/industrial_hall_silo_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-silo-lod2",
+      "source": "models/kit/industrial_hall_silo_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/port-landing-pad",
       "source": "models/kit/port_landing_pad.glb",
       "profile": "kit-model"
