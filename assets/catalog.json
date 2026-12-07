@@ -5707,6 +5707,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/research-observatory",
+      "source": "models/kit/research_observatory.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-observatory-lod1",
+      "source": "models/kit/research_observatory_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-observatory-lod2",
+      "source": "models/kit/research_observatory_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/research-uplink",
       "source": "models/kit/research_uplink.glb",
       "profile": "kit-model"
