@@ -4582,6 +4582,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/industrial-service-substation",
+      "source": "models/kit/industrial_service_substation.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-substation-lod1",
+      "source": "models/kit/industrial_service_substation_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-substation-lod2",
+      "source": "models/kit/industrial_service_substation_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/port-landing-pad",
       "source": "models/kit/port_landing_pad.glb",
       "profile": "kit-model"
