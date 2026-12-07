@@ -4102,6 +4102,36 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/city-dome",
+      "source": "models/kit/city_dome.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-dome-lod1",
+      "source": "models/kit/city_dome_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-dome-lod2",
+      "source": "models/kit/city_dome_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-dome-low",
+      "source": "models/kit/city_dome_low.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-dome-low-lod1",
+      "source": "models/kit/city_dome_low_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-dome-low-lod2",
+      "source": "models/kit/city_dome_low_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/city-low-a-habitat",
       "source": "models/kit/city_low_a_habitat.glb",
       "profile": "kit-model"
