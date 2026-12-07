@@ -4492,6 +4492,36 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/fence-cable-barrier",
+      "source": "models/kit/fence_cable_barrier.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-cable-barrier-lod1",
+      "source": "models/kit/fence_cable_barrier_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-cable-barrier-lod2",
+      "source": "models/kit/fence_cable_barrier_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-railing",
+      "source": "models/kit/fence_railing.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-railing-lod1",
+      "source": "models/kit/fence_railing_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-railing-lod2",
+      "source": "models/kit/fence_railing_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/floor-3x3-a1",
       "source": "models/kit/floor_3x3_a1.glb",
       "profile": "kit-model"
