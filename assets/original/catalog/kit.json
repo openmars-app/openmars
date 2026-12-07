@@ -11720,6 +11720,59 @@
       "triangles": 1456,
       "materialCount": 3
     },
+    "prop_tank_sphere": {
+      "file": "prop_tank_sphere.glb",
+      "category": "prop",
+      "tags": [
+        "tank"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.017285714,
+            -0.009428572
+          ],
+          [
+            0.017285714,
+            -0.009428572
+          ],
+          [
+            0.017285714,
+            0.009428572
+          ],
+          [
+            -0.017285714,
+            0.009428572
+          ]
+        ],
+        "radius": 0.01968994460642934,
+        "swept": null
+      },
+      "height": 0.018385713919997215,
+      "depth": 0,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "metal_panels_ffffff": "structure",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "prop_tank_sphere.glb",
+          "triangles": 2980
+        },
+        {
+          "file": "prop_tank_sphere_lod1.glb",
+          "triangles": 2216
+        }
+      ],
+      "triangles": 2980,
+      "materialCount": 4
+    },
     "prop_tank_vertical": {
       "file": "prop_tank_vertical.glb",
       "category": "prop",

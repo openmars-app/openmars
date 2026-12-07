@@ -5592,6 +5592,16 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/prop-tank-sphere",
+      "source": "models/kit/prop_tank_sphere.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-tank-sphere-lod1",
+      "source": "models/kit/prop_tank_sphere_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/prop-tank-vertical",
       "source": "models/kit/prop_tank_vertical.glb",
       "profile": "kit-model"
