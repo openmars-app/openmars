@@ -250,13 +250,40 @@ func (c Catalog) validateState(s *datastore.GameState) error {
 		}
 		return nil
 	}
+	// Admin grants add a catalog card to the player's hand without drawing
+	// the original. Granted copies may be played, sold, or removed normally.
+	// Catalog and zone contents are also validated by walk below.
+	registerPlayerCopies := func(ids []string, where string) error {
+		if !s.Settings.DevelopmentMode {
+			return register(ids, where)
+		}
+		if slices.Contains(ids, "") {
+			return fmt.Errorf("%s: empty card ID", where)
+		}
+		return nil
+	}
+	// Once the discard pile has been shuffled in, granted copies can also
+	// appear in the deck and in selections drawn from it.
+	registerDrawn := register
+	if s.ShuffleCount > 0 {
+		registerDrawn = registerPlayerCopies
+	}
+	if err := registerDrawn(s.ProjectCards, "deck"); err != nil {
+		return err
+	}
 	for _, zone := range []struct {
 		ids  []string
 		name string
-	}{{s.ProjectCards, "deck"}, {s.Corporations, "corporations"}, {s.PreludeCards, "preludes"}, {s.DiscardPile, "discard"}, {s.RemovedCards, "removed"}} {
+	}{{s.Corporations, "corporations"}, {s.PreludeCards, "preludes"}} {
 		if err := register(zone.ids, zone.name); err != nil {
 			return err
 		}
+	}
+	if err := registerPlayerCopies(s.DiscardPile, "discard"); err != nil {
+		return err
+	}
+	if err := registerPlayerCopies(s.RemovedCards, "removed"); err != nil {
+		return err
 	}
 	for _, phase := range s.SelectCorporationPhases {
 		if phase != nil {
@@ -267,7 +294,7 @@ func (c Catalog) validateState(s *datastore.GameState) error {
 	}
 	for _, phase := range s.SelectStartingCardsPhases {
 		if phase != nil && !phase.SelectionComplete {
-			if err := register(phase.AvailableCards, "starting cards"); err != nil {
+			if err := registerDrawn(phase.AvailableCards, "starting cards"); err != nil {
 				return err
 			}
 		}
@@ -281,7 +308,7 @@ func (c Catalog) validateState(s *datastore.GameState) error {
 	}
 	for _, phase := range s.ProductionPhases {
 		if phase != nil && !phase.SelectionComplete {
-			if err := register(phase.AvailableCards, "production cards"); err != nil {
+			if err := registerDrawn(phase.AvailableCards, "production cards"); err != nil {
 				return err
 			}
 		}
@@ -291,7 +318,7 @@ func (c Catalog) validateState(s *datastore.GameState) error {
 			continue
 		}
 		if !choices.CorpApplied {
-			if err := register(choices.CardIDs, "chosen starting cards"); err != nil {
+			if err := registerDrawn(choices.CardIDs, "chosen starting cards"); err != nil {
 				return err
 			}
 		}
@@ -336,14 +363,14 @@ func (c Catalog) validateState(s *datastore.GameState) error {
 			}
 		}
 		if pending := p.PendingCardDrawSelection; pending != nil {
-			if err := register(pending.AvailableCards, "pending draw "+id); err != nil {
+			if err := registerDrawn(pending.AvailableCards, "pending draw "+id); err != nil {
 				return err
 			}
 		}
-		if err := register(p.HandCardIDs, "hand "+id); err != nil {
+		if err := registerPlayerCopies(p.HandCardIDs, "hand "+id); err != nil {
 			return err
 		}
-		if err := register(p.PlayedCardIDs, "played "+id); err != nil {
+		if err := registerPlayerCopies(p.PlayedCardIDs, "played "+id); err != nil {
 			return err
 		}
 		if p.CorporationID != "" {

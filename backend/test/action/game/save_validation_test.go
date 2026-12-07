@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/gorilla/mux"
+	"openmars/internal/action"
 	gameaction "openmars/internal/action/game"
 	"openmars/internal/delivery/dto"
 	httpdelivery "openmars/internal/delivery/http"
@@ -114,6 +115,62 @@ func TestSaveValidationBoundaries(t *testing.T) {
 	testutil.AssertNoError(t, err, "exact size limit")
 	if _, err := action.Validate(append(atLimit, ' ')); err == nil {
 		t.Fatal("oversize accepted")
+	}
+}
+
+func TestSaveGrantedCardCopies(t *testing.T) {
+	g, _, _, action := saveFixture(t)
+	doc, err := save.Decode(encodeSave(t, g, action))
+	testutil.AssertNoError(t, err, "decode")
+	card := doc.State.ProjectCards[0]
+	player := doc.State.Players["alice"]
+	player.PlayedCardIDs = append(player.PlayedCardIDs, card, card)
+	for _, development := range []bool{false, true} {
+		doc.State.Settings.DevelopmentMode = development
+		data, err := save.Encode(doc)
+		testutil.AssertNoError(t, err, "encode")
+		validated, err := action.Validate(data)
+		if !development {
+			if err == nil {
+				t.Fatal("duplicate ownership accepted in ordinary game")
+			}
+			continue
+		}
+		testutil.AssertNoError(t, err, "development grants survive export")
+		got := validated.State.Players["alice"].PlayedCardIDs
+		if got[len(got)-2] != card || got[len(got)-1] != card || validated.State.ProjectCards[0] != card {
+			t.Fatal("development save lost card copies or changed their order")
+		}
+	}
+	doc.State.ProjectCards = append(doc.State.ProjectCards, card)
+	data, err := save.Encode(doc)
+	testutil.AssertNoError(t, err, "encode")
+	if _, err := action.Validate(data); err == nil {
+		t.Fatal("duplicate in the original draw deck accepted")
+	}
+	doc.State.ShuffleCount++
+	data, err = save.Encode(doc)
+	testutil.AssertNoError(t, err, "encode reshuffled deck")
+	_, err = action.Validate(data)
+	testutil.AssertNoError(t, err, "sold grants can return to the deck")
+	doc.State.Settings.DevelopmentMode = false
+	data, err = save.Encode(doc)
+	testutil.AssertNoError(t, err, "encode ordinary reshuffled deck")
+	if _, err := action.Validate(data); err == nil {
+		t.Fatal("duplicate across ordinary reshuffled zones accepted")
+	}
+}
+
+func TestSaveConversionLogConditions(t *testing.T) {
+	for _, name := range []string{"Convert Heat", "Convert Plants"} {
+		display := action.GetStandardProjectDisplayData(name)
+		for _, behavior := range display.Behaviors {
+			for _, output := range behavior.Outputs {
+				if problems := shared.ValidateResourceCondition(output, false); len(problems) != 0 {
+					t.Fatalf("%s cannot round-trip in the activity log: %v", name, problems)
+				}
+			}
+		}
 	}
 }
 
