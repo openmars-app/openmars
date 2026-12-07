@@ -3083,6 +3083,94 @@
       "triangles": 240,
       "materialCount": 6
     },
+    "enclosed_24": {
+      "file": "enclosed_24.glb",
+      "category": "part",
+      "tags": [
+        "enclosed"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.037714288,
+            -0.007542857
+          ],
+          [
+            0.037714288,
+            -0.007542857
+          ],
+          [
+            0.037714288,
+            0.007542857
+          ],
+          [
+            -0.037714288,
+            0.007542857
+          ]
+        ],
+        "radius": 0.03846117901144314,
+        "swept": null
+      },
+      "height": 0.01051285769790411,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_snap_0",
+          "kind": "snap",
+          "position": [
+            -0.037714285714285714,
+            0,
+            0
+          ],
+          "forward": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_snap_1",
+          "kind": "snap",
+          "position": [
+            0.037714285714285714,
+            0,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "dark_glass": "glass",
+        "dark_panel": "structure",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "metal_panels_ffffff": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "enclosed_24.glb",
+          "triangles": 288
+        },
+        {
+          "file": "enclosed_24_lod1.glb",
+          "triangles": 188
+        },
+        {
+          "file": "enclosed_24_lod2.glb",
+          "triangles": 76
+        }
+      ],
+      "triangles": 288,
+      "materialCount": 6
+    },
     "enclosed_6": {
       "file": "enclosed_6.glb",
       "category": "part",
@@ -10580,6 +10668,117 @@
         }
       ],
       "triangles": 344,
+      "materialCount": 5
+    },
+    "skybridge_24": {
+      "file": "skybridge_24.glb",
+      "category": "part",
+      "tags": [
+        "skybridges"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.037911061,
+            -0.004557143
+          ],
+          [
+            -0.037714288,
+            -0.005028571
+          ],
+          [
+            0.037714288,
+            -0.005028571
+          ],
+          [
+            0.037911061,
+            -0.004557143
+          ],
+          [
+            0.037911061,
+            0.004557143
+          ],
+          [
+            0.037884697,
+            0.004777143
+          ],
+          [
+            0.037714288,
+            0.005028571
+          ],
+          [
+            -0.037714288,
+            0.005028571
+          ],
+          [
+            -0.037884697,
+            0.004777143
+          ],
+          [
+            -0.037911061,
+            0.004557143
+          ]
+        ],
+        "radius": 0.03818470166584785,
+        "swept": null
+      },
+      "height": 0.020958367735147476,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_snap_0",
+          "kind": "snap",
+          "position": [
+            -0.037714285714285714,
+            0.0012571428758757454,
+            0
+          ],
+          "forward": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_snap_1",
+          "kind": "snap",
+          "position": [
+            0.037714285714285714,
+            0.0012571428758757454,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "dark_glass": "glass",
+        "dark_panel": "structure",
+        "light_warm": "light",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "skybridge_24.glb",
+          "triangles": 368
+        },
+        {
+          "file": "skybridge_24_lod1.glb",
+          "triangles": 244
+        },
+        {
+          "file": "skybridge_24_lod2.glb",
+          "triangles": 160
+        }
+      ],
+      "triangles": 368,
       "materialCount": 5
     },
     "skybridge_6": {

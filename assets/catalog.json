@@ -4432,6 +4432,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/enclosed-24",
+      "source": "models/kit/enclosed_24.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-24-lod1",
+      "source": "models/kit/enclosed_24_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-24-lod2",
+      "source": "models/kit/enclosed_24_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/enclosed-6",
       "source": "models/kit/enclosed_6.glb",
       "profile": "kit-model"
@@ -5469,6 +5484,21 @@
     {
       "id": "models/kit/skybridge-18-lod2",
       "source": "models/kit/skybridge_18_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-24",
+      "source": "models/kit/skybridge_24.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-24-lod1",
+      "source": "models/kit/skybridge_24_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-24-lod2",
+      "source": "models/kit/skybridge_24_lod2.glb",
       "profile": "kit-model"
     },
     {
