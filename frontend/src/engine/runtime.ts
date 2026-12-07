@@ -1,4 +1,3 @@
-import { DEFAULT_VISUAL_TUNING } from "../stores/visualTuningStore";
 import { LayoutPreparation } from "./layoutPreparation";
 import { loadKitAssets } from "./kitAssets";
 import { TerrainPreparation } from "./terrainPreparation";
@@ -55,14 +54,6 @@ interface Renderer {
   asset_demand(): string;
   detail_demand(): string;
   set_reduced_motion(reduced: boolean): void;
-  set_atmosphere_tuning(
-    thickness: number,
-    haze: number,
-    halo: number,
-    topFill: number,
-    sunRadiance: number,
-  ): void;
-  set_world_look(bloom: number, bloomThreshold: number, vignette: number): void;
   finish_kit_assets(): void;
   install_kit_asset(id: string, filename: string, bytes: Uint8Array): void;
   install_asset(request: number, id: string, filename: string, bytes: Uint8Array): void;
@@ -110,24 +101,6 @@ async function loadModule(backend: EngineBackend) {
   }
 }
 
-/** Local display multipliers over every authored atmosphere profile. */
-export interface AtmosphereTuning {
-  thickness: number;
-  haze: number;
-  halo: number;
-  /** Strength of the authored fill light shining on every surface from straight above */
-  topFill: number;
-  /** Multiplier on the sun's own brightness; above one it outshines white and gathers the bloom */
-  sunRadiance: number;
-}
-
-/** Local display look of the world camera. */
-export interface WorldLook {
-  bloom: number;
-  bloomThreshold: number;
-  vignette: number;
-}
-
 interface RendererFailure {
   backend: EngineBackend;
   message: string;
@@ -162,16 +135,6 @@ export function startEngine(
   let disposed = false;
   let graphics = useGraphicsSettingsStore.getState().settings;
   let applyGraphics: ((settings: GraphicsSettings) => void) | undefined;
-  let atmosphereTuning: AtmosphereTuning = {
-    thickness: DEFAULT_VISUAL_TUNING.atmosphereThickness,
-    haze: DEFAULT_VISUAL_TUNING.atmosphereHaze,
-    halo: DEFAULT_VISUAL_TUNING.atmosphereHalo,
-    topFill: DEFAULT_VISUAL_TUNING.topFillLight,
-    sunRadiance: DEFAULT_VISUAL_TUNING.sunRadiance,
-  };
-  let applyAtmosphereTuning: ((tuning: AtmosphereTuning) => void) | undefined;
-  let worldLook: WorldLook = { bloom: 0, bloomThreshold: 0.6, vignette: 0 };
-  let applyWorldLook: ((look: WorldLook) => void) | undefined;
   let paused = false;
   let cleanupAttempt = () => {};
   let sceneJSON = "null";
@@ -445,12 +408,6 @@ export function startEngine(
     const profilingEngine = engine;
     engine.set_graphics(JSON.stringify(graphics));
     applyGraphics = (settings) => engine?.set_graphics(JSON.stringify(settings));
-    applyAtmosphereTuning = ({ thickness, haze, halo, topFill, sunRadiance }) =>
-      engine?.set_atmosphere_tuning(thickness, haze, halo, topFill, sunRadiance);
-    applyAtmosphereTuning(atmosphereTuning);
-    applyWorldLook = ({ bloom, bloomThreshold, vignette }) =>
-      engine?.set_world_look(bloom, bloomThreshold, vignette);
-    applyWorldLook(worldLook);
     unregisterNative = engineProfiler.native({
       setEnabled: (active, hostNowMs) => profilingEngine.set_profiling(active, hostNowMs),
       setContext: (context) => profilingEngine.set_profile_context(context),
@@ -1286,14 +1243,6 @@ export function startEngine(
       }
       graphics = settings;
       applyGraphics?.(settings);
-    },
-    setAtmosphereTuning(tuning: AtmosphereTuning) {
-      atmosphereTuning = tuning;
-      applyAtmosphereTuning?.(tuning);
-    },
-    setWorldLook(look: WorldLook) {
-      worldLook = look;
-      applyWorldLook?.(look);
     },
     setPaused(value: boolean) {
       if (paused !== value) {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useEngineStore } from "@/stores/engineStore.ts";
-import { useVisualTuningStore } from "@/stores/visualTuningStore.ts";
 
+const SPLIT_PX = 0.8;
 const ACTIVE_CLASS = "signal-fault";
 // The split flares twice per cycle, as a failing signal would: first about 1.5 s in, then 8 s later
 const CYCLE_SECONDS = 17;
@@ -20,7 +20,6 @@ function flareValues(splitPx: number): string {
  * starts. It is the one look effect done in the page, because the logo is not part of the world.
  */
 export default function SignalFault() {
-  const splitPx = useVisualTuningStore((state) => state.tuning.faultSplitPx);
   const worldReady = useEngineStore((state) => state.status.phase === "ready");
   const filters = useRef<SVGSVGElement>(null);
   const [animated] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -46,7 +45,7 @@ export default function SignalFault() {
         dur={`${CYCLE_SECONDS}s`}
         repeatCount="indefinite"
         keyTimes={KEY_TIMES}
-        values={flareValues(direction * splitPx)}
+        values={flareValues(direction * SPLIT_PX)}
       />
     );
 
@@ -61,12 +60,12 @@ export default function SignalFault() {
         height="1"
       >
         <feColorMatrix in="SourceGraphic" type="matrix" values={RED_ONLY} result="red" />
-        <feOffset in="red" dx={splitPx} result="redShifted">
+        <feOffset in="red" dx={SPLIT_PX} result="redShifted">
           {flare(1)}
         </feOffset>
         <feColorMatrix in="SourceGraphic" type="matrix" values={GREEN_ONLY} result="green" />
         <feColorMatrix in="SourceGraphic" type="matrix" values={BLUE_ONLY} result="blue" />
-        <feOffset in="blue" dx={-splitPx} result="blueShifted">
+        <feOffset in="blue" dx={-SPLIT_PX} result="blueShifted">
           {flare(-1)}
         </feOffset>
         <feBlend in="redShifted" in2="green" mode="screen" result="redGreen" />

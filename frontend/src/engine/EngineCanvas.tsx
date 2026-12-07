@@ -4,7 +4,6 @@ import { effectAudio } from "./effectAudio";
 import { placementSounds } from "./presentation";
 import { useSoundEffects } from "../hooks/useSoundEffects";
 import { useGraphicsSettingsStore } from "../stores/graphicsSettingsStore";
-import { useVisualTuningStore } from "../stores/visualTuningStore";
 import { startEngine } from "./runtime";
 import { engineProfiler } from "./profiler";
 import { INITIAL_ENGINE_STATUS, type EngineStatus } from "./status";
@@ -31,14 +30,6 @@ export default function EngineCanvas({
 }: EngineCanvasProps) {
   const { playConstructionSound, playWaterPlacementSound } = useSoundEffects();
   const graphics = useGraphicsSettingsStore((s) => s.settings);
-  const atmosphereThickness = useVisualTuningStore((s) => s.tuning.atmosphereThickness);
-  const atmosphereHaze = useVisualTuningStore((s) => s.tuning.atmosphereHaze);
-  const atmosphereHalo = useVisualTuningStore((s) => s.tuning.atmosphereHalo);
-  const topFillLight = useVisualTuningStore((s) => s.tuning.topFillLight);
-  const sunRadiance = useVisualTuningStore((s) => s.tuning.sunRadiance);
-  const bloom = useVisualTuningStore((s) => s.tuning.bloom);
-  const bloomThreshold = useVisualTuningStore((s) => s.tuning.bloomThreshold);
-  const vignette = useVisualTuningStore((s) => s.tuning.vignette);
   const previousScene = useRef<SceneSnapshot | null>(null);
   const focus = useEngineStore((state) => state.focus);
   const currentFocus = useRef(focus);
@@ -123,18 +114,6 @@ export default function EngineCanvas({
   useEffect(() => {
     runtime.current?.setGraphics(graphics);
   }, [graphics]);
-  useEffect(() => {
-    runtime.current?.setAtmosphereTuning({
-      thickness: atmosphereThickness,
-      haze: atmosphereHaze,
-      halo: atmosphereHalo,
-      topFill: topFillLight,
-      sunRadiance,
-    });
-  }, [atmosphereThickness, atmosphereHaze, atmosphereHalo, topFillLight, sunRadiance]);
-  useEffect(() => {
-    runtime.current?.setWorldLook({ bloom, bloomThreshold, vignette });
-  }, [bloom, bloomThreshold, vignette]);
   useEffect(() => {
     runtime.current?.setWorldEntry(entry);
   }, [entry]);

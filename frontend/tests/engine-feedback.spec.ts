@@ -202,8 +202,6 @@ for (const compact of [false, true]) {
         ),
       )
       .toMatchObject({ tileType: "city", cardId: "008", playerId: "first-emil" });
-    const out = path.resolve(import.meta.dirname, "../../tmp/asset-integration/tile-picker");
-    await mkdir(out, { recursive: true });
     for (const [device, width, height] of [
       ["desktop", 1280, 900],
       ["iphone", 844, 390],
@@ -212,18 +210,12 @@ for (const compact of [false, true]) {
       await page.setViewportSize({ width, height });
       await dialog.getByRole("heading", { name: "Terrain", exact: true }).scrollIntoViewIfNeeded();
       await page.screenshot({
-        path: path.join(
-          out,
-          `${test.info().project.name}-${compact ? "compact" : "desktop"}-${device}-top.png`,
-        ),
+        path: test.info().outputPath(`${device}-top.png`),
       });
       await capital.scrollIntoViewIfNeeded();
       await expect(capital).toBeVisible();
       await page.screenshot({
-        path: path.join(
-          out,
-          `${test.info().project.name}-${compact ? "compact" : "desktop"}-${device}-presets.png`,
-        ),
+        path: test.info().outputPath(`${device}-presets.png`),
       });
       const clear = dialog.getByRole("button", { name: "Clear", exact: true });
       await clear.scrollIntoViewIfNeeded();

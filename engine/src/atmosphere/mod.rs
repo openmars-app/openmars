@@ -70,36 +70,15 @@ pub struct AtmosphereTuning {
 impl Default for AtmosphereTuning {
     fn default() -> Self {
         Self {
-            thickness: 1.,
-            haze: 1.,
+            thickness: 0.85,
+            haze: 0.65,
             halo: 1.,
-            top_fill: 1.,
-            sun_radiance: 1.,
+            top_fill: 0.,
+            sun_radiance: 4.,
         }
     }
 }
 impl AtmosphereTuning {
-    pub fn new(
-        thickness: f64,
-        haze: f64,
-        halo: f64,
-        top_fill: f64,
-        sun_radiance: f64,
-    ) -> Result<Self, &'static str> {
-        if [thickness, haze, halo, top_fill, sun_radiance]
-            .into_iter()
-            .any(|v| !v.is_finite() || !(0. ..=8.).contains(&v))
-        {
-            return Err("Invalid atmosphere tuning");
-        }
-        Ok(Self {
-            thickness,
-            haze,
-            halo,
-            top_fill,
-            sun_radiance,
-        })
-    }
     fn thickness(&self, authored: f64) -> f64 {
         (authored * self.thickness).clamp(0.0001, 1.)
     }

@@ -19,26 +19,13 @@ pub struct WorldLook {
 impl Default for WorldLook {
     fn default() -> Self {
         Self {
-            bloom: 0.,
-            bloom_threshold: 0.6,
-            vignette: 0.,
+            bloom: 0.15,
+            bloom_threshold: 0.,
+            vignette: 0.3,
         }
     }
 }
 impl WorldLook {
-    pub fn new(bloom: f32, bloom_threshold: f32, vignette: f32) -> Result<Self, &'static str> {
-        if ![bloom, bloom_threshold, vignette]
-            .into_iter()
-            .all(|v| v.is_finite() && (0. ..=4.).contains(&v))
-        {
-            return Err("Invalid world look");
-        }
-        Ok(Self {
-            bloom,
-            bloom_threshold,
-            vignette: vignette.min(1.),
-        })
-    }
     fn bloom(&self) -> Bloom {
         Bloom {
             intensity: self.bloom,

@@ -38,7 +38,6 @@ import LayoutModeAttribute from "./components/LayoutModeAttribute.tsx";
 import LayoutDebugReadout from "./components/LayoutDebugReadout.tsx";
 import RotateDeviceOverlay from "./components/ui/overlay/RotateDeviceOverlay.tsx";
 import SignalFault from "./components/ui/overlay/SignalFault.tsx";
-import VisualTuningPanel from "./components/ui/debug/VisualTuningPanel.tsx";
 import InstallAppBar from "./components/ui/InstallAppBar.tsx";
 import InstallHowToSheet from "./components/ui/InstallHowToSheet.tsx";
 import ServerDownDialog from "./components/ui/overlay/ServerDownDialog.tsx";
@@ -178,7 +177,6 @@ function AppWithBackground({ connectionReady }) {
     <>
       <EngineBackground paused={renderPaused} />
       {!isCardsPage && isBeforeGameStart(phase) && <SignalFault />}
-      {!isCardsPage && <VisualTuningPanel />}
       {showBackgroundLoading && (
         <LoadingOverlay
           isLoaded={engineReady}

@@ -574,35 +574,6 @@ impl Engine {
             .0 = reduced;
     }
 
-    /// Local display tuning of every atmosphere; it does not modify the game snapshot.
-    pub fn set_atmosphere_tuning(
-        &mut self,
-        thickness: f64,
-        haze: f64,
-        halo: f64,
-        top_fill: f64,
-        sun_radiance: f64,
-    ) -> Result<(), JsValue> {
-        let tuning =
-            super::atmosphere::AtmosphereTuning::new(thickness, haze, halo, top_fill, sun_radiance)
-                .map_err(JsValue::from_str)?;
-        self.app.world_mut().insert_resource(tuning);
-        Ok(())
-    }
-
-    /// Local display look of the world camera; it does not modify the game snapshot.
-    pub fn set_world_look(
-        &mut self,
-        bloom: f32,
-        bloom_threshold: f32,
-        vignette: f32,
-    ) -> Result<(), JsValue> {
-        let look = super::look::WorldLook::new(bloom, bloom_threshold, vignette)
-            .map_err(JsValue::from_str)?;
-        self.app.world_mut().insert_resource(look);
-        Ok(())
-    }
-
     /// Explicit local entry phase, independent of game rules and generation.
     pub fn set_world_entry(&mut self, json: &str) -> Result<(), JsValue> {
         if json.len() > 96 {

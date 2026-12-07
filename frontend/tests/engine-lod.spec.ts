@@ -44,10 +44,11 @@ test("finishes populated-board LOD batches while replacements wait for publicati
     await page.evaluate(
       async ({ game, backend }) => {
         const runtimePath = "/src/engine/runtime.ts",
-          scenePath = "/src/engine/scene.ts",
-          tuningPath = "/src/stores/visualTuningStore.ts";
-        const [{ startEngine }, { toSceneSnapshot }, { DEFAULT_VISUAL_TUNING: look }] =
-          await Promise.all([import(runtimePath), import(scenePath), import(tuningPath)]);
+          scenePath = "/src/engine/scene.ts";
+        const [{ startEngine }, { toSceneSnapshot }] = await Promise.all([
+          import(runtimePath),
+          import(scenePath),
+        ]);
         const host = document.createElement("div");
         host.style.cssText = "position:fixed;inset:0";
         document.body.append(host);
@@ -67,11 +68,6 @@ test("finishes populated-board LOD batches while replacements wait for publicati
           },
           backend,
         );
-        probe.runtime.setWorldLook({
-          bloom: look.bloom,
-          bloomThreshold: look.bloomThreshold,
-          vignette: look.vignette,
-        });
         probe.runtime.setScene(toSceneSnapshot(game, null), "snapshot");
       },
       { game, backend },
@@ -284,10 +280,11 @@ test("keeps the mohole visible through every submitted LOD fade frame", async ({
     await page.evaluate(
       async ({ game, backend }) => {
         const runtimePath = "/src/engine/runtime.ts",
-          scenePath = "/src/engine/scene.ts",
-          tuningPath = "/src/stores/visualTuningStore.ts";
-        const [{ startEngine }, { toSceneSnapshot }, { DEFAULT_VISUAL_TUNING: look }] =
-          await Promise.all([import(runtimePath), import(scenePath), import(tuningPath)]);
+          scenePath = "/src/engine/scene.ts";
+        const [{ startEngine }, { toSceneSnapshot }] = await Promise.all([
+          import(runtimePath),
+          import(scenePath),
+        ]);
         const host = document.createElement("div");
         host.style.cssText = "position:fixed;inset:0";
         document.body.append(host);
@@ -307,11 +304,6 @@ test("keeps the mohole visible through every submitted LOD fade frame", async ({
           },
           backend,
         );
-        probe.runtime.setWorldLook({
-          bloom: look.bloom,
-          bloomThreshold: look.bloomThreshold,
-          vignette: look.vignette,
-        });
         probe.runtime.setScene(toSceneSnapshot(game, null), "snapshot");
         probe.runtime.setPerformanceActive(true);
       },
