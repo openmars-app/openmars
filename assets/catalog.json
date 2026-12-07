@@ -6932,6 +6932,26 @@
       "profile": "copy"
     },
     {
+      "id": "textures/planets/callisto/overview",
+      "source": "textures/planets/callisto/surface.jpg",
+      "profile": "colony-overview",
+      "provenance": {
+        "url": "https://astrogeology.usgs.gov/search/map/callisto_galileo_voyager_global_mosaic_1km",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "USGS, NASA/JPL, Galileo SSI and Voyager"
+      }
+    },
+    {
+      "id": "textures/planets/callisto/surface",
+      "source": "textures/planets/callisto/surface.jpg",
+      "profile": "colony-surface",
+      "provenance": {
+        "url": "https://astrogeology.usgs.gov/search/map/callisto_galileo_voyager_global_mosaic_1km",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "USGS, NASA/JPL, Galileo SSI and Voyager"
+      }
+    },
+    {
       "id": "textures/planets/ceres/overview",
       "source": "textures/planets/ceres/overview.jpg",
       "profile": "copy"
@@ -6962,6 +6982,26 @@
       "profile": "planet"
     },
     {
+      "id": "textures/planets/europa/overview",
+      "source": "textures/planets/europa/surface.jpg",
+      "profile": "colony-overview",
+      "provenance": {
+        "url": "https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "USGS, NASA/JPL, Galileo SSI and Voyager"
+      }
+    },
+    {
+      "id": "textures/planets/europa/surface",
+      "source": "textures/planets/europa/surface.jpg",
+      "profile": "colony-surface",
+      "provenance": {
+        "url": "https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "USGS, NASA/JPL, Galileo SSI and Voyager"
+      }
+    },
+    {
       "id": "textures/planets/ganymede/overview",
       "source": "textures/planets/ganymede/overview.png",
       "profile": "copy"
@@ -6970,6 +7010,26 @@
       "id": "textures/planets/ganymede/surface",
       "source": "textures/planets/ganymede/surface.png",
       "profile": "planet"
+    },
+    {
+      "id": "textures/planets/io/overview",
+      "source": "textures/planets/io/surface.jpg",
+      "profile": "colony-overview",
+      "provenance": {
+        "url": "https://astrogeology.usgs.gov/search/map/io_galileo_ssi_global_color_merge_mosaic_1km",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "USGS, NASA/JPL, Galileo SSI and Voyager"
+      }
+    },
+    {
+      "id": "textures/planets/io/surface",
+      "source": "textures/planets/io/surface.jpg",
+      "profile": "colony-surface",
+      "provenance": {
+        "url": "https://astrogeology.usgs.gov/search/map/io_galileo_ssi_global_color_merge_mosaic_1km",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "USGS, NASA/JPL, Galileo SSI and Voyager"
+      }
     },
     {
       "id": "textures/planets/jupiter/overview",
