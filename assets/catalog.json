@@ -6362,6 +6362,36 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/tree-larch",
+      "source": "models/kit/tree_larch.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-larch-lod1",
+      "source": "models/kit/tree_larch_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-larch-lod2",
+      "source": "models/kit/tree_larch_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-pine",
+      "source": "models/kit/tree_pine.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-pine-lod1",
+      "source": "models/kit/tree_pine_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-pine-lod2",
+      "source": "models/kit/tree_pine_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/tree-poplar",
       "source": "models/kit/tree_poplar.glb",
       "profile": "kit-model"
