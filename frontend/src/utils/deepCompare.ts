@@ -1,3 +1,52 @@
+function jsonContainer(value: unknown): value is object {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    (Array.isArray(value) || Object.getPrototypeOf(value) === Object.prototype)
+  );
+}
+
+function copyContainer(value: object): Record<string, unknown> {
+  return (Array.isArray(value) ? value.slice() : { ...value }) as Record<string, unknown>;
+}
+
+/** Preserve unchanged JSON subtrees when replacing an authoritative snapshot. */
+export function shareUnchanged<T>(previous: T, next: T): T {
+  if (Object.is(previous, next)) {
+    return previous;
+  }
+  if (
+    !jsonContainer(previous) ||
+    !jsonContainer(next) ||
+    Array.isArray(previous) !== Array.isArray(next)
+  ) {
+    return next;
+  }
+  const before = previous as Record<string, unknown>;
+  const after = next as Record<string, unknown>;
+  const keys = Object.keys(after);
+  const sameShape =
+    keys.length === Object.keys(before).length &&
+    (!Array.isArray(next) || next.length === (previous as unknown[]).length);
+  // Most of an authoritative snapshot is unchanged. Allocate a shared container
+  // only after discovering a difference, instead of copying every card and rule.
+  let result = sameShape ? null : copyContainer(next);
+  for (let index = 0; index < keys.length; index++) {
+    const key = keys[index];
+    const value = shareUnchanged(before[key], after[key]);
+    if (!result && (!Object.hasOwn(before, key) || !Object.is(value, before[key]))) {
+      result = copyContainer(next);
+      for (let shared = 0; shared < index; shared++) {
+        result[keys[shared]] = before[keys[shared]];
+      }
+    }
+    if (result) {
+      result[key] = value;
+    }
+  }
+  return result ? (result as T) : previous;
+}
+
 /**
  * Deep comparison utility to find changed paths between two objects
  */
