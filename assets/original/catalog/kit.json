@@ -12941,6 +12941,67 @@
       "triangles": 1270,
       "materialCount": 11
     },
+    "research_radome": {
+      "file": "research_radome.glb",
+      "category": "prop",
+      "tags": [
+        "radome"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.012571429,
+            -0.012571429
+          ],
+          [
+            0.012571429,
+            -0.012571429
+          ],
+          [
+            0.012571429,
+            0.012571429
+          ],
+          [
+            -0.012571429,
+            0.012571429
+          ]
+        ],
+        "radius": 0.017778686407989124,
+        "swept": null
+      },
+      "height": 0.05107143148779869,
+      "depth": 0,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "concrete_ffffff": "structure",
+        "dark_panel": "structure",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "metal_panels_e6eaec": "structure",
+        "metal_panels_ffffff": "structure",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "research_radome.glb",
+          "triangles": 2624
+        },
+        {
+          "file": "research_radome_lod1.glb",
+          "triangles": 1524
+        },
+        {
+          "file": "research_radome_lod2.glb",
+          "triangles": 1204
+        }
+      ],
+      "triangles": 2624,
+      "materialCount": 8
+    },
     "research_uplink": {
       "file": "research_uplink.glb",
       "category": "prop",
