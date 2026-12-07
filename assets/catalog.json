@@ -4102,6 +4102,51 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/city-low-a-habitat",
+      "source": "models/kit/city_low_a_habitat.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-a-habitat-lod1",
+      "source": "models/kit/city_low_a_habitat_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-a-habitat-lod2",
+      "source": "models/kit/city_low_a_habitat_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-a-research",
+      "source": "models/kit/city_low_a_research.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-a-research-lod1",
+      "source": "models/kit/city_low_a_research_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-a-research-lod2",
+      "source": "models/kit/city_low_a_research_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-a-residential",
+      "source": "models/kit/city_low_a_residential.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-a-residential-lod1",
+      "source": "models/kit/city_low_a_residential_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-low-a-residential-lod2",
+      "source": "models/kit/city_low_a_residential_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/port-landing-pad",
       "source": "models/kit/port_landing_pad.glb",
       "profile": "kit-model"
