@@ -920,6 +920,349 @@
       "triangles": 108,
       "materialCount": 9
     },
+    "city_mid_a_commercial": {
+      "file": "city_mid_a_commercial.glb",
+      "category": "building",
+      "tags": [
+        "commercial"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.019800002,
+            -0.015085715
+          ],
+          [
+            0.019800002,
+            -0.015085715
+          ],
+          [
+            0.019862859,
+            -0.002357143
+          ],
+          [
+            0.019862859,
+            0.002357143
+          ],
+          [
+            0.019800002,
+            0.015085715
+          ],
+          [
+            0.010057143,
+            0.0176
+          ],
+          [
+            -0.010057143,
+            0.0176
+          ],
+          [
+            -0.019800002,
+            0.015085715
+          ]
+        ],
+        "radius": 0.02489214589553817,
+        "swept": null
+      },
+      "height": 0.0656857118010521,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_bridge_0",
+          "kind": "bridge",
+          "position": [
+            0.018857142857142857,
+            0.045257141658238,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0,
+            0,
+            0.015400000299726213
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "roof",
+        "dark_panel": "structure",
+        "district_shopfront_ffffff": "facade",
+        "district_sign_ffffff": "sign",
+        "facade_a_ebd6b6": "facade",
+        "light_cool": "light",
+        "metal_panels_d5dadd": "structure",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "city_mid_a_commercial.glb",
+          "triangles": 136
+        },
+        {
+          "file": "city_mid_a_commercial_lod1.glb",
+          "triangles": 114
+        },
+        {
+          "file": "city_mid_a_commercial_lod2.glb",
+          "triangles": 82
+        }
+      ],
+      "triangles": 136,
+      "materialCount": 9
+    },
+    "city_mid_a_industrial": {
+      "file": "city_mid_a_industrial.glb",
+      "category": "building",
+      "tags": [
+        "industrial"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.019800002,
+            -0.015085715
+          ],
+          [
+            -0.015557143,
+            -0.016028572
+          ],
+          [
+            0.015557143,
+            -0.016028572
+          ],
+          [
+            0.019800002,
+            -0.015085715
+          ],
+          [
+            0.019862859,
+            -0.002357143
+          ],
+          [
+            0.019862859,
+            0.002357143
+          ],
+          [
+            0.019800002,
+            0.015085715
+          ],
+          [
+            -0.001885714,
+            0.015557143
+          ],
+          [
+            -0.01697143,
+            0.015557143
+          ],
+          [
+            -0.019800002,
+            0.015085715
+          ]
+        ],
+        "radius": 0.02489214589553817,
+        "swept": null
+      },
+      "height": 0.0656857118010521,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_bridge_0",
+          "kind": "bridge",
+          "position": [
+            0.018857142857142857,
+            0.045257141658238,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            -0.009428571428571429,
+            0,
+            0.015400000299726213
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "roof",
+        "corrugated_56646d": "structure",
+        "corrugated_9db5c4": "structure",
+        "dark_panel": "structure",
+        "facade_c_c6cdd2": "facade",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "light_warm": "light",
+        "metal_panels_d5dadd": "structure",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "city_mid_a_industrial.glb",
+          "triangles": 146
+        },
+        {
+          "file": "city_mid_a_industrial_lod1.glb",
+          "triangles": 124
+        },
+        {
+          "file": "city_mid_a_industrial_lod2.glb",
+          "triangles": 88
+        }
+      ],
+      "triangles": 146,
+      "materialCount": 11
+    },
+    "city_mid_a_office": {
+      "file": "city_mid_a_office.glb",
+      "category": "building",
+      "tags": [
+        "office"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.019800002,
+            -0.015085715
+          ],
+          [
+            0.019800002,
+            -0.015085715
+          ],
+          [
+            0.019862859,
+            -0.002357143
+          ],
+          [
+            0.019862859,
+            0.002357143
+          ],
+          [
+            0.019800002,
+            0.015085715
+          ],
+          [
+            0.011,
+            0.019171428
+          ],
+          [
+            0.010057143,
+            0.019564286
+          ],
+          [
+            -0.010057143,
+            0.019564286
+          ],
+          [
+            -0.011,
+            0.019171428
+          ],
+          [
+            -0.017914286,
+            0.016028572
+          ],
+          [
+            -0.019800002,
+            0.015085715
+          ]
+        ],
+        "radius": 0.02489214589553817,
+        "swept": null
+      },
+      "height": 0.0656857118010521,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_bridge_0",
+          "kind": "bridge",
+          "position": [
+            0.018857142857142857,
+            0.045257141658238,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0,
+            0,
+            0.015400000299726213
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "roof",
+        "dark_panel": "structure",
+        "facade_b_dce7f0": "facade",
+        "landmark_curtain_ffffff": "facade",
+        "light_cool": "light",
+        "light_warm": "light",
+        "metal_panels_d5dadd": "structure",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "city_mid_a_office.glb",
+          "triangles": 138
+        },
+        {
+          "file": "city_mid_a_office_lod1.glb",
+          "triangles": 118
+        },
+        {
+          "file": "city_mid_a_office_lod2.glb",
+          "triangles": 86
+        }
+      ],
+      "triangles": 138,
+      "materialCount": 9
+    },
     "port_landing_pad": {
       "file": "port_landing_pad.glb",
       "category": "port",
