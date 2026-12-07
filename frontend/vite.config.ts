@@ -18,6 +18,7 @@ const backendProxy = {
 };
 
 export default defineConfig({
+  cacheDir: process.env.OPENMARS_VITE_CACHE_DIR,
   plugins: [react(), assetWatcher(), engineWatcher()],
   server: {
     // Inspector scenarios retain a renderer across long-lived GPU sequences.

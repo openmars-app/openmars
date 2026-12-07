@@ -15,13 +15,27 @@ export default defineConfig({
     baseURL,
     headless: true,
     trace: "on",
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: baseURL,
+          localStorage: [
+            {
+              name: "openmars.sound",
+              value: JSON.stringify({ enabled: false, musicEnabled: false }),
+            },
+          ],
+        },
+      ],
+    },
   },
 
   projects: [
     ...["engine", "engine-webgl2"].map((name) => ({
       name,
       testMatch: [
-        /engine(?:-sessions|-refinements|-endgame|-pacing|-profiling|-feedback|-graphics)?\.spec\.ts/,
+        /engine(?:-sessions|-refinements|-endgame|-pacing|-profiling|-feedback|-graphics|-lod)?\.spec\.ts/,
         /mobile-lobby\.spec\.ts/,
       ],
       use: {
@@ -70,7 +84,11 @@ export default defineConfig({
   webServer: {
     command: `bun run engine && bun run assets && bun x --bun vite --port ${port} --strictPort`,
     url: baseURL,
-    env: { BROWSER: "none", E2E_DISABLE_HMR: "1" },
+    env: {
+      BROWSER: "none",
+      E2E_DISABLE_HMR: "1",
+      OPENMARS_VITE_CACHE_DIR: `node_modules/.vite-inspector-${port}`,
+    },
     reuseExistingServer: process.env.E2E_REUSE_SERVER === "1",
     timeout: 300_000,
   },
