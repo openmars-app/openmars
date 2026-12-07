@@ -4462,6 +4462,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/industrial-hall-gantry",
+      "source": "models/kit/industrial_hall_gantry.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-gantry-lod1",
+      "source": "models/kit/industrial_hall_gantry_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-gantry-lod2",
+      "source": "models/kit/industrial_hall_gantry_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/port-landing-pad",
       "source": "models/kit/port_landing_pad.glb",
       "profile": "kit-model"

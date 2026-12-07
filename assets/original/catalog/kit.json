@@ -3515,6 +3515,106 @@
       "triangles": 17792,
       "materialCount": 17
     },
+    "industrial_hall_gantry": {
+      "file": "industrial_hall_gantry.glb",
+      "category": "building",
+      "tags": [
+        "industrial",
+        "hall"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.054371428,
+            -0.026085716
+          ],
+          [
+            -0.054214288,
+            -0.026557144
+          ],
+          [
+            0.022785716,
+            -0.026557144
+          ],
+          [
+            0.053428572,
+            0.000471429
+          ],
+          [
+            0.053428572,
+            0.02467143
+          ],
+          [
+            0.015085715,
+            0.030642858
+          ],
+          [
+            0.003771429,
+            0.030642858
+          ],
+          [
+            -0.054214288,
+            0.026557144
+          ],
+          [
+            -0.054371428,
+            0.026085716
+          ]
+        ],
+        "radius": 0.060369454600911636,
+        "swept": null
+      },
+      "height": 0.042899999767541885,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0.009428571428571429,
+            0,
+            0.026399998801095143
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "corrugated_56646d": "structure",
+        "corrugated_9db5c4": "structure",
+        "corrugated_a9c0ce": "structure",
+        "dark_panel": "structure",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "light_dim": "light",
+        "light_warm": "light",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "industrial_hall_gantry.glb",
+          "triangles": 324
+        },
+        {
+          "file": "industrial_hall_gantry_lod1.glb",
+          "triangles": 206
+        },
+        {
+          "file": "industrial_hall_gantry_lod2.glb",
+          "triangles": 162
+        }
+      ],
+      "triangles": 324,
+      "materialCount": 11
+    },
     "port_landing_pad": {
       "file": "port_landing_pad.glb",
       "category": "port",
