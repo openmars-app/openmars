@@ -2907,6 +2907,263 @@
       "triangles": 224,
       "materialCount": 8
     },
+    "fabrication_plant": {
+      "file": "fabrication_plant.glb",
+      "category": "building",
+      "tags": [
+        "industrial",
+        "factory"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.075428575,
+            -0.031428572
+          ],
+          [
+            -0.047614288,
+            -0.035828572
+          ],
+          [
+            0.059714288,
+            -0.041485716
+          ],
+          [
+            0.060819145,
+            -0.041392244
+          ],
+          [
+            0.061369766,
+            -0.041322663
+          ],
+          [
+            0.062336519,
+            -0.041070398
+          ],
+          [
+            0.066628575,
+            -0.039914288
+          ],
+          [
+            0.067784682,
+            -0.035622232
+          ],
+          [
+            0.068036951,
+            -0.034655482
+          ],
+          [
+            0.068106532,
+            -0.034104861
+          ],
+          [
+            0.068200007,
+            -0.033
+          ],
+          [
+            0.068200007,
+            -0.014142858
+          ],
+          [
+            0.066785716,
+            0.022785716
+          ],
+          [
+            0.038841672,
+            0.042682204
+          ],
+          [
+            0.020872617,
+            0.042682204
+          ],
+          [
+            -0.075428575,
+            0.031428572
+          ]
+        ],
+        "radius": 0.08171429031248353,
+        "swept": null
+      },
+      "height": 0.08155714720487595,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_emitter_smoke_0",
+          "kind": "emitter_smoke",
+          "position": [
+            0.059714285714285706,
+            0.08171428571428571,
+            -0.014142857142857141
+          ],
+          "forward": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "name": "socket_emitter_smoke_1",
+          "kind": "emitter_smoke",
+          "position": [
+            0.059714285714285706,
+            0.08171428571428571,
+            -0.032999999999999995
+          ],
+          "forward": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0.029857142857142853,
+            0,
+            0.03802857262747628
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "corrugated_56646d": "structure",
+        "corrugated_a9c0ce": "structure",
+        "dark_panel": "structure",
+        "facade_a_a9c0ce": "facade",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "light_dim": "light",
+        "light_warm": "light",
+        "metal_panels_ffffff": "structure",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "fabrication_plant.glb",
+          "triangles": 16532
+        },
+        {
+          "file": "fabrication_plant_lod1.glb",
+          "triangles": 7814
+        },
+        {
+          "file": "fabrication_plant_lod2.glb",
+          "triangles": 4606
+        }
+      ],
+      "triangles": 16532,
+      "materialCount": 14,
+      "effects": [
+        {
+          "name": "smoke_0",
+          "socket": "socket_emitter_smoke_0",
+          "atlas": "fx_smoke",
+          "blend": "alpha",
+          "frameRate": 6,
+          "frameMode": "random-start",
+          "rate": 4,
+          "burst": 0,
+          "lifetime": [
+            3,
+            5
+          ],
+          "speed": [
+            0.003771428571428571,
+            0.007542857142857142
+          ],
+          "spread": 0.2,
+          "gravity": 0.0009428571428571427,
+          "drag": 0.3,
+          "size": [
+            0.003771428571428571,
+            0.018857142857142857
+          ],
+          "rotation": [
+            -3.1,
+            3.1
+          ],
+          "colour": [
+            [
+              0.05925352111727415,
+              0.05087608817155679,
+              0.04696420068912289,
+              0.4
+            ],
+            [
+              0.17064493581555268,
+              0.15487248594976835,
+              0.147318999244498,
+              0
+            ]
+          ],
+          "emissive": 0,
+          "wind": 0.7,
+          "when": {
+            "always": true
+          }
+        },
+        {
+          "name": "smoke_1",
+          "socket": "socket_emitter_smoke_1",
+          "atlas": "fx_smoke",
+          "blend": "alpha",
+          "frameRate": 6,
+          "frameMode": "random-start",
+          "rate": 4,
+          "burst": 0,
+          "lifetime": [
+            3,
+            5
+          ],
+          "speed": [
+            0.003771428571428571,
+            0.007542857142857142
+          ],
+          "spread": 0.2,
+          "gravity": 0.0009428571428571427,
+          "drag": 0.3,
+          "size": [
+            0.003771428571428571,
+            0.018857142857142857
+          ],
+          "rotation": [
+            -3.1,
+            3.1
+          ],
+          "colour": [
+            [
+              0.05925352111727415,
+              0.05087608817155679,
+              0.04696420068912289,
+              0.4
+            ],
+            [
+              0.17064493581555268,
+              0.15487248594976835,
+              0.147318999244498,
+              0
+            ]
+          ],
+          "emissive": 0,
+          "wind": 0.7,
+          "when": {
+            "always": true
+          }
+        }
+      ]
+    },
     "gallery_hall": {
       "file": "gallery_hall.glb",
       "category": "building",

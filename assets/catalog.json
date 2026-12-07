@@ -4402,6 +4402,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/fabrication-plant",
+      "source": "models/kit/fabrication_plant.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fabrication-plant-lod1",
+      "source": "models/kit/fabrication_plant_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fabrication-plant-lod2",
+      "source": "models/kit/fabrication_plant_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/gallery-hall",
       "source": "models/kit/gallery_hall.glb",
       "profile": "kit-model"
