@@ -3,6 +3,7 @@ package web_test
 import (
 	"bytes"
 	"compress/gzip"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -100,6 +101,9 @@ func TestStatic_ServesGzipOnlyWhenAccepted(t *testing.T) {
 
 	compressed := serve(handler, http.MethodGet, "/assets/index-abc.js", map[string]string{"Accept-Encoding": "br, gzip"})
 	testutil.AssertEqual(t, "gzip", compressed.Header().Get("Content-Encoding"), "gzip encoding")
+	testutil.AssertEqual(t, fmt.Sprint(len(appJS)), compressed.Header().Get("X-Asset-Size"), "decoded asset size")
+	testutil.AssertEqual(t, plain.Header().Get("X-Asset-Size"), compressed.Header().Get("X-Asset-Size"), "same asset size for both encodings")
+	testutil.AssertTrue(t, strings.Contains(compressed.Header().Get("Access-Control-Expose-Headers"), "X-Asset-Size"), "gateway can read decoded size")
 	testutil.AssertTrue(t, strings.HasPrefix(compressed.Header().Get("Content-Type"), "text/javascript"), "gzip content type")
 	reader, err := gzip.NewReader(compressed.Body)
 	testutil.AssertNoError(t, err, "gzip reader")

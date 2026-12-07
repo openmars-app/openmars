@@ -57,8 +57,14 @@ export class AssetByteCache {
       await response.body?.cancel();
       throw new Error(`World asset download failed (${response.status})`);
     }
-    const length = Number(response.headers.get("content-length"));
-    const total = !response.headers.get("content-encoding") && length > 0 ? length : null;
+    let size = response.headers.get("x-asset-size");
+    // A cached CORS response can hide Content-Encoding while exposing the
+    // compressed Content-Length. The reader always yields decoded bytes.
+    if (size === null && response.type !== "cors" && !response.headers.has("content-encoding")) {
+      size = response.headers.get("content-length");
+    }
+    const length = Number(size);
+    const total = Number.isSafeInteger(length) && length > 0 ? length : null;
     if (total && total > limit) {
       await response.body?.cancel();
       throw new Error("World asset exceeds the download limit");

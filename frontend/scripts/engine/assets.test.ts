@@ -17,6 +17,23 @@ test("per-asset limits apply to headers, streamed bytes and cached entries", asy
   }
 });
 
+test("gateway downloads compare the decoded body with its asset size", async () => {
+  const bytes = new Uint8Array(697);
+  const headers = new Headers({ "content-length": "426" });
+  const cache = new AssetByteCache(0, async () => {
+    // The browser decodes the body even when CORS hides Content-Encoding.
+    return Object.defineProperty(new Response(bytes, { headers }), "type", { value: "cors" });
+  });
+  const signal = new AbortController().signal;
+  const load = (limit = 697) => cache.load("material", signal, false, () => {}, limit);
+  expect(await load()).toEqual(bytes);
+  await expect(load(696)).rejects.toThrow("download limit");
+  headers.set("x-asset-size", "697");
+  expect(await load()).toEqual(bytes);
+  headers.set("x-asset-size", "698");
+  await expect(load(700)).rejects.toThrow("incomplete");
+});
+
 test("world downloads measure bytes and reuse only completed cache entries", async () => {
   let requests = 0;
   const cache = new AssetByteCache(8, async () => {
