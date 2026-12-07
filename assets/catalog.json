@@ -4102,6 +4102,46 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/port-landing-pad",
+      "source": "models/kit/port_landing_pad.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/port-landing-pad-lod1",
+      "source": "models/kit/port_landing_pad_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/port-landing-pad-lod2",
+      "source": "models/kit/port_landing_pad_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/port-ops",
+      "source": "models/kit/port_ops.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/port-ops-lod1",
+      "source": "models/kit/port_ops_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/port-ops-lod2",
+      "source": "models/kit/port_ops_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/port-service-lane",
+      "source": "models/kit/port_service_lane.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/port-service-lane-lod1",
+      "source": "models/kit/port_service_lane_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/trade-ship",
       "source": "models/kit/trade_ship.glb",
       "profile": "kit-model"

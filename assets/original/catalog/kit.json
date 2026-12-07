@@ -371,6 +371,275 @@
       "triangles": 316,
       "materialCount": 1
     },
+    "port_landing_pad": {
+      "file": "port_landing_pad.glb",
+      "category": "port",
+      "tags": [
+        "landing-pad"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.04274286,
+            -0.080457143
+          ],
+          [
+            0.04274286,
+            -0.080457143
+          ],
+          [
+            0.04274286,
+            0.080457143
+          ],
+          [
+            0.009428572,
+            0.091142863
+          ],
+          [
+            -0.009428572,
+            0.091142863
+          ],
+          [
+            -0.04274286,
+            0.080457143
+          ]
+        ],
+        "radius": 0.09162925103833544,
+        "swept": null
+      },
+      "height": 0.006757143419235945,
+      "depth": 0.002514285733923316,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0,
+            0,
+            0.09114285714285714
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "socket_ship_stand_0",
+          "kind": "ship_stand",
+          "position": [
+            0,
+            0.0015714285714285713,
+            0.02388571398598807
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "dark_panel": "structure",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "light_warm": "light",
+        "space_pad_ffffff": "ground",
+        "space_tarmac_ffffff": "ground",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "port_landing_pad.glb",
+          "triangles": 648
+        },
+        {
+          "file": "port_landing_pad_lod1.glb",
+          "triangles": 510
+        },
+        {
+          "file": "port_landing_pad_lod2.glb",
+          "triangles": 390
+        }
+      ],
+      "triangles": 648,
+      "materialCount": 10
+    },
+    "port_ops": {
+      "file": "port_ops.glb",
+      "category": "port",
+      "tags": [
+        "port-ops"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.018542858,
+            -0.013828572
+          ],
+          [
+            0.018542858,
+            -0.013828572
+          ],
+          [
+            0.018542858,
+            0.013828572
+          ],
+          [
+            0.004714286,
+            0.02357143
+          ],
+          [
+            -0.004714286,
+            0.02357143
+          ],
+          [
+            -0.018542858,
+            0.013828572
+          ]
+        ],
+        "radius": 0.024038237330695513,
+        "swept": null
+      },
+      "height": 0.027877142652869225,
+      "depth": 0.001885714358650148,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0,
+            0,
+            0.02357142857142857
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "concrete_ffffff": "structure",
+        "dark_panel": "structure",
+        "light_cool": "light",
+        "light_warm": "light",
+        "metal_panels_c9d2d6": "structure",
+        "metal_panels_d5dadd": "structure",
+        "metal_panels_ffffff": "structure",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "port_ops.glb",
+          "triangles": 892
+        },
+        {
+          "file": "port_ops_lod1.glb",
+          "triangles": 330
+        },
+        {
+          "file": "port_ops_lod2.glb",
+          "triangles": 288
+        }
+      ],
+      "triangles": 892,
+      "materialCount": 10
+    },
+    "port_service_lane": {
+      "file": "port_service_lane.glb",
+      "category": "port",
+      "tags": [
+        "service-lane"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.018857144,
+            -0.012571429
+          ],
+          [
+            0.018857144,
+            -0.012571429
+          ],
+          [
+            0.018857144,
+            0.012571429
+          ],
+          [
+            -0.018857144,
+            0.012571429
+          ]
+        ],
+        "radius": 0.022663467371366108,
+        "swept": null
+      },
+      "height": 0.0011942856945097446,
+      "depth": 0.001885714358650148,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_snap_0",
+          "kind": "snap",
+          "position": [
+            -0.018857142857142857,
+            0,
+            0
+          ],
+          "forward": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_snap_1",
+          "kind": "snap",
+          "position": [
+            0.018857142857142857,
+            0,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "hazard_ffffff": "structure",
+        "light_dim": "light",
+        "light_warm": "light",
+        "space_tarmac_ffffff": "ground"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "port_service_lane.glb",
+          "triangles": 108
+        },
+        {
+          "file": "port_service_lane_lod1.glb",
+          "triangles": 96
+        }
+      ],
+      "triangles": 108,
+      "materialCount": 5
+    },
     "trade_ship": {
       "file": "trade_ship.glb",
       "category": "ship",
