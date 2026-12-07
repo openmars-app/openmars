@@ -5407,6 +5407,31 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/prop-gatehouse",
+      "source": "models/kit/prop_gatehouse.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-gatehouse-lod1",
+      "source": "models/kit/prop_gatehouse_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-light-bollards",
+      "source": "models/kit/prop_light_bollards.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-light-bollards-lod1",
+      "source": "models/kit/prop_light_bollards_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-light-bollards-lod2",
+      "source": "models/kit/prop_light_bollards_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/prop-light-pylon",
       "source": "models/kit/prop_light_pylon.glb",
       "profile": "kit-model"
