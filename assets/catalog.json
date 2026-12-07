@@ -5427,6 +5427,36 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/prop-ground-exhaust",
+      "source": "models/kit/prop_ground_exhaust.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-ground-exhaust-lod1",
+      "source": "models/kit/prop_ground_exhaust_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-ground-exhaust-lod2",
+      "source": "models/kit/prop_ground_exhaust_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-hvac-unit",
+      "source": "models/kit/prop_hvac_unit.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-hvac-unit-lod1",
+      "source": "models/kit/prop_hvac_unit_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-hvac-unit-lod2",
+      "source": "models/kit/prop_hvac_unit_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/prop-light-bollards",
       "source": "models/kit/prop_light_bollards.glb",
       "profile": "kit-model"
