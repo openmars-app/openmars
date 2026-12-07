@@ -6377,6 +6377,36 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/tree-maple",
+      "source": "models/kit/tree_maple.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-maple-lod1",
+      "source": "models/kit/tree_maple_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-maple-lod2",
+      "source": "models/kit/tree_maple_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-oak",
+      "source": "models/kit/tree_oak.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-oak-lod1",
+      "source": "models/kit/tree_oak_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-oak-lod2",
+      "source": "models/kit/tree_oak_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/tree-pine",
       "source": "models/kit/tree_pine.glb",
       "profile": "kit-model"
