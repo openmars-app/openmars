@@ -10019,6 +10019,117 @@
       "triangles": 108,
       "materialCount": 5
     },
+    "prop_containers_small": {
+      "file": "prop_containers_small.glb",
+      "category": "prop",
+      "tags": [
+        "container"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.021685716,
+            -0.006128572
+          ],
+          [
+            0.021685716,
+            -0.006128572
+          ],
+          [
+            0.021685716,
+            0.006128572
+          ],
+          [
+            -0.021685716,
+            0.006128572
+          ]
+        ],
+        "radius": 0.022535077529878912,
+        "swept": null
+      },
+      "height": 0.017034286633133888,
+      "depth": 0,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "container_6a7c4f": "structure",
+        "container_d9b44a": "structure",
+        "dark_panel": "structure",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "prop_containers_small.glb",
+          "triangles": 156
+        },
+        {
+          "file": "prop_containers_small_lod2.glb",
+          "triangles": 132
+        }
+      ],
+      "triangles": 156,
+      "materialCount": 5
+    },
+    "prop_containers_stack": {
+      "file": "prop_containers_stack.glb",
+      "category": "prop",
+      "tags": [
+        "container"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.03174286,
+            -0.010685715
+          ],
+          [
+            0.03174286,
+            -0.010685715
+          ],
+          [
+            0.03174286,
+            0.010685715
+          ],
+          [
+            -0.03174286,
+            0.010685715
+          ]
+        ],
+        "radius": 0.03349318938636317,
+        "swept": null
+      },
+      "height": 0.025205716490745544,
+      "depth": 0,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "container_2f6a8c": "structure",
+        "container_6a7c4f": "structure",
+        "container_b4532f": "structure",
+        "container_c9ced1": "structure",
+        "container_d9b44a": "structure",
+        "dark_panel": "structure",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "prop_containers_stack.glb",
+          "triangles": 636
+        },
+        {
+          "file": "prop_containers_stack_lod2.glb",
+          "triangles": 444
+        }
+      ],
+      "triangles": 636,
+      "materialCount": 8
+    },
     "roof_3x3_crown": {
       "file": "roof_3x3_crown.glb",
       "category": "part",

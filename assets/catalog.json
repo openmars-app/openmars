@@ -5372,6 +5372,26 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/prop-containers-small",
+      "source": "models/kit/prop_containers_small.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-containers-small-lod2",
+      "source": "models/kit/prop_containers_small_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-containers-stack",
+      "source": "models/kit/prop_containers_stack.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-containers-stack-lod2",
+      "source": "models/kit/prop_containers_stack_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/roof-3x3-crown",
       "source": "models/kit/roof_3x3_crown.glb",
       "profile": "kit-model"
