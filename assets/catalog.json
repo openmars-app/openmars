@@ -5842,6 +5842,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/restricted-area",
+      "source": "models/kit/restricted_area.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/restricted-area-lod1",
+      "source": "models/kit/restricted_area_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/restricted-area-lod2",
+      "source": "models/kit/restricted_area_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/rock-boulder",
       "source": "models/kit/rock_boulder.glb",
       "profile": "kit-model"

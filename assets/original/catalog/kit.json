@@ -17109,6 +17109,112 @@
       "triangles": 1560,
       "materialCount": 10
     },
+    "restricted_area": {
+      "file": "restricted_area.glb",
+      "category": "site",
+      "tags": [
+        "restricted-area"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.146142855,
+            -0.08437562
+          ],
+          [
+            0,
+            -0.16875124
+          ],
+          [
+            0.146142855,
+            -0.08437562
+          ],
+          [
+            0.146142855,
+            0.08437562
+          ],
+          [
+            0.092230767,
+            0.122034095
+          ],
+          [
+            0.05956924,
+            0.140891224
+          ],
+          [
+            0,
+            0.16875124
+          ],
+          [
+            -0.146142855,
+            0.08437562
+          ]
+        ],
+        "radius": 0.16875124116875126,
+        "swept": null
+      },
+      "height": 0.05688424118182489,
+      "depth": 0.0000714210036676377,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0.06961428451538085,
+            0,
+            0.12057547977992465
+          ],
+          "forward": [
+            0.5000000067305869,
+            0,
+            0.8660253998985324
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "concrete_ffffff": "structure",
+        "dark_glass": "glass",
+        "dark_panel": "structure",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "metal_panels_c9d0d4": "structure",
+        "metal_panels_ffffff": "structure",
+        "neon_amber": "light",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [
+        {
+          "name": "restricted_area",
+          "purpose": "idle",
+          "duration": 5,
+          "loop": true,
+          "nodes": [
+            "restricted_area_barrier",
+            "restricted_area_radar"
+          ]
+        }
+      ],
+      "lods": [
+        {
+          "file": "restricted_area.glb",
+          "triangles": 7000
+        },
+        {
+          "file": "restricted_area_lod1.glb",
+          "triangles": 2334
+        },
+        {
+          "file": "restricted_area_lod2.glb",
+          "triangles": 1826
+        }
+      ],
+      "triangles": 7000,
+      "materialCount": 11
+    },
     "rock_boulder": {
       "file": "rock_boulder.glb",
       "category": "rock",
