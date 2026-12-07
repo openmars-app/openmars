@@ -1832,6 +1832,347 @@
       "triangles": 222,
       "materialCount": 9
     },
+    "city_tower_b_office": {
+      "file": "city_tower_b_office.glb",
+      "category": "building",
+      "tags": [
+        "office"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.019800002,
+            -0.015085715
+          ],
+          [
+            0.019800002,
+            -0.015085715
+          ],
+          [
+            0.019862859,
+            -0.002357143
+          ],
+          [
+            0.019862859,
+            0.002357143
+          ],
+          [
+            0.019800002,
+            0.015085715
+          ],
+          [
+            0.011,
+            0.019171428
+          ],
+          [
+            0.010057143,
+            0.019564286
+          ],
+          [
+            -0.010057143,
+            0.019564286
+          ],
+          [
+            -0.011,
+            0.019171428
+          ],
+          [
+            -0.017914286,
+            0.016028572
+          ],
+          [
+            -0.019800002,
+            0.015085715
+          ]
+        ],
+        "radius": 0.02489214589553817,
+        "swept": null
+      },
+      "height": 0.14755715429782867,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_bridge_0",
+          "kind": "bridge",
+          "position": [
+            0.018857142857142857,
+            0.045257141658238,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0,
+            0,
+            0.015400000299726213
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "dark_panel": "structure",
+        "facade_b_d3e3d8": "facade",
+        "landmark_curtain_ffffff": "facade",
+        "light_cool": "light",
+        "light_warm": "light",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "city_tower_b_office.glb",
+          "triangles": 218
+        },
+        {
+          "file": "city_tower_b_office_lod1.glb",
+          "triangles": 156
+        },
+        {
+          "file": "city_tower_b_office_lod2.glb",
+          "triangles": 107
+        }
+      ],
+      "triangles": 218,
+      "materialCount": 8
+    },
+    "city_tower_b_research": {
+      "file": "city_tower_b_research.glb",
+      "category": "building",
+      "tags": [
+        "research"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.019800002,
+            -0.015085715
+          ],
+          [
+            -0.015557143,
+            -0.016028572
+          ],
+          [
+            0.015557143,
+            -0.016028572
+          ],
+          [
+            0.019800002,
+            -0.015085715
+          ],
+          [
+            0.019862859,
+            -0.002357143
+          ],
+          [
+            0.019862859,
+            0.002357143
+          ],
+          [
+            0.019800002,
+            0.015085715
+          ],
+          [
+            0.004085714,
+            0.019564286
+          ],
+          [
+            -0.004085714,
+            0.019564286
+          ],
+          [
+            -0.019800002,
+            0.015085715
+          ]
+        ],
+        "radius": 0.02489214589553817,
+        "swept": null
+      },
+      "height": 0.14755715429782867,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_bridge_0",
+          "kind": "bridge",
+          "position": [
+            0.018857142857142857,
+            0.045257141658238,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0,
+            0,
+            0.015400000299726213
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "dark_glass": "glass",
+        "dark_panel": "structure",
+        "facade_c_e6eaed": "facade",
+        "landmark_curtain_ffffff": "facade",
+        "light_cool": "light",
+        "light_warm": "light",
+        "metal_panels_c4ced6": "structure",
+        "metal_panels_ffffff": "structure",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "city_tower_b_research.glb",
+          "triangles": 246
+        },
+        {
+          "file": "city_tower_b_research_lod1.glb",
+          "triangles": 180
+        },
+        {
+          "file": "city_tower_b_research_lod2.glb",
+          "triangles": 121
+        }
+      ],
+      "triangles": 246,
+      "materialCount": 11
+    },
+    "city_tower_b_residential": {
+      "file": "city_tower_b_residential.glb",
+      "category": "building",
+      "tags": [
+        "residential"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.019800002,
+            -0.015085715
+          ],
+          [
+            0.019800002,
+            -0.015085715
+          ],
+          [
+            0.019862859,
+            -0.002357143
+          ],
+          [
+            0.019862859,
+            0.002357143
+          ],
+          [
+            0.019800002,
+            0.015085715
+          ],
+          [
+            0.004714286,
+            0.019564286
+          ],
+          [
+            -0.004714286,
+            0.019564286
+          ],
+          [
+            -0.019800002,
+            0.015085715
+          ]
+        ],
+        "radius": 0.02489214589553817,
+        "swept": null
+      },
+      "height": 0.14755715429782867,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_bridge_0",
+          "kind": "bridge",
+          "position": [
+            0.018857142857142857,
+            0.045257141658238,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0,
+            0,
+            0.015400000299726213
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "dark_panel": "structure",
+        "facade_a_f2e8d6": "facade",
+        "landmark_curtain_ffffff": "facade",
+        "light_cool": "light",
+        "light_warm": "light",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "city_tower_b_residential.glb",
+          "triangles": 224
+        },
+        {
+          "file": "city_tower_b_residential_lod1.glb",
+          "triangles": 160
+        },
+        {
+          "file": "city_tower_b_residential_lod2.glb",
+          "triangles": 105
+        }
+      ],
+      "triangles": 224,
+      "materialCount": 8
+    },
     "port_landing_pad": {
       "file": "port_landing_pad.glb",
       "category": "port",

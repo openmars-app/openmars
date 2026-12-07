@@ -4312,6 +4312,51 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/city-tower-b-office",
+      "source": "models/kit/city_tower_b_office.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-b-office-lod1",
+      "source": "models/kit/city_tower_b_office_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-b-office-lod2",
+      "source": "models/kit/city_tower_b_office_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-b-research",
+      "source": "models/kit/city_tower_b_research.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-b-research-lod1",
+      "source": "models/kit/city_tower_b_research_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-b-research-lod2",
+      "source": "models/kit/city_tower_b_research_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-b-residential",
+      "source": "models/kit/city_tower_b_residential.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-b-residential-lod1",
+      "source": "models/kit/city_tower_b_residential_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-b-residential-lod2",
+      "source": "models/kit/city_tower_b_residential_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/port-landing-pad",
       "source": "models/kit/port_landing_pad.glb",
       "profile": "kit-model"
