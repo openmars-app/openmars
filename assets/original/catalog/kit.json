@@ -3796,6 +3796,134 @@
         }
       ]
     },
+    "industrial_hall_sawtooth": {
+      "file": "industrial_hall_sawtooth.glb",
+      "category": "building",
+      "tags": [
+        "industrial",
+        "hall"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.048085716,
+            -0.024514288
+          ],
+          [
+            -0.047928572,
+            -0.024985714
+          ],
+          [
+            -0.043228615,
+            -0.027200041
+          ],
+          [
+            -0.042428572,
+            -0.027531426
+          ],
+          [
+            -0.0385,
+            -0.027657144
+          ],
+          [
+            0.0385,
+            -0.027657144
+          ],
+          [
+            0.042428572,
+            -0.027531426
+          ],
+          [
+            0.042778201,
+            -0.027476052
+          ],
+          [
+            0.047928572,
+            -0.024985714
+          ],
+          [
+            0.048085716,
+            -0.024514288
+          ],
+          [
+            0.048085716,
+            0.024514288
+          ],
+          [
+            0.047928572,
+            0.024985714
+          ],
+          [
+            0.03394286,
+            0.02907143
+          ],
+          [
+            0.022628572,
+            0.02907143
+          ],
+          [
+            -0.047928572,
+            0.024985714
+          ],
+          [
+            -0.048085716,
+            0.024514288
+          ]
+        ],
+        "radius": 0.05405029169201985,
+        "swept": null
+      },
+      "height": 0.037714287638664246,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0.028285714285714282,
+            0,
+            0.02482857172829764
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "corrugated_56646d": "structure",
+        "corrugated_a9c0ce": "structure",
+        "dark_panel": "structure",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "light_dim": "light",
+        "light_warm": "light",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "industrial_hall_sawtooth.glb",
+          "triangles": 356
+        },
+        {
+          "file": "industrial_hall_sawtooth_lod1.glb",
+          "triangles": 156
+        },
+        {
+          "file": "industrial_hall_sawtooth_lod2.glb",
+          "triangles": 100
+        }
+      ],
+      "triangles": 356,
+      "materialCount": 11
+    },
     "port_landing_pad": {
       "file": "port_landing_pad.glb",
       "category": "port",

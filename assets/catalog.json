@@ -4492,6 +4492,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/industrial-hall-sawtooth",
+      "source": "models/kit/industrial_hall_sawtooth.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-sawtooth-lod1",
+      "source": "models/kit/industrial_hall_sawtooth_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-hall-sawtooth-lod2",
+      "source": "models/kit/industrial_hall_sawtooth_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/port-landing-pad",
       "source": "models/kit/port_landing_pad.glb",
       "profile": "kit-model"
