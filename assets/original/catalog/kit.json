@@ -641,6 +641,285 @@
       "triangles": 154,
       "materialCount": 8
     },
+    "city_low_b_commercial": {
+      "file": "city_low_b_commercial.glb",
+      "category": "building",
+      "tags": [
+        "commercial"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.019800002,
+            -0.010371429
+          ],
+          [
+            0.019800002,
+            -0.010371429
+          ],
+          [
+            0.019800002,
+            0.010371429
+          ],
+          [
+            0.009428572,
+            0.010842858
+          ],
+          [
+            -0.0132,
+            0.011691429
+          ],
+          [
+            -0.015085715,
+            0.011691429
+          ],
+          [
+            -0.017914286,
+            0.011314286
+          ],
+          [
+            -0.019800002,
+            0.010371429
+          ]
+        ],
+        "radius": 0.022351882793291103,
+        "swept": null
+      },
+      "height": 0.027971427887678146,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0,
+            0,
+            0.010685714585440499
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "dark_panel": "structure",
+        "district_shopfront_ffffff": "facade",
+        "district_sign_ffffff": "sign",
+        "facade_b_e6eaed": "facade",
+        "light_cool": "light",
+        "light_warm": "light",
+        "roof_ffffff": "roof",
+        "solar_ffffff": "solar",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "city_low_b_commercial.glb",
+          "triangles": 96
+        },
+        {
+          "file": "city_low_b_commercial_lod1.glb",
+          "triangles": 82
+        },
+        {
+          "file": "city_low_b_commercial_lod2.glb",
+          "triangles": 64
+        }
+      ],
+      "triangles": 96,
+      "materialCount": 9
+    },
+    "city_low_b_habitat": {
+      "file": "city_low_b_habitat.glb",
+      "category": "building",
+      "tags": [
+        "habitat"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.019800002,
+            -0.010371429
+          ],
+          [
+            0.019800002,
+            -0.010371429
+          ],
+          [
+            0.019800002,
+            0.010371429
+          ],
+          [
+            0.010057143,
+            0.012885714
+          ],
+          [
+            0.005185714,
+            0.013828572
+          ],
+          [
+            -0.005185714,
+            0.013828572
+          ],
+          [
+            -0.010057143,
+            0.012885714
+          ],
+          [
+            -0.019800002,
+            0.010371429
+          ]
+        ],
+        "radius": 0.022351882793291103,
+        "swept": null
+      },
+      "height": 0.027971427887678146,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0,
+            0,
+            0.01382857172829764
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "dark_panel": "structure",
+        "facade_h_ffffff": "facade",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "light_warm": "light",
+        "metal_panels_ffffff": "structure",
+        "roof_ffffff": "roof",
+        "solar_ffffff": "solar",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "city_low_b_habitat.glb",
+          "triangles": 102
+        },
+        {
+          "file": "city_low_b_habitat_lod1.glb",
+          "triangles": 88
+        },
+        {
+          "file": "city_low_b_habitat_lod2.glb",
+          "triangles": 70
+        }
+      ],
+      "triangles": 102,
+      "materialCount": 9
+    },
+    "city_low_b_industrial": {
+      "file": "city_low_b_industrial.glb",
+      "category": "building",
+      "tags": [
+        "industrial"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.019800002,
+            -0.010371429
+          ],
+          [
+            -0.015557143,
+            -0.011314286
+          ],
+          [
+            0.015557143,
+            -0.011314286
+          ],
+          [
+            0.019800002,
+            -0.010371429
+          ],
+          [
+            0.019800002,
+            0.010371429
+          ],
+          [
+            -0.001885714,
+            0.010842858
+          ],
+          [
+            -0.01697143,
+            0.010842858
+          ],
+          [
+            -0.019800002,
+            0.010371429
+          ]
+        ],
+        "radius": 0.022351882793291103,
+        "swept": null
+      },
+      "height": 0.027971427887678146,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            -0.009428571428571429,
+            0,
+            0.010685714585440499
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "corrugated_56646d": "structure",
+        "corrugated_9db5c4": "structure",
+        "dark_panel": "structure",
+        "facade_c_c6cdd2": "facade",
+        "hazard_ffffff": "structure",
+        "light_warm": "light",
+        "roof_ffffff": "roof",
+        "solar_ffffff": "solar",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "city_low_b_industrial.glb",
+          "triangles": 108
+        },
+        {
+          "file": "city_low_b_industrial_lod1.glb",
+          "triangles": 92
+        },
+        {
+          "file": "city_low_b_industrial_lod2.glb",
+          "triangles": 68
+        }
+      ],
+      "triangles": 108,
+      "materialCount": 9
+    },
     "port_landing_pad": {
       "file": "port_landing_pad.glb",
       "category": "port",
