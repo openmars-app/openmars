@@ -4642,6 +4642,51 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/floor-4x3-b1",
+      "source": "models/kit/floor_4x3_b1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-b1-lod1",
+      "source": "models/kit/floor_4x3_b1_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-b1-lod2",
+      "source": "models/kit/floor_4x3_b1_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-b2",
+      "source": "models/kit/floor_4x3_b2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-b2-lod1",
+      "source": "models/kit/floor_4x3_b2_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-b2-lod2",
+      "source": "models/kit/floor_4x3_b2_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-b4",
+      "source": "models/kit/floor_4x3_b4.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-b4-lod1",
+      "source": "models/kit/floor_4x3_b4_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/floor-4x3-b4-lod2",
+      "source": "models/kit/floor_4x3_b4_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/gallery-hall",
       "source": "models/kit/gallery_hall.glb",
       "profile": "kit-model"
