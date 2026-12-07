@@ -4402,6 +4402,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/enclosed-12",
+      "source": "models/kit/enclosed_12.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-12-lod1",
+      "source": "models/kit/enclosed_12_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-12-lod2",
+      "source": "models/kit/enclosed_12_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/enclosed-6",
       "source": "models/kit/enclosed_6.glb",
       "profile": "kit-model"
@@ -5409,6 +5424,21 @@
     {
       "id": "models/kit/roof-4x4-solar-lod2",
       "source": "models/kit/roof_4x4_solar_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-12",
+      "source": "models/kit/skybridge_12.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-12-lod1",
+      "source": "models/kit/skybridge_12_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-12-lod2",
+      "source": "models/kit/skybridge_12_lod2.glb",
       "profile": "kit-model"
     },
     {
