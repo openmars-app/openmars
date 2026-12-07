@@ -7122,6 +7122,26 @@
       "profile": "planet"
     },
     {
+      "id": "textures/planets/pluto/overview",
+      "source": "textures/planets/pluto/surface.jpg",
+      "profile": "colony-overview",
+      "provenance": {
+        "url": "https://science.nasa.gov/resource/pluto-global-color-map/",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "NASA/JHUAPL/SwRI, New Horizons"
+      }
+    },
+    {
+      "id": "textures/planets/pluto/surface",
+      "source": "textures/planets/pluto/surface.jpg",
+      "profile": "colony-surface",
+      "provenance": {
+        "url": "https://science.nasa.gov/resource/pluto-global-color-map/",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "NASA/JHUAPL/SwRI, New Horizons"
+      }
+    },
+    {
       "id": "textures/planets/saturn/overview",
       "source": "textures/planets/saturn/overview.jpg",
       "profile": "copy"
