@@ -12790,6 +12790,157 @@
       "triangles": 2080,
       "materialCount": 8
     },
+    "research_phased_array": {
+      "file": "research_phased_array.glb",
+      "category": "prop",
+      "tags": [
+        "phased-array"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.015777143,
+            0.009114286
+          ],
+          [
+            -0.015714286,
+            -0.012885714
+          ],
+          [
+            0.015714286,
+            -0.012885714
+          ],
+          [
+            0.015777143,
+            0.009114286
+          ],
+          [
+            0.015777143,
+            0.009302857
+          ],
+          [
+            -0.015777143,
+            0.009302857
+          ]
+        ],
+        "radius": 0.02032192046164419,
+        "swept": null
+      },
+      "height": 0.017799630761146545,
+      "depth": 0,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "dark_panel": "structure",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "metal_panels_dde3e6": "structure",
+        "research_array_ffffff": "structure",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "research_phased_array.glb",
+          "triangles": 174
+        },
+        {
+          "file": "research_phased_array_lod1.glb",
+          "triangles": 144
+        },
+        {
+          "file": "research_phased_array_lod2.glb",
+          "triangles": 108
+        }
+      ],
+      "triangles": 174,
+      "materialCount": 8
+    },
+    "research_radar_tower": {
+      "file": "research_radar_tower.glb",
+      "category": "prop",
+      "tags": [
+        "radar"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.012571429,
+            -0.012571429
+          ],
+          [
+            0.012571429,
+            -0.012571429
+          ],
+          [
+            0.012571429,
+            0.012571429
+          ],
+          [
+            0.004557143,
+            0.014960001
+          ],
+          [
+            -0.002042857,
+            0.014960001
+          ],
+          [
+            -0.012571429,
+            0.012571429
+          ]
+        ],
+        "radius": 0.017778686407989124,
+        "swept": null
+      },
+      "height": 0.07118571582755873,
+      "depth": 0,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "dark_panel": "structure",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "light_warm": "light",
+        "metal_panels_dde3e6": "structure",
+        "metal_panels_ffffff": "structure",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [
+        {
+          "name": "research_radar_tower",
+          "purpose": "idle",
+          "duration": 20,
+          "loop": true,
+          "nodes": [
+            "research_radar_tower_antenna"
+          ]
+        }
+      ],
+      "lods": [
+        {
+          "file": "research_radar_tower.glb",
+          "triangles": 1270
+        },
+        {
+          "file": "research_radar_tower_lod1.glb",
+          "triangles": 888
+        },
+        {
+          "file": "research_radar_tower_lod2.glb",
+          "triangles": 642
+        }
+      ],
+      "triangles": 1270,
+      "materialCount": 11
+    },
     "research_uplink": {
       "file": "research_uplink.glb",
       "category": "prop",
