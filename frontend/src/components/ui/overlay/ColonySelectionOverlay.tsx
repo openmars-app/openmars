@@ -94,16 +94,11 @@ const ColonySelectionOverlay: React.FC<ColonySelectionOverlayProps> = ({
 
               return (
                 <GameButton
-                  emphasis="quiet"
+                  emphasis="secondary"
+                  surface="console"
                   key={colony.id}
                   type="button"
-                  className={`w-full text-left px-3 py-2.5 rounded-none border transition-all ${
-                    !selectable
-                      ? "border-white/5 bg-white/[0.01] opacity-40 cursor-default"
-                      : isSelected
-                        ? "border-space-blue-500 bg-space-blue-900/60 cursor-pointer"
-                        : "border-white/10 bg-white/[0.02] hover:border-white/25 hover:bg-white/[0.04] cursor-pointer"
-                  }`}
+                  className="w-full text-left px-3 py-2.5"
                   disabled={submitting || !selectable}
                   selected={isSelected}
                   aria-pressed={isSelected}
