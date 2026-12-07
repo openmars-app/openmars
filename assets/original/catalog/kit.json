@@ -10130,6 +10130,134 @@
       "triangles": 636,
       "materialCount": 8
     },
+    "prop_floodlight": {
+      "file": "prop_floodlight.glb",
+      "category": "prop",
+      "tags": [
+        "floodlight"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.004714286,
+            0.000567614
+          ],
+          [
+            -0.003457143,
+            -0.003457143
+          ],
+          [
+            0.003457143,
+            -0.003457143
+          ],
+          [
+            0.004714286,
+            0.000567614
+          ],
+          [
+            0.004714286,
+            0.003754791
+          ],
+          [
+            0.004242857,
+            0.00380461
+          ],
+          [
+            -0.002827041,
+            0.004160442
+          ],
+          [
+            -0.004714286,
+            0.003754791
+          ]
+        ],
+        "radius": 0.006026853247742838,
+        "swept": null
+      },
+      "height": 0.046388573944568634,
+      "depth": 4.228744160356865e-18,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "concrete_ffffff": "structure",
+        "dark_panel": "structure",
+        "light_warm": "light",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "prop_floodlight.glb",
+          "triangles": 340
+        },
+        {
+          "file": "prop_floodlight_lod1.glb",
+          "triangles": 84
+        },
+        {
+          "file": "prop_floodlight_lod2.glb",
+          "triangles": 72
+        }
+      ],
+      "triangles": 340,
+      "materialCount": 5
+    },
+    "prop_light_pylon": {
+      "file": "prop_light_pylon.glb",
+      "category": "prop",
+      "tags": [
+        "accent-light"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.002514286,
+            -0.002514286
+          ],
+          [
+            0.002514286,
+            -0.002514286
+          ],
+          [
+            0.002514286,
+            0.002514286
+          ],
+          [
+            -0.002514286,
+            0.002514286
+          ]
+        ],
+        "radius": 0.0035557383644405373,
+        "swept": null
+      },
+      "height": 0.0321200005710125,
+      "depth": 0,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "concrete_ffffff": "structure",
+        "dark_panel": "structure",
+        "light_cool": "light",
+        "metal_panels_ffffff": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "prop_light_pylon.glb",
+          "triangles": 184
+        },
+        {
+          "file": "prop_light_pylon_lod1.glb",
+          "triangles": 96
+        }
+      ],
+      "triangles": 184,
+      "materialCount": 5
+    },
     "roof_3x3_crown": {
       "file": "roof_3x3_crown.glb",
       "category": "part",

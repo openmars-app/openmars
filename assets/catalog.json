@@ -5392,6 +5392,31 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/prop-floodlight",
+      "source": "models/kit/prop_floodlight.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-floodlight-lod1",
+      "source": "models/kit/prop_floodlight_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-floodlight-lod2",
+      "source": "models/kit/prop_floodlight_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-light-pylon",
+      "source": "models/kit/prop_light_pylon.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-light-pylon-lod1",
+      "source": "models/kit/prop_light_pylon_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/roof-3x3-crown",
       "source": "models/kit/roof_3x3_crown.glb",
       "profile": "kit-model"
