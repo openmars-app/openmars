@@ -5107,6 +5107,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/land-claim",
+      "source": "models/kit/land_claim.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/land-claim-lod1",
+      "source": "models/kit/land_claim_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/land-claim-lod2",
+      "source": "models/kit/land_claim_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/podium-3x3-habitat",
       "source": "models/kit/podium_3x3_habitat.glb",
       "profile": "kit-model"
