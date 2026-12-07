@@ -5577,6 +5577,36 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/prop-tank-horizontal",
+      "source": "models/kit/prop_tank_horizontal.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-tank-horizontal-lod1",
+      "source": "models/kit/prop_tank_horizontal_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-tank-horizontal-lod2",
+      "source": "models/kit/prop_tank_horizontal_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-tank-vertical",
+      "source": "models/kit/prop_tank_vertical.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-tank-vertical-lod1",
+      "source": "models/kit/prop_tank_vertical_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-tank-vertical-lod2",
+      "source": "models/kit/prop_tank_vertical_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/roof-3x3-crown",
       "source": "models/kit/roof_3x3_crown.glb",
       "profile": "kit-model"

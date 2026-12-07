@@ -11664,6 +11664,119 @@
       "triangles": 708,
       "materialCount": 5
     },
+    "prop_tank_horizontal": {
+      "file": "prop_tank_horizontal.glb",
+      "category": "prop",
+      "tags": [
+        "tank"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.015714286,
+            -0.007071429
+          ],
+          [
+            0.015714286,
+            -0.007071429
+          ],
+          [
+            0.015714286,
+            0.007071429
+          ],
+          [
+            -0.015714286,
+            0.007071429
+          ]
+        ],
+        "radius": 0.017232061038942672,
+        "swept": null
+      },
+      "height": 0.013042857870459557,
+      "depth": 0,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "prop_tank_horizontal.glb",
+          "triangles": 1456
+        },
+        {
+          "file": "prop_tank_horizontal_lod1.glb",
+          "triangles": 1134
+        },
+        {
+          "file": "prop_tank_horizontal_lod2.glb",
+          "triangles": 318
+        }
+      ],
+      "triangles": 1456,
+      "materialCount": 3
+    },
+    "prop_tank_vertical": {
+      "file": "prop_tank_vertical.glb",
+      "category": "prop",
+      "tags": [
+        "tank"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.011,
+            -0.011
+          ],
+          [
+            0.011,
+            -0.011
+          ],
+          [
+            0.011,
+            0.011
+          ],
+          [
+            -0.011,
+            0.011
+          ]
+        ],
+        "radius": 0.015556350201660393,
+        "swept": null
+      },
+      "height": 0.03645714372396469,
+      "depth": 0,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "dark_panel": "structure",
+        "metal_panels_ffffff": "structure",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "prop_tank_vertical.glb",
+          "triangles": 2328
+        },
+        {
+          "file": "prop_tank_vertical_lod1.glb",
+          "triangles": 1236
+        },
+        {
+          "file": "prop_tank_vertical_lod2.glb",
+          "triangles": 1110
+        }
+      ],
+      "triangles": 2328,
+      "materialCount": 4
+    },
     "roof_3x3_crown": {
       "file": "roof_3x3_crown.glb",
       "category": "part",
