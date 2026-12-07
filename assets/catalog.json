@@ -4957,6 +4957,66 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/podium-3x3-habitat",
+      "source": "models/kit/podium_3x3_habitat.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-habitat-lod1",
+      "source": "models/kit/podium_3x3_habitat_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-habitat-lod2",
+      "source": "models/kit/podium_3x3_habitat_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-office",
+      "source": "models/kit/podium_3x3_office.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-office-lod1",
+      "source": "models/kit/podium_3x3_office_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-office-lod2",
+      "source": "models/kit/podium_3x3_office_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-research",
+      "source": "models/kit/podium_3x3_research.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-research-lod1",
+      "source": "models/kit/podium_3x3_research_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-research-lod2",
+      "source": "models/kit/podium_3x3_research_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-residential",
+      "source": "models/kit/podium_3x3_residential.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-residential-lod1",
+      "source": "models/kit/podium_3x3_residential_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-3x3-residential-lod2",
+      "source": "models/kit/podium_3x3_residential_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/port-landing-pad",
       "source": "models/kit/port_landing_pad.glb",
       "profile": "kit-model"
