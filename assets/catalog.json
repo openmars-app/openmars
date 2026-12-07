@@ -5772,6 +5772,81 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/wall-pressure-corner",
+      "source": "models/kit/wall_pressure_corner.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-corner-lod1",
+      "source": "models/kit/wall_pressure_corner_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-corner-lod2",
+      "source": "models/kit/wall_pressure_corner_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-end",
+      "source": "models/kit/wall_pressure_end.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-end-lod1",
+      "source": "models/kit/wall_pressure_end_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-end-lod2",
+      "source": "models/kit/wall_pressure_end_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-gate",
+      "source": "models/kit/wall_pressure_gate.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-gate-lod1",
+      "source": "models/kit/wall_pressure_gate_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-gate-lod2",
+      "source": "models/kit/wall_pressure_gate_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-straight",
+      "source": "models/kit/wall_pressure_straight.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-straight-lod1",
+      "source": "models/kit/wall_pressure_straight_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-straight-lod2",
+      "source": "models/kit/wall_pressure_straight_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-tower",
+      "source": "models/kit/wall_pressure_tower.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-tower-lod1",
+      "source": "models/kit/wall_pressure_tower_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-pressure-tower-lod2",
+      "source": "models/kit/wall_pressure_tower_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/phobos",
       "source": "models/phobos.glb",
       "profile": "model-detail"
