@@ -4282,6 +4282,36 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/city-tower-a-commercial",
+      "source": "models/kit/city_tower_a_commercial.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-a-commercial-lod1",
+      "source": "models/kit/city_tower_a_commercial_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-a-commercial-lod2",
+      "source": "models/kit/city_tower_a_commercial_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-a-office",
+      "source": "models/kit/city_tower_a_office.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-a-office-lod1",
+      "source": "models/kit/city_tower_a_office_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/city-tower-a-office-lod2",
+      "source": "models/kit/city_tower_a_office_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/port-landing-pad",
       "source": "models/kit/port_landing_pad.glb",
       "profile": "kit-model"
