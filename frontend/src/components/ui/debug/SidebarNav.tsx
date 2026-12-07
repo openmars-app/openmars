@@ -11,12 +11,18 @@ export type ActiveItem =
   | "bots";
 
 interface SidebarNavProps {
+  compact?: boolean;
   activeItem: ActiveItem;
   onSelectItem: (item: ActiveItem) => void;
   developmentMode: boolean;
 }
 
-const SidebarNav: React.FC<SidebarNavProps> = ({ activeItem, onSelectItem, developmentMode }) => {
+const SidebarNav: React.FC<SidebarNavProps> = ({
+  compact = false,
+  activeItem,
+  onSelectItem,
+  developmentMode,
+}) => {
   const { playButtonClickSound } = useSoundEffects();
   const handleSelectItem = (item: ActiveItem) => {
     void playButtonClickSound();
@@ -54,8 +60,8 @@ const SidebarNav: React.FC<SidebarNavProps> = ({ activeItem, onSelectItem, devel
   return (
     <div
       style={{
-        width: "180px",
-        minWidth: "180px",
+        width: compact ? "128px" : "180px",
+        minWidth: compact ? "128px" : "180px",
         background: "rgba(20, 20, 20, 0.5)",
         borderRight: "1px solid #333",
         overflow: "auto",

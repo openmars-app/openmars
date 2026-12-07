@@ -130,6 +130,11 @@ const glyphs: Record<string, ReactNode> = {
       <path d="m8 2-6 11h6l-1 9 8-13H9zM17 15h6m-3-3v6" />
     </>
   ),
+  "clear-tile": (
+    <>
+      <path d="m12 2 9 5v10l-9 5-9-5V7zM8 8l8 8m0-8-8 8" />
+    </>
+  ),
   "tile-replacement": (
     <>
       <path d="m8 2 6 3v7l-6 3-6-3V5zm8 7 6 3v7l-6 3-6-3v-4M12 3h8v4m-3-3 3 3 3-3" />

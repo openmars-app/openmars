@@ -1,5 +1,5 @@
 import FloatingWindow from "./FloatingWindow.tsx";
-import GameButton from "@/components/ui/buttons/GameButton.tsx";
+import TilePicker from "./TilePicker";
 import React from "react";
 import { globalWebSocketManager } from "../../../services/globalWebSocketManager.ts";
 import {
@@ -38,10 +38,11 @@ const TilePlacerWindow: React.FC<TilePlacerWindowProps> = ({
 
   const { getZIndex } = useWindowManager();
 
-  const handleTileClick = async (tileType: string) => {
+  const handleTileClick = async (tile: PlaceableTileTypeDto) => {
     const command: StartTileSelectionAdminCommand = {
       playerId: playerId,
-      tileType: tileType,
+      tileType: tile.type,
+      cardId: tile.cardId,
     };
     const adminRequest: AdminCommandRequest = {
       commandType: AdminCommandTypeStartTileSelection as any,
@@ -77,18 +78,11 @@ const TilePlacerWindow: React.FC<TilePlacerWindowProps> = ({
           overflowY: "auto",
         }}
       >
-        {tileTypes.map((tile) => (
-          <GameButton
-            emphasis="secondary"
-            key={tile.type}
-            onClick={() => void handleTileClick(tile.type)}
-            onMouseDown={(e) => e.stopPropagation()}
-            size="sm"
-            className="!justify-start"
-          >
-            {tile.label}
-          </GameButton>
-        ))}
+        <TilePicker
+          tiles={tileTypes}
+          disabled={!playerId}
+          onSelect={(tile) => void handleTileClick(tile)}
+        />
       </div>
     </FloatingWindow>
   );
