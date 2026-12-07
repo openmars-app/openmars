@@ -4067,21 +4067,6 @@
       "profile": "icon"
     },
     {
-      "id": "models/bird",
-      "source": "models/bird.glb",
-      "profile": "model"
-    },
-    {
-      "id": "models/fence",
-      "source": "models/fence.glb",
-      "profile": "model"
-    },
-    {
-      "id": "models/flowers",
-      "source": "models/flowers.glb",
-      "profile": "model"
-    },
-    {
       "id": "models/kit/asteroid",
       "source": "models/kit/asteroid.glb",
       "profile": "kit-model"
@@ -6862,36 +6847,6 @@
       "profile": "model-detail"
     },
     {
-      "id": "models/pines",
-      "source": "models/pines.glb",
-      "profile": "model",
-      "provenance": {
-        "url": "https://www.cgtrader.com/free-3d-models/plant/conifer/free-pine-trees-sample-model-6ce9f61e2ff2bc4b922aeda874e96d5b",
-        "license": "CGTrader Royalty Free License",
-        "maps": "Pine4m LOD2 (262 tris) converted from Collada; diffuse resized to 512, leaf/branch brightened 1.3x with a cool green tint"
-      }
-    },
-    {
-      "id": "models/rock",
-      "source": "models/rock.glb",
-      "profile": "model"
-    },
-    {
-      "id": "models/satellite",
-      "source": "models/satellite.glb",
-      "profile": "model"
-    },
-    {
-      "id": "models/spaceship",
-      "source": "models/spaceship.glb",
-      "profile": "model"
-    },
-    {
-      "id": "models/trees",
-      "source": "models/trees.glb",
-      "profile": "model"
-    },
-    {
       "id": "textures/effects/smoke",
       "source": "textures/effects/smoke.png",
       "profile": "copy"
@@ -7279,36 +7234,6 @@
       "profile": "copy"
     },
     {
-      "id": "textures/terrain/concrete-tile-facade-color",
-      "source": "textures/terrain/concrete-tile-facade-color.jpg",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/concrete_tile_facade",
-        "license": "CC0-1.0",
-        "maps": "Diffuse (sRGB), 1K"
-      }
-    },
-    {
-      "id": "textures/terrain/concrete-tile-facade-normal",
-      "source": "textures/terrain/concrete-tile-facade-normal.png",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/concrete_tile_facade",
-        "license": "CC0-1.0",
-        "maps": "OpenGL normal XYZ; linear 8-bit from EXR, 1K"
-      }
-    },
-    {
-      "id": "textures/terrain/concrete-tile-facade-roughness",
-      "source": "textures/terrain/concrete-tile-facade-roughness.png",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/concrete_tile_facade",
-        "license": "CC0-1.0",
-        "maps": "Roughness; linear 8-bit from EXR, 1K"
-      }
-    },
-    {
       "id": "textures/terrain/detail-array",
       "layers": [
         "textures/terrain/leafy-grass-detail",
@@ -7457,66 +7382,6 @@
       "id": "textures/terrain/noise-mid",
       "source": "textures/terrain/noise-mid.png",
       "profile": "copy"
-    },
-    {
-      "id": "textures/terrain/rectangular-facade-tiles-color",
-      "source": "textures/terrain/rectangular-facade-tiles-color.jpg",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/rectangular_facade_tiles",
-        "license": "CC0-1.0",
-        "maps": "Diffuse (sRGB), 1K"
-      }
-    },
-    {
-      "id": "textures/terrain/rectangular-facade-tiles-normal",
-      "source": "textures/terrain/rectangular-facade-tiles-normal.png",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/rectangular_facade_tiles",
-        "license": "CC0-1.0",
-        "maps": "OpenGL normal XYZ; linear 8-bit from EXR, 1K"
-      }
-    },
-    {
-      "id": "textures/terrain/rectangular-facade-tiles-roughness",
-      "source": "textures/terrain/rectangular-facade-tiles-roughness.png",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/rectangular_facade_tiles",
-        "license": "CC0-1.0",
-        "maps": "Roughness; linear 8-bit from EXR, 1K"
-      }
-    },
-    {
-      "id": "textures/terrain/ribbed-concrete-wall-color",
-      "source": "textures/terrain/ribbed-concrete-wall-color.jpg",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/ribbed_concrete_wall",
-        "license": "CC0-1.0",
-        "maps": "Diffuse (sRGB), 1K"
-      }
-    },
-    {
-      "id": "textures/terrain/ribbed-concrete-wall-normal",
-      "source": "textures/terrain/ribbed-concrete-wall-normal.png",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/ribbed_concrete_wall",
-        "license": "CC0-1.0",
-        "maps": "OpenGL normal XYZ; linear 8-bit from EXR, 1K"
-      }
-    },
-    {
-      "id": "textures/terrain/ribbed-concrete-wall-roughness",
-      "source": "textures/terrain/ribbed-concrete-wall-roughness.png",
-      "profile": "copy",
-      "provenance": {
-        "url": "https://polyhaven.com/a/ribbed_concrete_wall",
-        "license": "CC0-1.0",
-        "maps": "Roughness; linear 8-bit from EXR, 1K"
-      }
     },
     {
       "id": "textures/terrain/rock",

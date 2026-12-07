@@ -1,7 +1,10 @@
+import { DEFAULT_VISUAL_TUNING } from "../stores/visualTuningStore";
+import { LayoutPreparation } from "./layoutPreparation";
+import { loadKitAssets } from "./kitAssets";
 import { TerrainPreparation } from "./terrainPreparation";
 import { backendPreference, type BackendPreference, type EngineBackend } from "./backend";
-import { readHudInsets } from "../hooks/useHudInsets";
-import { getLayoutMode } from "../hooks/useLayoutMode";
+import { readHudInsets, subscribeHudInsets } from "../hooks/useHudInsets";
+import { getLayoutMode, subscribeLayoutMode } from "../hooks/useLayoutMode";
 import type { SceneDiagnostics } from "./diagnostics";
 import type { EngineStatus } from "./status";
 import type {
@@ -33,6 +36,9 @@ interface Renderer {
   drain_profile(maxEvents: number): string;
   frame(width: number, height: number, deltaSeconds: number): boolean;
   prepare_cpu(): boolean;
+  layout_catalog(): string;
+  layout_request(): string;
+  accept_layout(json: string): void;
   terrain_request(): Uint8Array;
   accept_terrain(bytes: Uint8Array): boolean;
   preparation(): string;
@@ -47,7 +53,18 @@ interface Renderer {
   set_focus(json: string): string;
   menu_pointer(x: number, y: number): void;
   asset_demand(): string;
+  detail_demand(): string;
   set_reduced_motion(reduced: boolean): void;
+  set_atmosphere_tuning(
+    thickness: number,
+    haze: number,
+    halo: number,
+    topFill: number,
+    sunRadiance: number,
+  ): void;
+  set_world_look(bloom: number, bloomThreshold: number, vignette: number): void;
+  finish_kit_assets(): void;
+  install_kit_asset(id: string, filename: string, bytes: Uint8Array): void;
   install_asset(request: number, id: string, filename: string, bytes: Uint8Array): void;
   asset_stats(): string;
   pointer(x: number, y: number, clientX: number, clientY: number, inspect: boolean): string;
@@ -93,6 +110,47 @@ async function loadModule(backend: EngineBackend) {
   }
 }
 
+/** Local display multipliers over every authored atmosphere profile. */
+export interface AtmosphereTuning {
+  thickness: number;
+  haze: number;
+  halo: number;
+  /** Strength of the authored fill light shining on every surface from straight above */
+  topFill: number;
+  /** Multiplier on the sun's own brightness; above one it outshines white and gathers the bloom */
+  sunRadiance: number;
+}
+
+/** Local display look of the world camera. */
+export interface WorldLook {
+  bloom: number;
+  bloomThreshold: number;
+  vignette: number;
+}
+
+interface RendererFailure {
+  backend: EngineBackend;
+  message: string;
+  at: number;
+  stage: string;
+  graphics: string;
+  wasmBytes: number;
+  nativePreparation: string;
+  nativeAssets: string;
+  nativePerformance: string;
+}
+
+function saveFailure(failure: RendererFailure, recoveryFailures?: string[]) {
+  try {
+    sessionStorage.setItem(
+      "openmars.renderer.failure",
+      JSON.stringify({ ...failure, recoveryFailures }),
+    );
+  } catch {
+    /* Storage may be unavailable. */
+  }
+}
+
 export function startEngine(
   host: HTMLElement,
   report: (status: EngineStatus) => void,
@@ -104,18 +162,42 @@ export function startEngine(
   let disposed = false;
   let graphics = useGraphicsSettingsStore.getState().settings;
   let applyGraphics: ((settings: GraphicsSettings) => void) | undefined;
+  let atmosphereTuning: AtmosphereTuning = {
+    thickness: DEFAULT_VISUAL_TUNING.atmosphereThickness,
+    haze: DEFAULT_VISUAL_TUNING.atmosphereHaze,
+    halo: DEFAULT_VISUAL_TUNING.atmosphereHalo,
+    topFill: DEFAULT_VISUAL_TUNING.topFillLight,
+    sunRadiance: DEFAULT_VISUAL_TUNING.sunRadiance,
+  };
+  let applyAtmosphereTuning: ((tuning: AtmosphereTuning) => void) | undefined;
+  let worldLook: WorldLook = { bloom: 0, bloomThreshold: 0.6, vignette: 0 };
+  let applyWorldLook: ((look: WorldLook) => void) | undefined;
   let paused = false;
   let cleanupAttempt = () => {};
   let sceneJSON = "null";
   let sceneSnapshot: SceneSnapshot | null = null;
   let menuJSON = "null";
-  let entryJSON = JSON.stringify({ tiles: "settled", lighting: "steady" } satisfies WorldEntry);
-  let focusJSON = JSON.stringify({ type: "body", body: "mars" } satisfies FocusTarget);
+  let entryJSON = JSON.stringify({
+    tiles: "settled",
+    lighting: "steady",
+  } satisfies WorldEntry);
+  let focusJSON = JSON.stringify({
+    type: "body",
+    body: "mars",
+  } satisfies FocusTarget);
   let sceneMapId: string | null = null;
   let applyFocus: ((json: string) => void) | undefined;
   let applyMenu: ((json: string) => void) | undefined;
   let applyEntry: ((json: string) => void) | undefined;
   let sceneGameId: string | null = null;
+  const backends: EngineBackend[] = preference === "auto" ? ["webgpu", "webgl2"] : [preference];
+  let triedDeviceRecovery = false;
+  let recoveryTimer: number | undefined;
+  let recoveryView: {
+    gameId: string | null;
+    focus: string;
+    camera: SceneDiagnostics["camera"];
+  } | null = null;
   let sceneDelivery: "snapshot" | "live" = "snapshot";
   let applyScene: ((json: string, delivery: "snapshot" | "live") => void) | undefined;
   let readSceneStats: (() => SceneDiagnostics | null) | undefined;
@@ -139,6 +221,35 @@ export function startEngine(
     canvas.dataset.engineBackend = backend;
     canvas.style.cssText = "display:block;width:100%;height:100%;touch-action:none";
     host.replaceChildren(canvas);
+    // Resize notifications avoid forcing DOM layout on every submitted frame.
+    // Pointer events still measure the live rectangle for accurate coordinates.
+    let canvasSize: Pick<DOMRectReadOnly, "width" | "height"> = canvas.getBoundingClientRect();
+    const resizeObserver = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) {
+        canvasSize = entry.contentRect;
+        viewportDirty = true;
+      }
+    });
+    resizeObserver.observe(canvas);
+    let viewportDirty = true;
+    const unsubscribeLayout = subscribeLayoutMode(() => {
+      viewportDirty = true;
+    });
+    let hudInsets = readHudInsets();
+    const unsubscribeInsets = subscribeHudInsets(() => {
+      hudInsets = readHudInsets();
+      viewportDirty = true;
+    });
+    signal.addEventListener(
+      "abort",
+      () => {
+        resizeObserver.disconnect();
+        unsubscribeInsets();
+        unsubscribeLayout();
+      },
+      { once: true },
+    );
     let engine: Renderer | undefined;
     let meter: EngineMeter | undefined;
     let unregisterNative: (() => void) | undefined;
@@ -147,9 +258,12 @@ export function startEngine(
     let frame = 0;
     let ready = false;
     let started = false;
+    let failed = false;
     let preparation = "";
     let overlayJSON = "";
     let assetDownload: AbortController | undefined;
+    let detailDownload: AbortController | undefined;
+    let detailKey = "";
     let assetRequest: number | null = null;
     let requiresAssets = false;
     let downloadingAssets = false;
@@ -158,6 +272,7 @@ export function startEngine(
     let cpuScheduled = false;
     let cpuToken = 0;
     let terrainPreparation: TerrainPreparation | undefined;
+    let layoutPreparation: LayoutPreparation | undefined;
     const cancelCpu = () => {
       cpuScheduled = false;
       cpuToken++;
@@ -183,10 +298,15 @@ export function startEngine(
       );
     });
     void aborted.catch(() => {});
-    const timer = window.setTimeout(
-      () => abort.abort(new Error("The renderer did not finish starting.")),
-      60_000,
-    );
+    let timer: number | undefined;
+    const startupProgress = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(
+        () => abort.abort(new Error("The renderer did not finish starting.")),
+        60_000,
+      );
+    };
+    startupProgress();
     cleanupAttempt = () => {
       engineProfiler.resetFrameGap();
       engineProfiler.flush();
@@ -209,11 +329,15 @@ export function startEngine(
       resetFrameClock = undefined;
       cameraMotion.clear();
       clearCameraMotion = undefined;
+      detailDownload?.abort();
+      detailKey = "";
       assetDownload?.abort();
       window.clearTimeout(sceneTimer);
       cancelCpu();
       cpuChannel.port1.close();
       cpuChannel.port2.close();
+      layoutPreparation?.dispose();
+      layoutPreparation = undefined;
       terrainPreparation?.dispose();
       terrainPreparation = undefined;
       window.clearTimeout(timer);
@@ -234,7 +358,13 @@ export function startEngine(
     ) {
       throw new Error("WebGPU is unavailable in this browser or connection.");
     }
-    emit({ phase: "loading", backend, message: "Loading renderer", loaded: 0, total: null });
+    emit({
+      phase: "loading",
+      backend,
+      message: "Loading renderer",
+      loaded: 0,
+      total: null,
+    });
     const endModule = engineProfiler.span("wasm.module", { backend }, "loading.wait");
     let module: WasmModule;
     try {
@@ -260,7 +390,14 @@ export function startEngine(
             if (done) break;
             chunks.push(value);
             loaded += value.byteLength;
-            emit({ phase: "loading", backend, message: "Loading renderer", loaded, total });
+            startupProgress();
+            emit({
+              phase: "loading",
+              backend,
+              message: "Loading renderer",
+              loaded,
+              total,
+            });
           }
         } else {
           const chunk = new Uint8Array(await response.arrayBuffer());
@@ -285,6 +422,7 @@ export function startEngine(
       }
       initialized.add(backend);
     }
+    startupProgress();
     emit({ phase: "preparing", backend, message: "Preparing renderer" });
     const endCreation = engineProfiler.span("engine.create", { backend }, "loading.wait");
     const creation = module.Engine.create(canvas).then((created) => {
@@ -299,9 +437,20 @@ export function startEngine(
     } finally {
       endCreation();
     }
+    await loadKitAssets(signal, (id, filename, bytes) => {
+      engine!.install_kit_asset(id, filename, bytes);
+      startupProgress();
+    });
+    engine.finish_kit_assets();
     const profilingEngine = engine;
     engine.set_graphics(JSON.stringify(graphics));
     applyGraphics = (settings) => engine?.set_graphics(JSON.stringify(settings));
+    applyAtmosphereTuning = ({ thickness, haze, halo, topFill, sunRadiance }) =>
+      engine?.set_atmosphere_tuning(thickness, haze, halo, topFill, sunRadiance);
+    applyAtmosphereTuning(atmosphereTuning);
+    applyWorldLook = ({ bloom, bloomThreshold, vignette }) =>
+      engine?.set_world_look(bloom, bloomThreshold, vignette);
+    applyWorldLook(worldLook);
     unregisterNative = engineProfiler.native({
       setEnabled: (active, hostNowMs) => profilingEngine.set_profiling(active, hostNowMs),
       setContext: (context) => profilingEngine.set_profile_context(context),
@@ -369,29 +518,58 @@ export function startEngine(
     readSceneStats = () => (engine ? JSON.parse(engine.scene_stats()) : null);
     readAssetStats = () => (engine ? JSON.parse(engine.asset_stats()) : {});
     const fail = (error: unknown) => {
+      if (failed || signal.aborted || disposed) return;
+      failed = true;
+      const message = error instanceof Error ? error.message : String(error);
+      const recoverDevice =
+        started &&
+        backend === "webgpu" &&
+        /^DeviceLost\b/i.test(message) &&
+        (!triedDeviceRecovery || preference === "auto");
       let nativePreparation = "unavailable";
       let nativeAssets = "unavailable";
+      let nativePerformance = "unavailable";
+      let wasmBytes = 0;
       try {
+        // Record capacity before diagnostic serialization, which can itself
+        // fail when allocation is the reason the renderer stopped.
+        if (recoverDevice) {
+          const camera = readSceneStats?.()?.camera;
+          if (camera) recoveryView = { gameId: sceneGameId, focus: focusJSON, camera };
+        }
+        wasmBytes = engine?.linear_memory().buffer.byteLength ?? 0;
         nativePreparation = engine?.preparation() ?? "unavailable";
+        nativePerformance = engine?.performance_stats() ?? "unavailable";
         const assets = readAssetStats?.() ?? {};
-        const structures = readSceneStats?.()?.structures;
+        const kit = readSceneStats?.()?.kit;
         // Keep this below the recorder's per-string limit, as valid JSON.
         nativeAssets = JSON.stringify({
           activeCameras: assets.activeCameras,
+          encodedKitBytes: assets.encodedKitBytes,
+          releasedKitBytes: assets.releasedKitBytes,
+          kitBufferPool: assets.kitBufferPool,
           terrainRevision: assets.terrainRevision,
           terrainRequestedRevision: assets.terrainRequestedRevision,
           terrainTransitioning: assets.terrainTransitioning,
-          foliageModels: assets.foliageModels,
-          foliagePlants: assets.foliagePlants,
-          structurePlots: structures?.plots,
-          structurePending: structures?.pending,
-          structureRetiringMeshes: structures?.retiringMeshes,
-          structureReady: structures?.ready,
+          kitTiles: kit?.tiles,
+          kitInstances: kit?.instances,
+          kitPending: kit?.pending,
+          kitReady: kit?.ready,
         });
       } catch {
         // A lost device may also make inspection fail. Preserve the original cause.
       }
-      const details = { backend, nativePreparation, nativeAssets };
+      const details = {
+        backend,
+        nativePreparation,
+        nativeAssets,
+        nativePerformance,
+        wasmBytes,
+        stage: started ? "running" : "startup",
+        graphics: JSON.stringify(graphics),
+      };
+      const failure = { ...details, message, at: Date.now() };
+      saveFailure(failure);
       console.error("Open Mars renderer failed", error, details);
       engineProfiler.failure(error, details);
       if (requiresAssets) {
@@ -401,13 +579,23 @@ export function startEngine(
         rejectReady(error);
       } else {
         cleanupAttempt();
-        emit({
-          phase: "error",
-          backend,
-          message: error instanceof Error ? error.message : String(error),
-        });
+        if (recoverDevice) {
+          // A restarted browser GPU process can temporarily refuse new adapters.
+          // After a second loss on WebGPU, proceed directly to the fallback.
+          const candidates: EngineBackend[] = triedDeviceRecovery ? ["webgl2"] : backends;
+          triedDeviceRecovery = true;
+          emit({ phase: "preparing", backend, message: "Restoring the renderer" });
+          recoveryTimer = window.setTimeout(() => void startBackends(candidates, failure), 750);
+        } else {
+          emit({ phase: "error", stage: "running", backend, message });
+        }
       }
     };
+    // Device loss can arrive while rendering is paused or the queue is stalled.
+    const device = profilingEngine.browser_device() as {
+      lost?: Promise<{ message: string }>;
+    } | null;
+    void device?.lost?.then((info) => fail(new Error(`DeviceLost: ${info.message}`)));
     // Generation lives in a dedicated worker. Bounded packing tasks can also
     // run between animation frames; GPU publication stays in frame().
     const prepareCpu = () => {
@@ -417,6 +605,7 @@ export function startEngine(
       }
       try {
         terrainPreparation?.poll();
+        layoutPreparation?.poll();
         if (engine.prepare_cpu()) {
           // MessageChannel yields without nested setTimeout's timer clamping.
           // Native packing still bounds the amount of work in each task.
@@ -432,6 +621,14 @@ export function startEngine(
     });
     cpuChannel.port1.start();
     terrainPreparation = new TerrainPreparation(engine, () => prepareCpu(), fail);
+    layoutPreparation = new LayoutPreparation(engine, () => prepareCpu(), fail);
+    const sceneProgress = () => {
+      window.clearTimeout(sceneTimer);
+      sceneTimer = window.setTimeout(
+        () => fail(new Error("The world did not finish loading.")),
+        60_000,
+      );
+    };
     const applyDelivery = (outcome: string) => {
       if (!engine) return;
       if (!["replace", "resync", "live"].includes(outcome)) {
@@ -447,21 +644,21 @@ export function startEngine(
       if (!changed) {
         // Quiet snapshots keep the current stream and cannot extend its deadline.
         if (wasReady) {
-          sceneTimer = window.setTimeout(
-            () => fail(new Error("The world did not finish loading.")),
-            60_000,
-          );
+          sceneProgress();
         }
         return;
       }
+      detailDownload?.abort();
+      detailKey = "";
       assetDownload?.abort();
       window.clearTimeout(sceneTimer);
       assetRequest = demand.request;
       requiresAssets = demand.assets.length > 0;
       downloadingAssets = false;
-      sceneTimer = window.setTimeout(() => {
-        if (assetRequest === demand.request) fail(new Error("The world did not finish loading."));
-      }, 60_000);
+      // Scene preparation now owns the timeout. A slow cold load can span many
+      // minutes while installs and GPU warming continue to make progress.
+      window.clearTimeout(timer);
+      sceneProgress();
       if (demand.assets.length === 0) return;
       const download = new AbortController();
       assetDownload = download;
@@ -490,6 +687,7 @@ export function startEngine(
             );
             try {
               engine.install_asset(demand.request, id, filename, bytes);
+              sceneProgress();
             } finally {
               endInstall();
             }
@@ -500,13 +698,43 @@ export function startEngine(
           endAssets();
           if (!download.signal.aborted && assetRequest === demand.request) {
             downloadingAssets = false;
-            emit({ phase: "preparing", backend, message: "Preparing world assets" });
+            emit({
+              phase: "preparing",
+              backend,
+              message: "Preparing world assets",
+            });
           }
         })
         .catch((error) => {
           endAssets();
           if (!download.signal.aborted && assetRequest === demand.request) fail(error);
         });
+    };
+    const refreshDetail = () => {
+      if (!engine) return;
+      const demand: AssetDemand = JSON.parse(engine.detail_demand());
+      const key = demand.request + "/" + (demand.assets[0]?.id ?? "");
+      if (key === detailKey) return;
+      detailDownload?.abort();
+      detailKey = key;
+      if (!demand.assets.length) return;
+      const controller = new AbortController();
+      detailDownload = controller;
+      void loadWorldAssets(
+        demand,
+        controller.signal,
+        engine.max_texture_dimension_2d(),
+        () => {},
+        (id, filename, bytes) => {
+          if (!controller.signal.aborted)
+            engine?.install_asset(demand.request, id, filename, bytes);
+        },
+      ).catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          console.warn("Colony surface detail unavailable", error);
+          detailKey = "";
+        }
+      });
     };
     applyScene = (json, delivery) => {
       try {
@@ -521,6 +749,7 @@ export function startEngine(
             }
             if (json !== "null") engine.set_focus(focusJSON);
             applyDelivery(outcome);
+            refreshDetail();
           }
         } finally {
           endScene();
@@ -539,7 +768,10 @@ export function startEngine(
     applyFocus = (json) => {
       try {
         cameraMotion.clear();
-        if (engine && sceneGameId !== null) applyDelivery(engine.set_focus(json));
+        if (engine && sceneGameId !== null) {
+          applyDelivery(engine.set_focus(json));
+          refreshDetail();
+        }
       } catch (error) {
         fail(error);
       }
@@ -568,7 +800,14 @@ export function startEngine(
     };
     const pointers = new Map<
       number,
-      { x: number; y: number; startX: number; startY: number; button: number; dragged: boolean }
+      {
+        x: number;
+        y: number;
+        startX: number;
+        startY: number;
+        button: number;
+        dragged: boolean;
+      }
     >();
     const dispatchPointer = (event: PointerEvent, hover: boolean, inspect = false) => {
       if (!engine || paused || !ready || document.hidden) {
@@ -624,6 +863,7 @@ export function startEngine(
           for (const pointer of pointers.values()) {
             pointer.dragged = true;
           }
+          clearHover();
         }
       },
       { signal },
@@ -633,7 +873,7 @@ export function startEngine(
       (event) => {
         const previous = pointers.get(event.pointerId);
         if (!previous) {
-          if (event.pointerType === "mouse") {
+          if (pointers.size === 0 && event.pointerType === "mouse") {
             dispatchPointer(event, true);
           }
           return;
@@ -654,8 +894,12 @@ export function startEngine(
             );
           }
         } else {
-          if (Math.hypot(event.clientX - previous.startX, event.clientY - previous.startY) > 8) {
+          if (
+            !previous.dragged &&
+            Math.hypot(event.clientX - previous.startX, event.clientY - previous.startY) > 8
+          ) {
             previous.dragged = true;
+            clearHover();
           }
           if (previous.dragged) {
             const sensitivity = 0.006 * useCameraSettingsStore.getState().orbitSensitivity;
@@ -665,9 +909,6 @@ export function startEngine(
               0,
             );
           }
-        }
-        if (previous.dragged) {
-          clearHover();
         }
         previous.x = event.clientX;
         previous.y = event.clientY;
@@ -752,7 +993,9 @@ export function startEngine(
       },
       { signal },
     );
-    canvas.addEventListener("contextmenu", (event) => event.preventDefault(), { signal });
+    canvas.addEventListener("contextmenu", (event) => event.preventDefault(), {
+      signal,
+    });
     let lastFrameTime: number | undefined;
     const limiter = new FrameLimiter();
     resetFrameClock = () => {
@@ -777,13 +1020,14 @@ export function startEngine(
         frame = requestAnimationFrame(draw);
         return;
       }
+      layoutPreparation?.poll();
       const profiling = engineProfiler.active;
       const profileStart = profiling ? performance.now() : 0;
       const endDraw = engineProfiler.span("browser.frame", undefined, "browser.cpu");
       let activeFrame = false;
       try {
         if (engine && !document.hidden && (!paused || !ready)) {
-          const bounds = canvas.getBoundingClientRect();
+          const bounds = canvasSize;
           if (bounds.width > 0 && bounds.height > 0) {
             activeFrame = true;
             if (profiling) engineProfiler.animationFrame(timestamp, true);
@@ -806,23 +1050,27 @@ export function startEngine(
                 renderHeight: height,
                 renderScale: dpr,
               });
+              viewportDirty = true;
               if (canvas.width !== width) canvas.width = width;
               if (canvas.height !== height) canvas.height = height;
             }
-            const insets = readHudInsets();
-            engine.viewport(
-              new Float32Array([
-                bounds.width,
-                bounds.height,
-                insets.top,
-                insets.bottom,
-                insets.left,
-                insets.right,
-              ]),
-              width,
-              height,
-              getLayoutMode().isCompact,
-            );
+            if (viewportDirty) {
+              const insets = hudInsets;
+              engine.viewport(
+                new Float32Array([
+                  bounds.width,
+                  bounds.height,
+                  insets.top,
+                  insets.bottom,
+                  insets.left,
+                  insets.right,
+                ]),
+                width,
+                height,
+                getLayoutMode().isCompact,
+              );
+              viewportDirty = false;
+            }
             const delta =
               paused || lastFrameTime === undefined
                 ? 0
@@ -867,12 +1115,32 @@ export function startEngine(
               const stage = engine.preparation();
               if (stage !== preparation) {
                 preparation = stage;
+                sceneProgress();
                 emit({ phase: "preparing", backend, message: stage });
               }
             }
             if (rendered && !ready && !downloadingAssets) {
               ready = true;
               started = true;
+              if (recoveryView) {
+                if (recoveryView.gameId === sceneGameId && recoveryView.focus === focusJSON) {
+                  const current = readSceneStats?.()?.camera;
+                  const saved = recoveryView.camera;
+                  if (current && !saved.framing && current.distance > 0 && saved.distance > 0) {
+                    const zoom = Math.log(saved.distance / current.distance);
+                    const steps = Math.max(1, Math.ceil(Math.abs(zoom)));
+                    for (let step = 0; step < steps; step++) {
+                      engine.camera_input(
+                        (saved.yaw - current.yaw) / steps,
+                        (saved.pitch - current.pitch) / steps,
+                        zoom / steps,
+                        false,
+                      );
+                    }
+                  }
+                }
+                recoveryView = null;
+              }
               window.clearTimeout(timer);
               window.clearTimeout(sceneTimer);
               emit({
@@ -918,10 +1186,10 @@ export function startEngine(
     await firstFrame;
   };
 
-  void (async () => {
-    const backends: EngineBackend[] = preference === "auto" ? ["webgpu", "webgl2"] : [preference];
+  async function startBackends(candidates: EngineBackend[], loss?: RendererFailure) {
     const failures: string[] = [];
-    for (const backend of backends) {
+    for (const backend of candidates) {
+      if (disposed) return;
       try {
         await startBackend(backend);
         return;
@@ -932,10 +1200,17 @@ export function startEngine(
         cleanupAttempt();
         if (disposed) return;
         failures.push(`${backend}: ${error instanceof Error ? error.message : String(error)}`);
+        if (loss) saveFailure(loss, failures);
       }
     }
-    emit({ phase: "error", message: failures.join(" ") });
-  })();
+    emit({
+      phase: "error",
+      stage: loss ? "running" : "startup",
+      backend: loss?.backend,
+      message: failures.join(" "),
+    });
+  }
+  void startBackends(backends);
 
   return {
     setPerformanceActive(active: boolean) {
@@ -984,7 +1259,10 @@ export function startEngine(
         return;
       }
       if (scene?.gameId !== sceneGameId || scene?.mapId !== sceneMapId)
-        focusJSON = JSON.stringify({ type: "body", body: "mars" } satisfies FocusTarget);
+        focusJSON = JSON.stringify({
+          type: "body",
+          body: "mars",
+        } satisfies FocusTarget);
       sceneGameId = scene?.gameId ?? null;
       sceneMapId = scene?.mapId ?? null;
       const endSnapshot = engineProfiler.span("scene.serialize", undefined, "bridge.cpu");
@@ -1009,6 +1287,14 @@ export function startEngine(
       graphics = settings;
       applyGraphics?.(settings);
     },
+    setAtmosphereTuning(tuning: AtmosphereTuning) {
+      atmosphereTuning = tuning;
+      applyAtmosphereTuning?.(tuning);
+    },
+    setWorldLook(look: WorldLook) {
+      worldLook = look;
+      applyWorldLook?.(look);
+    },
     setPaused(value: boolean) {
       if (paused !== value) {
         clearCameraMotion?.();
@@ -1018,6 +1304,7 @@ export function startEngine(
     },
     dispose() {
       disposed = true;
+      window.clearTimeout(recoveryTimer);
       cleanupAttempt();
       host.replaceChildren();
     },

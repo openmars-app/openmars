@@ -75,9 +75,9 @@ func TestSaveValidationBoundaries(t *testing.T) {
 	valid := encodeSave(t, g, action)
 	cases := map[string][]byte{
 		"array": []byte(`[]`), "null": []byte(`null`), "empty": nil, "invalid": []byte(`asd`),
-		"unknown":      bytes.Replace(valid, []byte(`"formatVersion":1`), []byte(`"formatVersion":1,"unknown":0`), 1),
-		"missing":      bytes.Replace(valid, []byte(`"formatVersion":1,`), nil, 1),
-		"duplicate":    bytes.Replace(valid, []byte(`"formatVersion":1`), []byte(`"formatVersion":1,"formatVersion":1`), 1),
+		"unknown":      bytes.Replace(valid, []byte(`"formatVersion":2`), []byte(`"formatVersion":2,"unknown":0`), 1),
+		"missing":      bytes.Replace(valid, []byte(`"formatVersion":2,`), nil, 1),
+		"duplicate":    bytes.Replace(valid, []byte(`"formatVersion":2`), []byte(`"formatVersion":2,"formatVersion":2`), 1),
 		"trailing":     append(bytes.Clone(valid), []byte(`{}`)...),
 		"deep":         []byte(strings.Repeat(`[`, 66) + `0` + strings.Repeat(`]`, 66)),
 		"long-value":   []byte(`{"x":"` + strings.Repeat("x", save.MaxStringBytes+1) + `"}`),

@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	FormatVersion  = 1
+	FormatVersion  = 2
 	RulesVersion   = 1
 	MaxBytes       = 128 << 20
 	MaxEntries     = 100000

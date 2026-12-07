@@ -1,6 +1,7 @@
 //! One scene-owned, portable atmosphere block shared by halos and surface haze.
 pub mod material;
 pub mod standard;
+mod surface_pbr;
 use bevy::{
     camera::{
         RenderTarget,
@@ -35,6 +36,9 @@ pub struct AtmosphereUniform {
     /// Ambient radiance, sky rotation about Y, display sky brightness, decorative seconds.
     pub lighting: Vec4,
     pub metadata: UVec4,
+    /// Sun surface radiance multiplier; above one the sun outshines white, so bloom favours it.
+    pub display: Vec4,
+    pub contact_bounds: Vec4,
 }
 impl Default for AtmosphereUniform {
     fn default() -> Self {
@@ -45,9 +49,59 @@ impl Default for AtmosphereUniform {
             profiles: [Vec4::ZERO; MAX_BODIES],
             sun: Vec4::ZERO,
             sun_color: Vec4::ONE,
-            lighting: Vec4::new(crate::lighting::ambient_radiance(), 0., 0.65, 0.),
+            lighting: Vec4::new(crate::lighting::ambient_radiance(), 0., 0.3, 0.),
             metadata: UVec4::ZERO,
+            display: Vec4::new(1., 0., 0., 0.),
+            contact_bounds: Vec4::ZERO,
         }
+    }
+}
+/// Local display multipliers over every authored profile; they never reach game state.
+#[derive(Resource, Clone, Copy, Debug)]
+pub struct AtmosphereTuning {
+    pub thickness: f64,
+    pub haze: f64,
+    pub halo: f64,
+    /// Strength of the authored fill light that shines on every surface from straight above.
+    pub top_fill: f64,
+    /// Multiplier on the sun's own surface brightness.
+    pub sun_radiance: f64,
+}
+impl Default for AtmosphereTuning {
+    fn default() -> Self {
+        Self {
+            thickness: 1.,
+            haze: 1.,
+            halo: 1.,
+            top_fill: 1.,
+            sun_radiance: 1.,
+        }
+    }
+}
+impl AtmosphereTuning {
+    pub fn new(
+        thickness: f64,
+        haze: f64,
+        halo: f64,
+        top_fill: f64,
+        sun_radiance: f64,
+    ) -> Result<Self, &'static str> {
+        if [thickness, haze, halo, top_fill, sun_radiance]
+            .into_iter()
+            .any(|v| !v.is_finite() || !(0. ..=8.).contains(&v))
+        {
+            return Err("Invalid atmosphere tuning");
+        }
+        Ok(Self {
+            thickness,
+            haze,
+            halo,
+            top_fill,
+            sun_radiance,
+        })
+    }
+    fn thickness(&self, authored: f64) -> f64 {
+        (authored * self.thickness).clamp(0.0001, 1.)
     }
 }
 pub struct BodySpec {
@@ -73,7 +127,7 @@ pub struct Input {
 }
 struct Halo {
     hull: Option<bevy::asset::AssetId<Mesh>>,
-    entities: Vec<Entity>,
+    entity: Entity,
     mesh: Handle<Mesh>,
     warm: u8,
 }
@@ -114,7 +168,7 @@ impl AtmosphereRuntime {
         (!self.ready).then(|| format!("Preparing atmosphere ({} bodies)", self.halos.len()))
     }
     pub fn diagnostics(&self) -> serde_json::Value {
-        serde_json::json!({"ready":self.ready,"bodies":self.uniform.as_ref().map_or(0,|u|u.get().metadata.x),"uniforms":usize::from(self.uniform.is_some()),"bytes":self.uniform.as_ref().and_then(|u|u.buffer()).map_or(0,|b|b.size()),"buffer":self.uniform.as_ref().and_then(|u|u.buffer()).map(|b|format!("{:?}",b.id())),"allocations":self.allocations,"retirements":self.retirements,"retired":self.retired.len(),"writes":self.writes,"sample":self.halos.iter().map(|(id,h)|serde_json::json!({"id":id,"entities":h.entities.iter().map(Entity::to_string).collect::<Vec<_>>(),"warmFrames":h.warm})).collect::<Vec<_>>(),"profiles":self.uniform.as_ref().map(|u|u.get().profiles[..u.get().metadata.x as usize].iter().map(|p|p.to_array()).collect::<Vec<_>>())})
+        serde_json::json!({"ready":self.ready,"bodies":self.uniform.as_ref().map_or(0,|u|u.get().metadata.x),"uniforms":usize::from(self.uniform.is_some()),"bytes":self.uniform.as_ref().and_then(|u|u.buffer()).map_or(0,|b|b.size()),"buffer":self.uniform.as_ref().and_then(|u|u.buffer()).map(|b|format!("{:?}",b.id())),"allocations":self.allocations,"retirements":self.retirements,"retired":self.retired.len(),"writes":self.writes,"sample":self.halos.iter().map(|(id,h)|serde_json::json!({"id":id,"entities":[h.entity.to_string()],"warmFrames":h.warm})).collect::<Vec<_>>(),"profiles":self.uniform.as_ref().map(|u|u.get().profiles[..u.get().metadata.x as usize].iter().map(|p|p.to_array()).collect::<Vec<_>>())})
     }
     fn collect(&mut self) {
         for r in &mut self.retired {
@@ -135,9 +189,7 @@ impl AtmosphereRuntime {
     fn clear(&mut self, world: &mut World) {
         let mut meshes = Vec::new();
         for (_, h) in std::mem::take(&mut self.halos) {
-            for e in h.entities {
-                world.despawn(e);
-            }
+            world.despawn(h.entity);
             meshes.push(h.mesh);
         }
         if let Some(e) = self.camera.take() {
@@ -186,6 +238,7 @@ impl AtmosphereRuntime {
         {
             return Err("Invalid atmosphere view or body bound".into());
         }
+        let tuning = *world.resource::<AtmosphereTuning>();
         let mut wanted = BTreeSet::new();
         for b in &input.bodies {
             b.body.validate()?;
@@ -208,9 +261,7 @@ impl AtmosphereRuntime {
             .collect::<Vec<_>>()
         {
             let h = self.halos.remove(&id).unwrap();
-            for e in h.entities {
-                world.despawn(e);
-            }
+            world.despawn(h.entity);
             self.retired.push(Retired {
                 buffer: None,
                 _shared: None,
@@ -229,16 +280,52 @@ impl AtmosphereRuntime {
                 });
             self.shared = Some(Shared { mesh, material });
         }
+        let climate = world
+            .resource::<crate::scene::SceneState>()
+            .0
+            .as_ref()
+            .and_then(|scene| {
+                world
+                    .get_resource::<crate::terrain::surface::SurfaceRuntime>()
+                    .and_then(|surface| surface.climate())
+                    .or_else(|| {
+                        openmars_scene::climate::from_parameters(
+                            openmars_scene::climate::ClimateParameters {
+                                temperature: scene.temperature as f64,
+                                oxygen: scene.oxygen as f64,
+                                oceans: scene.oceans as f64,
+                                max_oceans: scene.max_oceans as f64,
+                            },
+                        )
+                        .ok()
+                    })
+            });
         let mut data = AtmosphereUniform {
+            contact_bounds: world
+                .resource::<crate::terrain::bake::BakeRuntime>()
+                .contact_maps()
+                .map_or(Vec4::ZERO, |(_, bounds)| {
+                    Vec4::from_array(bounds.map(|v| v as f32))
+                }),
             sun: input.sun.extend(input.intensity as f32),
-            sun_color: input.sun_color.extend(1.),
+            sun_color: input.sun_color.extend(tuning.top_fill as f32),
             lighting: Vec4::new(
                 input.ambient,
                 input.sky_rotation,
                 input.sky_brightness,
-                input.seconds,
+                if world.resource::<crate::scene::MotionPreference>().0 {
+                    0.
+                } else {
+                    input.seconds
+                },
             ),
             metadata: UVec4::new(input.bodies.len() as u32, 0, 0, 0),
+            display: Vec4::new(
+                tuning.sun_radiance as f32,
+                climate.map_or(0., |c| c.plant_frost as f32),
+                climate.map_or(0., |c| c.frost as f32),
+                0.,
+            ),
             ..default()
         };
         let view = input.camera.to_matrix().inverse();
@@ -254,22 +341,26 @@ impl AtmosphereRuntime {
                 input.height,
             )?;
             let p = b.profile;
+            // Preserve the irregular body’s authored halo width.
+            let shell = if b.follows_mesh {
+                p.thickness
+            } else {
+                tuning.thickness(p.thickness)
+            };
             data.bodies[index] = center.extend(radius);
             data.colors[index] =
                 Vec3::from_array(p.color.map(|v| v as f32)).extend(f32::from(view_z <= b.radius));
             data.shadows[index] = Vec3::from_array(p.shadow.map(|v| v as f32)).extend(0.);
             data.profiles[index] = Vec4::new(
-                p.thickness as f32,
-                (p.intensity * input.intensity * visibility) as f32,
-                p.halo as f32,
+                shell as f32,
+                (p.intensity * tuning.haze * input.intensity * visibility) as f32,
+                (p.halo * tuning.halo) as f32,
                 f32::from(b.follows_mesh),
             );
             let hull = spec.hull.as_ref().map(Handle::id);
             if self.halos.get(&spec.id).is_some_and(|h| h.hull != hull) {
                 let old = self.halos.remove(&spec.id).unwrap();
-                for entity in old.entities {
-                    world.despawn(entity);
-                }
+                world.despawn(old.entity);
                 self.retired.push(Retired {
                     buffer: None,
                     _shared: None,
@@ -280,45 +371,40 @@ impl AtmosphereRuntime {
             if !self.halos.contains_key(&spec.id) {
                 let shared = self.shared.as_ref().unwrap();
                 let mesh = spec.hull.clone().unwrap_or_else(|| shared.mesh.clone());
-                let count = if b.follows_mesh { 16 } else { 1 };
-                let mut entities = Vec::with_capacity(count);
-                for _ in 0..count {
-                    entities.push(
-                        world
-                            .spawn((
-                                Mesh3d(mesh.clone()),
-                                MeshMaterial3d(shared.material.clone()),
-                                MeshTag::new(index as u32),
-                                Transform::IDENTITY,
-                                RenderLayers::layer(2),
-                                NoFrustumCulling,
-                                NotShadowCaster,
-                                NotShadowReceiver,
-                            ))
-                            .id(),
-                    );
-                }
+                let entity = world
+                    .spawn((
+                        Mesh3d(mesh.clone()),
+                        MeshMaterial3d(shared.material.clone()),
+                        MeshTag::new(index as u32),
+                        Transform::IDENTITY,
+                        RenderLayers::layer(2),
+                        NoFrustumCulling,
+                        NotShadowCaster,
+                        NotShadowReceiver,
+                    ))
+                    .id();
                 self.halos.insert(
                     spec.id.clone(),
                     Halo {
                         hull,
-                        entities,
+                        entity,
                         mesh,
                         warm: 0,
                     },
                 );
             }
             let halo = self.halos.get_mut(&spec.id).unwrap();
-            if uploaded.contains(&spec.id) {
-                halo.warm = halo.warm.saturating_add(1).min(2);
+            if halo.warm < 2 && uploaded.contains(&spec.id) {
+                halo.warm += 1;
+                // The spherical shells have fixed object-space bounds. Phobos
+                // rebuilds its silhouette mesh for the current viewpoint.
+                if halo.warm == 2 && !b.follows_mesh {
+                    world.entity_mut(halo.entity).remove::<NoFrustumCulling>();
+                }
             }
-            for (layer, &entity) in halo.entities.iter().enumerate() {
-                let thickness = if b.follows_mesh {
-                    p.thickness * (layer + 1) as f64 / 16.
-                } else {
-                    p.thickness
-                };
-                world.entity_mut(entity).insert((
+            {
+                let thickness = if b.follows_mesh { 0. } else { shell };
+                world.entity_mut(halo.entity).insert((
                     Transform {
                         translation: center,
                         rotation: spec.rotation,
@@ -437,6 +523,7 @@ pub struct AtmospherePlugin;
 impl Plugin for AtmospherePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<AtmosphereRuntime>()
+            .init_resource::<AtmosphereTuning>()
             .add_plugins((material::HaloMaterialPlugin, standard::HazeMaterialPlugin));
     }
 }
@@ -445,10 +532,13 @@ impl Plugin for AtmospherePlugin {
 mod tests {
     use super::*;
     #[test]
-    fn portable_layout_is_one_1088_byte_block_for_all_sixteen_bodies() {
-        assert_eq!(AtmosphereUniform::min_size().get(), 1088);
+    fn portable_layout_fits_all_bodies_in_one_uniform_block() {
+        assert_eq!(
+            AtmosphereUniform::min_size().get(),
+            96 + 64 * MAX_BODIES as u64
+        );
         let data = AtmosphereUniform::default();
-        assert_eq!(data.bodies.len(), 16);
+        assert_eq!(data.bodies.len(), MAX_BODIES);
         assert_eq!(data.metadata.x, 0);
     }
 }

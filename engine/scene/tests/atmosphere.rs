@@ -19,5 +19,5 @@ fn invalid_profiles_and_views_never_reach_gpu_uniforms() {
         follows_mesh: false,
     };
     assert!(b.validate().is_err());
-    assert_eq!(atmosphere::MAX_BODIES, 16);
+    assert_eq!(atmosphere::MAX_BODIES, 20);
 }

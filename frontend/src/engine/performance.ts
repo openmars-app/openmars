@@ -85,6 +85,7 @@ const object = (value: unknown): BrowserObject | null =>
 export class DrawCounter {
   private restores = new Set<() => void>();
   private active = false;
+  private captureFrame = true;
   private work = emptyWork();
   private buffers = new WeakMap<BrowserObject, Work>();
   private bundles = new WeakMap<BrowserObject, Work>();
@@ -115,6 +116,13 @@ export class DrawCounter {
     }
   }
 
+  setFrameActive(active: boolean) {
+    this.captureFrame = active;
+    if (this.backend === "webgl2") {
+      this.setActive(active);
+    }
+  }
+
   beginFrame() {
     this.work = emptyWork();
   }
@@ -127,11 +135,17 @@ export class DrawCounter {
     key: string,
     handler: (call: Call, args: unknown[]) => unknown,
   ) {
+    return this.install(target, key, (original) => {
+      const call: Call = (...values) => Reflect.apply(original, target, values);
+      return (...args: unknown[]) => handler(call, args);
+    });
+  }
+
+  private install(target: BrowserObject, key: string, wrap: (original: Call) => Call) {
     const original = Reflect.get(target, key);
     if (typeof original !== "function") return () => {};
     const descriptor = Object.getOwnPropertyDescriptor(target, key);
-    const call: Call = (...values) => Reflect.apply(original, target, values);
-    const wrapped = (...args: unknown[]) => handler(call, args);
+    const wrapped = wrap(original.bind(target));
     Object.defineProperty(target, key, { configurable: true, writable: true, value: wrapped });
     const restore = () => {
       if (Reflect.get(target, key) === wrapped) {
@@ -191,7 +205,9 @@ export class DrawCounter {
     }
     this.patch(device, "createCommandEncoder", (call, args) => {
       const encoder = object(call(...args));
-      if (!encoder) return encoder;
+      if (!encoder || !this.captureFrame) {
+        return encoder;
+      }
       const work = emptyWork();
       const restorePass = this.patch(encoder, "beginRenderPass", (begin, values) => {
         const pass = object(begin(...values));
@@ -218,6 +234,9 @@ export class DrawCounter {
     const queue = object(Reflect.get(device, "queue"));
     if (queue)
       this.patch(queue, "submit", (call, args) => {
+        if (!this.captureFrame) {
+          return call(...args);
+        }
         const buffers = Array.from(args[0] as Iterable<BrowserObject>);
         const result = call(buffers);
         for (const buffer of buffers) {
@@ -234,50 +253,75 @@ export class DrawCounter {
 
   private observePass(pass: BrowserObject, work: Work, terminal: "end" | "finish") {
     let topology: unknown;
-    const restores: (() => void)[] = [];
-    const patch = (key: string, handler: (call: Call, args: unknown[]) => unknown) => {
-      restores.push(this.patch(pass, key, handler));
-    };
-    patch("setPipeline", (call, args) => {
-      const pipeline = object(args[0]);
-      topology = pipeline ? this.topologies.get(pipeline) : undefined;
-      return call(...args);
-    });
-    for (const method of ["draw", "drawIndexed"])
-      patch(method, (call, args) => {
-        const result = call(...args);
-        this.record(work, topology, Number(args[0]), Number(args[1] ?? 1));
+    // Passes and bundle encoders are single-use. Their wrappers can expire with
+    // the encoder instead of creating descriptor/restore closures and deleting
+    // eight properties at the end of every sampled pass. Persistent device and
+    // queue observers still restore their exact original methods on deactivation.
+    const methods = Object.fromEntries(
+      [
+        "setPipeline",
+        "draw",
+        "drawIndexed",
+        "drawIndirect",
+        "drawIndexedIndirect",
+        "executeBundles",
+        terminal,
+      ].map((key) => [key, Reflect.get(pass, key) as Call]),
+    );
+    Object.assign(pass, {
+      setPipeline: (value: unknown) => {
+        const pipeline = object(value);
+        topology = pipeline ? this.topologies.get(pipeline) : undefined;
+        return methods.setPipeline.call(pass, value);
+      },
+      draw: (count: number, instances = 1, first = 0, firstInstance = 0) => {
+        const result = methods.draw.call(pass, count, instances, first, firstInstance);
+        this.record(work, topology, count, instances);
         return result;
-      });
-    for (const method of ["drawIndirect", "drawIndexedIndirect"])
-      patch(method, (call, args) => {
-        const result = call(...args);
+      },
+      drawIndexed: (count: number, instances = 1, first = 0, base = 0, firstInstance = 0) => {
+        const result = methods.drawIndexed.call(pass, count, instances, first, base, firstInstance);
+        this.record(work, topology, count, instances);
+        return result;
+      },
+      drawIndirect: (buffer: unknown, offset: number) => {
+        const result = methods.drawIndirect.call(pass, buffer, offset);
         work.draws++;
         work.indirect++;
         work.unknownTriangles = true;
         return result;
-      });
-    patch("executeBundles", (call, args) => {
-      const bundles = Array.from(args[0] as Iterable<BrowserObject>);
-      const result = call(bundles);
-      for (const bundle of bundles) {
-        const recorded = this.bundles.get(bundle);
-        if (recorded) merge(work, recorded);
-        else {
-          work.unknownDraws = true;
-          work.unknownTriangles = true;
+      },
+      drawIndexedIndirect: (buffer: unknown, offset: number) => {
+        const result = methods.drawIndexedIndirect.call(pass, buffer, offset);
+        work.draws++;
+        work.indirect++;
+        work.unknownTriangles = true;
+        return result;
+      },
+      executeBundles: (values: Iterable<BrowserObject>) => {
+        const bundles = Array.from(values);
+        const result = methods.executeBundles.call(pass, bundles);
+        for (const bundle of bundles) {
+          const recorded = this.bundles.get(bundle);
+          if (recorded) {
+            merge(work, recorded);
+          } else {
+            work.unknownDraws = true;
+            work.unknownTriangles = true;
+          }
         }
-      }
-      return result;
-    });
-    patch(terminal, (call, args) => {
-      const result = call(...args);
-      if (terminal === "finish") {
-        const bundle = object(result);
-        if (bundle) this.bundles.set(bundle, work);
-      }
-      for (const restore of restores) restore();
-      return result;
+        return result;
+      },
+      [terminal]: (...args: unknown[]) => {
+        const result = methods[terminal].apply(pass, args);
+        if (terminal === "finish") {
+          const bundle = object(result);
+          if (bundle) {
+            this.bundles.set(bundle, work);
+          }
+        }
+        return result;
+      },
     });
   }
 }
@@ -298,6 +342,8 @@ export class EngineMeter {
   private cpuTotal = 0;
   private cpuFrames = 0;
   private lastWork: Work | null = null;
+  private nextDrawSample = 0;
+  private measuringDraws = false;
 
   constructor(
     private engine: MeasuredEngine,
@@ -320,11 +366,19 @@ export class EngineMeter {
     this.cpuTotal = 0;
     this.cpuFrames = 0;
     this.lastWork = null;
+    this.nextDrawSample = 0;
     this.counter.setActive(active);
   }
 
   beforeFrame() {
-    this.counter.beginFrame();
+    // Count one real submitted frame per HUD sampling interval. Wrapping every
+    // transient WebGPU pass creates thousands of closures per second and makes
+    // the performance window itself cause garbage-collection stalls.
+    this.measuringDraws = this.now() >= this.nextDrawSample;
+    this.counter.setFrameActive(this.measuringDraws);
+    if (this.measuringDraws) {
+      this.counter.beginFrame();
+    }
     return this.engine.submitted_frames();
   }
 
@@ -332,8 +386,12 @@ export class EngineMeter {
     if (this.engine.submitted_frames() > before) {
       this.cpuTotal += cpuMs;
       this.cpuFrames++;
-      this.lastWork = this.counter.read();
+      if (this.measuringDraws) {
+        this.lastWork = this.counter.read();
+        this.nextDrawSample = this.now() + 250;
+      }
     }
+    this.counter.setFrameActive(false);
   }
 
   sample(state: EnginePerformance["state"]): EnginePerformance | null {

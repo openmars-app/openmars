@@ -19,21 +19,20 @@ pub mod fauna;
 #[cfg(any(target_arch = "wasm32", test))]
 mod frame_pacing;
 mod graphics;
+pub mod kit;
 pub mod labels;
 mod lighting;
+mod look;
 mod menu;
 pub mod nuclear;
 pub mod offworld;
-pub mod particles;
 pub mod presentation;
 mod profiling;
 mod scene;
 mod sky;
 pub mod space;
-pub mod structures;
 pub mod terrain;
 pub mod transparent;
-pub mod vegetation;
 mod world;
 
 const SURFACE: ManualTextureViewHandle = ManualTextureViewHandle(0);

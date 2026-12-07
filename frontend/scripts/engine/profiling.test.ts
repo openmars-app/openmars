@@ -297,12 +297,20 @@ test("worker CPU has its own lane and late jobs cannot enter a subsequent captur
   profiler.stop();
   profiler.start();
   const context = { context: 7, landscapeRevision: 2 };
-  profiler.worker(previous, performance.timeOrigin + performance.now(), 80, context);
+  profiler.worker("terrain", previous, performance.timeOrigin + performance.now(), 80, context);
   profiler.worker(
+    "terrain",
     profiler.workerCapture(),
     performance.timeOrigin + performance.now(),
     40,
     context,
+  );
+  profiler.worker(
+    "layout",
+    profiler.workerCapture(),
+    performance.timeOrigin + performance.now(),
+    20,
+    { tileLayouts: 1 },
   );
   profiler.stop();
   const events = profiler
@@ -312,5 +320,10 @@ test("worker CPU has its own lane and late jobs cannot enter a subsequent captur
   expect(events[0].tid).toBe(4);
   expect(events[0].cat).toBe("worker.cpu");
   expect(events[0].args).toEqual(context);
+  const layout = profiler
+    .export()
+    .traceEvents.filter((event) => event.name === "layout.worker.generate");
+  expect(layout).toHaveLength(1);
+  expect(layout[0].tid).toBe(5);
   expect(profiler.export().capture.summary.worstCpuFrameMs).toBeNull();
 });

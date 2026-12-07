@@ -190,7 +190,7 @@ export class ProfileRecorder {
       });
     };
   }
-  complete(event: NativeTraceEvent) {
+  complete(event: NativeTraceEvent, cpuThread = 1) {
     if (
       !this.active ||
       !Number.isFinite(event.ts) ||
@@ -201,7 +201,6 @@ export class ProfileRecorder {
       return;
     }
     const cat = event.cat ?? "native.cpu";
-    const cpuThread = cat === "worker.cpu" ? 4 : 1;
     if (
       !this.push({
         ...event,
@@ -311,6 +310,7 @@ export class ProfileRecorder {
       ...[
         [1, "Browser and WASM CPU"],
         [4, "Terrain worker"],
+        [5, "Tile layout worker"],
         [2, "Scene and loading"],
         [3, "Allocation counters"],
       ].map(([id, name]) => ({

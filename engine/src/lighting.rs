@@ -177,7 +177,9 @@ pub fn prepare_environment(app: &mut App) -> Result<(), String> {
         .iter(world)
         .filter(|(e, layers)| {
             world.get::<crate::assets::AssetCamera>(*e).is_some()
-                || layers.is_some_and(|layers| layers == &RenderLayers::layer(2))
+                || layers.is_some_and(|layers| {
+                    layers == &RenderLayers::layer(2) || layers == &RenderLayers::layer(4)
+                })
         })
         .map(|(e, _)| e)
         .collect();

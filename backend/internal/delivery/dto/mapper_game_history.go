@@ -41,13 +41,13 @@ func toGameHistoryEntryDto(entry *datastore.GameStateHistoryEntry, registry card
 			Location:    string(tile.Location),
 			DisplayName: tile.DisplayName,
 			ReservedBy:  tile.ReservedBy,
+			Visual:      toTileVisualDto(tile.Visual),
 		}
 		if tile.OccupiedBy != nil {
 			tileDtos[i].OccupiedBy = &TileOccupantDto{
 				DisplayName: tile.OccupiedBy.DisplayName,
 				Type:        string(tile.OccupiedBy.Type),
 				Tags:        tile.OccupiedBy.Tags,
-				Visual:      toTileVisualDto(tile.OccupiedBy.Visual),
 			}
 		}
 	}

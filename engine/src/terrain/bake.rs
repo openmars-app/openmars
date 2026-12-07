@@ -30,6 +30,19 @@ pub struct BakeView {
     pub density: f64,
 }
 impl BakeView {
+    fn with_margin(self) -> Self {
+        let [x, y, width, height] = self.bounds;
+        Self {
+            bounds: [
+                x - width * 0.15,
+                y - height * 0.15,
+                width * 1.3,
+                height * 1.3,
+            ],
+            density: self.density,
+        }
+    }
+
     fn drift(self, other: Self) -> f64 {
         (0..4)
             .map(|i| (self.bounds[i] - other.bounds[i]).abs())
@@ -47,8 +60,7 @@ struct Identity {
     batch: u64,
     climate: [u32; 5],
     textures: [AssetId<Image>; 4],
-    shade_bounds: [u32; 4],
-    shade_revision: u64,
+    weather_revision: u64,
 }
 pub struct BakeSource {
     pub batch: u64,
@@ -56,7 +68,7 @@ pub struct BakeSource {
     pub textures: GroundTextures,
     pub parameters: TerrainUniform,
     pub bounds: [BoardPoint; 2],
-    pub shade_revision: u64,
+    pub weather_revision: u64,
 }
 impl BakeSource {
     fn identity(&self) -> Identity {
@@ -73,10 +85,9 @@ impl BakeSource {
                 self.textures.color_atlas.id(),
                 self.textures.detail_atlas.id(),
                 self.textures.mars.id(),
-                self.textures.plant_shade.id(),
+                self.textures.weather.id(),
             ],
-            shade_bounds: self.parameters.shade_bounds.to_array().map(f32::to_bits),
-            shade_revision: self.shade_revision,
+            weather_revision: self.weather_revision,
         }
     }
 }
@@ -152,8 +163,8 @@ impl DirectPass {
                     (7, array()),
                     (8, image()),
                     (9, filter()),
-                    (10, image()),
-                    (11, filter()),
+                    (39, image()),
+                    (40, filter()),
                 ),
             ),
         );
@@ -167,7 +178,6 @@ impl DirectPass {
             .get_layout(&[
                 Mesh::ATTRIBUTE_UV_0.at_shader_location(0),
                 Mesh::ATTRIBUTE_COLOR.at_shader_location(1),
-                Mesh::ATTRIBUTE_UV_1.at_shader_location(2),
             ])
             .map_err(|e| e.to_string())?;
         let cache = app.sub_app(RenderApp).world().resource::<PipelineCache>();
@@ -278,7 +288,7 @@ impl DirectPass {
             t.color_atlas.id(),
             t.detail_atlas.id(),
             t.mars.id(),
-            t.plant_shade.id(),
+            t.weather.id(),
         ];
         let textures: Option<Vec<_>> = ids.iter().map(|id| images.get(*id)).collect();
         let Some(textures) = textures else {
@@ -320,8 +330,8 @@ impl DirectPass {
                         (7, &textures[3].texture_view),
                         (8, &textures[4].texture_view),
                         (9, &textures[4].sampler),
-                        (10, &textures[5].texture_view),
-                        (11, &textures[5].sampler),
+                        (39, &textures[5].texture_view),
+                        (40, &textures[5].sampler),
                     )),
                 ),
             ));
@@ -408,6 +418,10 @@ impl BakeRuntime {
                 .as_ref()
                 .is_some_and(|direct| direct.uniform.buffer().is_some()),
         )
+    }
+    pub fn contact_maps(&self) -> Option<([Handle<Image>; 2], [f64; 4])> {
+        let active = self.active.as_ref()?;
+        Some((self.targets.as_ref()?.sampled.clone(), active.view.bounds))
     }
     pub fn valid(&self) -> bool {
         self.active.is_some()
@@ -572,8 +586,9 @@ fn advance_queued(
     let identity = source.identity();
     if let Some(active) = &runtime.active {
         let targets = runtime.targets.as_ref().unwrap();
-        let achievable = (f64::from(targets.width) / view.bounds[2])
-            .min(f64::from(targets.height) / view.bounds[3]);
+        let candidate = view.with_margin();
+        let achievable = (f64::from(targets.width) / candidate.bounds[2])
+            .min(f64::from(targets.height) / candidate.bounds[3]);
         if active.identity == identity
             && active.view.covers(view)
             && !(view.density > active.density * 1.5 && achievable > active.density * 1.5)
@@ -654,7 +669,9 @@ fn advance_queued(
         }
     };
     if stable >= 3 {
-        runtime.start(app.world_mut(), source, view, device)?;
+        // Bake ahead of the visible area. Both an in-flight bake and a published
+        // one stay usable while the camera pans through the spare margin.
+        runtime.start(app.world_mut(), source, view.with_margin(), device)?;
     }
     Ok(())
 }
@@ -729,6 +746,32 @@ fn choose_extent(max: u32, available: u64, existing: Option<[u32; 2]>) -> Option
     }
     None
 }
+// These viewport samples estimate texture density in board units. Most rays
+// are well clear of the limb, where an ordinary double-precision chord is
+// sufficient. Preserve the exact intersection at the limb and surface.
+fn sample_surface(ray: Ray3d, radius: f64) -> Option<[f64; 3]> {
+    let origin = ray.origin.as_dvec3();
+    let direction = ray.direction.as_vec3().as_dvec3().normalize();
+    let along = -origin.dot(direction);
+    let closest = origin + along * direction;
+    let chord_squared = radius * radius - closest.length_squared();
+    let surface = origin.length_squared() - radius * radius;
+    let tolerance = 32. * f64::EPSILON * (origin.length_squared() + radius * radius);
+    if chord_squared.abs() <= tolerance || surface.abs() <= tolerance {
+        return Ray3 {
+            origin: origin.to_array(),
+            dir: ray.direction.as_vec3().as_dvec3().to_array(),
+        }
+        .intersect_sphere(radius)
+        .map(|hit| hit.point);
+    }
+    if chord_squared < 0. || (surface > 0. && along < 0.) {
+        return None;
+    }
+    let chord = chord_squared.sqrt();
+    Some((closest + direction * if surface < 0. { chord } else { -chord }).to_array())
+}
+
 fn measure_view(
     camera: &Camera,
     transform: &GlobalTransform,
@@ -752,14 +795,8 @@ fn measure_view(
                 )
                 .ok();
             let Some(point) = ray
-                .and_then(|ray| {
-                    Ray3 {
-                        origin: ray.origin.to_array().map(f64::from),
-                        dir: ray.direction.to_array().map(f64::from),
-                    }
-                    .intersect_sphere(projection.radius())
-                })
-                .and_then(|hit| projection.unproject(hit.point))
+                .and_then(|ray| sample_surface(ray, projection.radius()))
+                .and_then(|point| projection.unproject(point))
             else {
                 continue;
             };
@@ -796,7 +833,7 @@ fn measure_view(
         return None;
     }
     let view = BakeView {
-        bounds: [x - w * 0.15, y - h * 0.15, w * 1.3, h * 1.3],
+        bounds: [x, y, w, h],
         density,
     };
     view.bounds.iter().all(|v| v.is_finite()).then_some(view)
@@ -805,6 +842,46 @@ fn measure_view(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn panning_within_the_baked_margin_keeps_the_entire_visible_view() {
+        let visible = BakeView {
+            bounds: [-1., -0.5, 2., 1.],
+            density: 600.,
+        };
+        let baked = visible.with_margin();
+        let shifted = |dx: f64, dy: f64| BakeView {
+            bounds: [visible.bounds[0] + dx, visible.bounds[1] + dy, 2., 1.],
+            ..visible
+        };
+        assert!(baked.covers(shifted(0.28, -0.14)));
+        assert!(!baked.covers(shifted(-0.31, 0.)));
+        assert!(!baked.covers(shifted(0., 0.16)));
+    }
+    #[test]
+    fn viewport_samples_match_the_board_surface_at_the_center_and_limb() {
+        for origin in [
+            Vec3::new(0., 0., 5.),
+            Vec3::new(2., 0., 5.),
+            Vec3::X,
+            Vec3::X * 2.,
+        ] {
+            for x in [-1., -0.5, 0., 0.1, 0.5, 1.] {
+                let ray = Ray3d::new(origin, Dir3::new(Vec3::new(x, 0., -1.)).unwrap());
+                let expected = Ray3 {
+                    origin: origin.as_dvec3().to_array(),
+                    dir: ray.direction.as_vec3().as_dvec3().to_array(),
+                }
+                .intersect_sphere(2.)
+                .map(|hit| hit.point);
+                let actual = sample_surface(ray, 2.);
+                assert_eq!(actual.is_some(), expected.is_some());
+                if let (Some(a), Some(b)) = (actual, expected) {
+                    assert!(bevy::math::DVec3::from_array(a).distance(b.into()) < 1e-10);
+                }
+            }
+        }
+    }
+
     #[test]
     fn cache_budget_admits_exact_linear_and_srgb_images_without_hdr_attachments() {
         assert_eq!(choose_extent(4096, CACHE_BYTES, None), Some(2048));
@@ -838,6 +915,13 @@ mod tests {
             Shader::from_wesl(
                 include_str!("shaders/ground.wesl"),
                 "embedded://openmars_engine/terrain/shaders/ground.wesl",
+            ),
+        );
+        cache.set_shader(
+            id(3),
+            Shader::from_wesl(
+                include_str!("weather.wesl"),
+                "embedded://openmars_engine/terrain/weather.wesl",
             ),
         );
         for flag in ["TERRAIN_BAKE_ALBEDO", "TERRAIN_BAKE_SURFACE"] {

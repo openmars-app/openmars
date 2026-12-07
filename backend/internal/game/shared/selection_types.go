@@ -30,6 +30,7 @@ type ProductionPhase struct {
 
 // PendingTileSelection represents a pending tile placement
 type PendingTileSelection struct {
+	Appearance       *TileAppearanceRequest
 	TileRestrictions *TileRestrictions
 	TileType         string
 	AvailableHexes   []string
@@ -48,11 +49,31 @@ type TileCompletionCallback struct {
 
 // PendingTileSelectionQueue represents a queue of tile placements
 type PendingTileSelectionQueue struct {
-	Items            []string
+	Items []QueuedTilePlacement
+}
+
+// QueuedTilePlacement owns the source, restrictions and requested appearance
+// for one placement, including placements appended by triggered effects.
+type QueuedTilePlacement struct {
+	TileType         string
 	Source           string
 	SourceCardID     string
-	OnComplete       *TileCompletionCallback
 	TileRestrictions *TileRestrictions
+	Appearance       *TileAppearanceRequest
+	OnComplete       *TileCompletionCallback
+}
+
+func (q *PendingTileSelectionQueue) Clone() *PendingTileSelectionQueue {
+	if q == nil {
+		return nil
+	}
+	result := &PendingTileSelectionQueue{Items: append([]QueuedTilePlacement(nil), q.Items...)}
+	for i := range result.Items {
+		result.Items[i].TileRestrictions = result.Items[i].TileRestrictions.Clone()
+		result.Items[i].Appearance = result.Items[i].Appearance.Clone()
+		result.Items[i].OnComplete = result.Items[i].OnComplete.Clone()
+	}
+	return result
 }
 
 // PendingCardSelection represents a pending card selection
@@ -184,4 +205,15 @@ type CardReceipt struct {
 	Source       string
 	SourceCardID string
 	Cards        []string
+}
+
+func (c *TileCompletionCallback) Clone() *TileCompletionCallback {
+	if c == nil {
+		return nil
+	}
+	result := *c
+	if c.Output != nil {
+		result.Output = c.Output.deepCopyCondition().(*BasicResourceCondition)
+	}
+	return &result
 }

@@ -35,6 +35,7 @@ enum Scope {
     Board,
     Common,
     Phobos,
+    Focused,
 }
 #[derive(Clone, Debug, Serialize)]
 #[cfg_attr(feature = "export-types", derive(ts_rs::TS))]
@@ -50,7 +51,7 @@ pub fn requirements(view: AssetView) -> Vec<AssetRequirement> {
         .filter(|asset| match view {
             AssetView::Idle => false,
             AssetView::Menu => matches!(asset.scope, Scope::Common | Scope::Phobos),
-            AssetView::Game => true,
+            AssetView::Game => !matches!(asset.scope, Scope::Focused),
         })
         .collect()
 }
@@ -66,6 +67,21 @@ const fn planet(id: &'static str, scope: Scope, pixels: u32) -> AssetRequirement
         cache: true,
         scope,
     }
+}
+const fn colony_map(id: &'static str, detail: bool) -> AssetRequirement {
+    AssetRequirement {
+        extension: ".ktx2",
+        ..planet(
+            id,
+            if detail { Scope::Focused } else { Scope::Board },
+            if detail { 2048 } else { 384 },
+        )
+    }
+}
+pub fn focused_surface(body: crate::view::BodyId) -> Option<AssetRequirement> {
+    RENDERER_ASSETS.iter().copied().find(|r| {
+        matches!(r.scope, Scope::Focused) && r.id.split('/').nth(2) == Some(body.location())
+    })
 }
 const fn icon(id: &'static str) -> AssetRequirement {
     planet(id, Scope::Board, 256)
@@ -98,42 +114,9 @@ pub const RENDERER_ASSETS: &[AssetRequirement] = &[
     icon("icons/placements/ocean"),
     icon("icons/resources/wild"),
     AssetRequirement {
-        id: "models/spaceship",
-        extension: ".glb",
-        kind: AssetKind::Model,
-        srgb: false,
-        repeat: false,
-        scope: Scope::Board,
-        pixels: 0,
-        cache: true,
-        array_layers: 0,
-    },
-    AssetRequirement {
-        id: "models/satellite",
-        extension: ".glb",
-        kind: AssetKind::Model,
-        srgb: false,
-        repeat: false,
-        scope: Scope::Board,
-        pixels: 0,
-        cache: true,
-        array_layers: 0,
-    },
-    AssetRequirement {
         id: "textures/effects/smoke",
         extension: ".png",
         kind: AssetKind::Image,
-        srgb: false,
-        repeat: false,
-        scope: Scope::Board,
-        pixels: 0,
-        cache: true,
-        array_layers: 0,
-    },
-    AssetRequirement {
-        id: "models/fence",
-        extension: ".glb",
-        kind: AssetKind::Model,
         srgb: false,
         repeat: false,
         scope: Scope::Board,
@@ -147,28 +130,6 @@ pub const RENDERER_ASSETS: &[AssetRequirement] = &[
         kind: AssetKind::Image,
         srgb: false,
         repeat: true,
-        scope: Scope::Board,
-        pixels: 0,
-        cache: true,
-        array_layers: 0,
-    },
-    AssetRequirement {
-        id: "models/bird",
-        extension: ".glb",
-        kind: AssetKind::Model,
-        srgb: false,
-        repeat: false,
-        scope: Scope::Board,
-        pixels: 0,
-        cache: true,
-        array_layers: 0,
-    },
-    AssetRequirement {
-        id: "models/rock",
-        extension: ".glb",
-        kind: AssetKind::Model,
-        srgb: false,
-        repeat: false,
         scope: Scope::Board,
         pixels: 0,
         cache: true,
@@ -241,142 +202,10 @@ pub const RENDERER_ASSETS: &[AssetRequirement] = &[
         array_layers: 9,
     },
     AssetRequirement {
-        id: "models/trees",
-        extension: ".glb",
-        kind: AssetKind::Model,
-        srgb: false,
-        repeat: false,
-        scope: Scope::Board,
-        pixels: 0,
-        cache: true,
-        array_layers: 0,
-    },
-    AssetRequirement {
-        id: "models/pines",
-        extension: ".glb",
-        kind: AssetKind::Model,
-        srgb: false,
-        repeat: false,
-        scope: Scope::Board,
-        pixels: 0,
-        cache: true,
-        array_layers: 0,
-    },
-    AssetRequirement {
-        id: "models/flowers",
-        extension: ".glb",
-        kind: AssetKind::Model,
-        srgb: false,
-        repeat: false,
-        scope: Scope::Board,
-        pixels: 0,
-        cache: true,
-        array_layers: 0,
-    },
-    AssetRequirement {
         id: "textures/terrain/rock",
         extension: ".jpg",
         kind: AssetKind::Image,
         srgb: true,
-        repeat: true,
-        scope: Scope::Board,
-        pixels: 0,
-        cache: true,
-        array_layers: 0,
-    },
-    AssetRequirement {
-        id: "textures/terrain/concrete-tile-facade-color",
-        extension: ".jpg",
-        kind: AssetKind::Image,
-        srgb: true,
-        repeat: true,
-        scope: Scope::Board,
-        pixels: 0,
-        cache: true,
-        array_layers: 0,
-    },
-    AssetRequirement {
-        id: "textures/terrain/concrete-tile-facade-normal",
-        extension: ".png",
-        kind: AssetKind::Image,
-        srgb: false,
-        repeat: true,
-        scope: Scope::Board,
-        pixels: 0,
-        cache: true,
-        array_layers: 0,
-    },
-    AssetRequirement {
-        id: "textures/terrain/concrete-tile-facade-roughness",
-        extension: ".png",
-        kind: AssetKind::Image,
-        srgb: false,
-        repeat: true,
-        scope: Scope::Board,
-        pixels: 0,
-        cache: true,
-        array_layers: 0,
-    },
-    AssetRequirement {
-        id: "textures/terrain/rectangular-facade-tiles-color",
-        extension: ".jpg",
-        kind: AssetKind::Image,
-        srgb: true,
-        repeat: true,
-        scope: Scope::Board,
-        pixels: 0,
-        cache: true,
-        array_layers: 0,
-    },
-    AssetRequirement {
-        id: "textures/terrain/rectangular-facade-tiles-normal",
-        extension: ".png",
-        kind: AssetKind::Image,
-        srgb: false,
-        repeat: true,
-        scope: Scope::Board,
-        pixels: 0,
-        cache: true,
-        array_layers: 0,
-    },
-    AssetRequirement {
-        id: "textures/terrain/rectangular-facade-tiles-roughness",
-        extension: ".png",
-        kind: AssetKind::Image,
-        srgb: false,
-        repeat: true,
-        scope: Scope::Board,
-        pixels: 0,
-        cache: true,
-        array_layers: 0,
-    },
-    AssetRequirement {
-        id: "textures/terrain/ribbed-concrete-wall-color",
-        extension: ".jpg",
-        kind: AssetKind::Image,
-        srgb: true,
-        repeat: true,
-        scope: Scope::Board,
-        pixels: 0,
-        cache: true,
-        array_layers: 0,
-    },
-    AssetRequirement {
-        id: "textures/terrain/ribbed-concrete-wall-normal",
-        extension: ".png",
-        kind: AssetKind::Image,
-        srgb: false,
-        repeat: true,
-        scope: Scope::Board,
-        pixels: 0,
-        cache: true,
-        array_layers: 0,
-    },
-    AssetRequirement {
-        id: "textures/terrain/ribbed-concrete-wall-roughness",
-        extension: ".png",
-        kind: AssetKind::Image,
-        srgb: false,
         repeat: true,
         scope: Scope::Board,
         pixels: 0,
@@ -448,6 +277,22 @@ pub const RENDERER_ASSETS: &[AssetRequirement] = &[
     planet("textures/planets/saturn/surface", Scope::Board, 0),
     planet("textures/planets/uranus/surface", Scope::Board, 0),
     planet("textures/planets/neptune/surface", Scope::Board, 0),
+    colony_map("textures/planets/io/overview", false),
+    colony_map("textures/planets/io/surface", true),
+    colony_map("textures/planets/europa/overview", false),
+    colony_map("textures/planets/europa/surface", true),
+    colony_map("textures/planets/callisto/overview", false),
+    colony_map("textures/planets/callisto/surface", true),
+    colony_map("textures/planets/enceladus/overview", false),
+    colony_map("textures/planets/enceladus/surface", true),
+    colony_map("textures/planets/titan/overview", false),
+    colony_map("textures/planets/titan/surface", true),
+    colony_map("textures/planets/miranda/overview", false),
+    colony_map("textures/planets/miranda/surface", true),
+    colony_map("textures/planets/triton/overview", false),
+    colony_map("textures/planets/triton/surface", true),
+    colony_map("textures/planets/pluto/overview", false),
+    colony_map("textures/planets/pluto/surface", true),
     planet("textures/planets/earth-clouds/surface", Scope::Board, 0),
     planet("textures/planets/sun/surface", Scope::Board, 1024),
 ];
@@ -475,10 +320,11 @@ mod tests {
         let menu = requirements(AssetView::Menu);
         let game = requirements(AssetView::Game);
         assert_eq!(menu.len(), 5);
-        assert_eq!(game.len(), 59);
-        for id in ["models/spaceship", "models/satellite"] {
-            assert!(game.iter().any(|asset| asset.id == id));
-        }
+        assert_eq!(game.len(), 50);
+        assert!(
+            game.iter()
+                .any(|asset| asset.id == "textures/effects/smoke")
+        );
         assert!(menu.iter().any(|r| r.id == "models/phobos"));
         assert!(!menu.iter().any(|r| r.array_layers > 0));
         assert_eq!(
@@ -516,7 +362,10 @@ mod tests {
                     .any(|a| a.id == format!("textures/planets/{name}/surface"))
             );
         }
-        assert!(!game.iter().any(|a| a.id.ends_with("/overview")));
+        assert_eq!(
+            game.iter().filter(|a| a.id.ends_with("/overview")).count(),
+            8
+        );
         assert_eq!(requirements(AssetView::Menu).len(), 5);
     }
     #[test]

@@ -1,9 +1,9 @@
 import type { AppPhase } from "../stores/appPhaseStore";
 import { isInGameWorld } from "../stores/appPhaseStore";
-import type { GameDto, StructureStyleRequestDto } from "../types/generated/api-types";
-import type { BodyId, SceneEvent, SceneSnapshot, StructureStyleRequest } from "./scene.generated";
+import type { GameDto, TileAppearanceRequestDto } from "../types/generated/api-types";
+import type { BodyId, SceneEvent, SceneSnapshot, TileAppearanceRequest } from "./scene.generated";
 
-const PLACEMENT_DESTINATIONS: Record<string, BodyId> = {
+const TRAVEL_DESTINATIONS: Record<string, BodyId> = {
   mars: "mars",
   phobos: "mars",
   mercury: "mercury",
@@ -13,11 +13,23 @@ const PLACEMENT_DESTINATIONS: Record<string, BodyId> = {
   luna: "earth",
   ceres: "ceres",
   jupiter: "jupiter",
+  io: "jupiter",
+  europa: "jupiter",
   ganymede: "jupiter",
+  callisto: "jupiter",
   saturn: "saturn",
+  titan: "saturn",
+  enceladus: "saturn",
   uranus: "uranus",
+  miranda: "uranus",
   neptune: "neptune",
+  triton: "neptune",
+  pluto: "pluto",
 };
+
+export function travelDestination(location: string): BodyId {
+  return TRAVEL_DESTINATIONS[location] ?? "mars";
+}
 
 /** A single public placement destination may guide navigation, never legality. */
 export function placementDestination(scene: SceneSnapshot | null): BodyId | null {
@@ -28,28 +40,39 @@ export function placementDestination(scene: SceneSnapshot | null): BodyId | null
   const destinations = new Set(
     scene.tiles
       .filter((tile) => available.has(tile.id))
-      .map((tile) => PLACEMENT_DESTINATIONS[tile.location] ?? "mars"),
+      .map((tile) => travelDestination(tile.location)),
   );
   return destinations.size === 1 ? [...destinations][0] : null;
 }
 
-function structureRequest(value: StructureStyleRequestDto): StructureStyleRequest {
+function appearanceRequest(value: TileAppearanceRequestDto): TileAppearanceRequest {
   return {
-    plan: value.plan,
-    density: value.density,
-    heights: value.heights,
-    ground: value.ground,
-    exposure: value.exposure,
-    perimeter: value.perimeter,
-    cover: value.cover,
-    landmark: value.landmark,
-    connections: value.connections,
-    landscaping: value.landscaping,
-    lighting: value.lighting,
-    perimeterRoad: value.perimeterRoad,
-    entranceMin: value.entranceMin ?? 0,
-    entranceMax: value.entranceMax ?? 0,
-    details: [...(value.details ?? [])],
+    kind: value.kind as TileAppearanceRequest["kind"],
+    site: value.site as TileAppearanceRequest["site"],
+    use: value.use as TileAppearanceRequest["use"],
+    plan: value.plan as TileAppearanceRequest["plan"],
+    density: value.density as TileAppearanceRequest["density"],
+    heights: value.heights as TileAppearanceRequest["heights"],
+    cover: value.cover as TileAppearanceRequest["cover"],
+    connections: value.connections as TileAppearanceRequest["connections"],
+    landscaping: value.landscaping as TileAppearanceRequest["landscaping"],
+    lighting: value.lighting as TileAppearanceRequest["lighting"],
+    perimeterRoad: value.perimeterRoad as TileAppearanceRequest["perimeterRoad"],
+    perimeter: value.perimeter
+      ? {
+          kind: value.perimeter.kind as NonNullable<TileAppearanceRequest["perimeter"]>["kind"],
+          style: value.perimeter.style as NonNullable<TileAppearanceRequest["perimeter"]>["style"],
+          entranceMin: value.perimeter.entranceMin ?? 0,
+          entranceMode: value.perimeter.entranceMode as "open" | "gated" | undefined,
+          entranceMax: value.perimeter.entranceMax ?? 0,
+        }
+      : undefined,
+    parts: (value.parts ?? []).map((p) => ({
+      ...p,
+      kind: p.kind as TileAppearanceRequest["parts"][number]["kind"],
+      use: p.use as TileAppearanceRequest["parts"][number]["use"],
+      construction: p.construction as TileAppearanceRequest["parts"][number]["construction"],
+    })),
   };
 }
 /** Copy only public presentation data across the WASM boundary. */
@@ -71,13 +94,8 @@ export function toSceneSnapshot(
     occupant: tile.occupiedBy?.type ?? null,
     occupantDisplayName: tile.occupiedBy?.displayName ?? null,
     occupantTags: [...(tile.occupiedBy?.tags ?? [])],
-    visual: tile.occupiedBy?.visual
-      ? {
-          seed: tile.occupiedBy.visual.seed,
-          structure: tile.occupiedBy.visual.structure
-            ? structureRequest(tile.occupiedBy.visual.structure)
-            : null,
-        }
+    visual: tile.visual
+      ? { seed: tile.visual.seed, request: appearanceRequest(tile.visual.request) }
       : null,
     ownerId: tile.ownerId ?? null,
     reservedBy: tile.reservedBy ?? null,
@@ -88,7 +106,6 @@ export function toSceneSnapshot(
     color,
   }));
   const playerIds = new Set(players.map((player) => player.id));
-  const station = game.projectFunding?.find((project) => project.id === "pf_orbital_station");
   return {
     gameId: game.id,
     mapId: game.settings.mapId,
@@ -105,20 +122,13 @@ export function toSceneSnapshot(
       colonies: (game.colonies ?? []).map((colony) => ({
         id: colony.id,
         location: colony.location,
+        destinationBody: (colony.destinationBody ?? null) as BodyId | null,
         tradedThisGen: colony.tradedThisGen,
         traderId: colony.traderId || null,
       })),
       fleets: Object.entries(game.tradeFleets ?? {})
         .filter(([id]) => playerIds.has(id))
         .map(([playerId, fleet]) => ({ playerId, total: fleet.total, available: fleet.available })),
-      station: station
-        ? {
-            name: station.name,
-            filledSeats: (station.seatOwners ?? []).length,
-            totalSeats: (station.seats ?? []).length,
-            completed: station.isCompleted,
-          }
-        : null,
     },
     selectedTile: selectedTile && ids.has(selectedTile) ? selectedTile : null,
     selectableTiles: game.isSpectator
@@ -130,7 +140,7 @@ export function toSceneSnapshot(
 /** Ignore stale scenes and never turn a render event into an optimistic board mutation. */
 export function routeSceneEvent(
   event: SceneEvent,
-  game: GameDto | null,
+  snapshot: SceneSnapshot | null,
   handlers: {
     select: (id: string) => void;
     inspect: (id: string, x: number, y: number) => void;
@@ -138,7 +148,7 @@ export function routeSceneEvent(
     focus: (body: BodyId) => void;
   },
 ): void {
-  if (!game || event.gameId !== game.id) {
+  if (!snapshot || event.gameId !== snapshot.gameId) {
     return;
   }
   if (event.type === "body-selected") {
@@ -149,7 +159,6 @@ export function routeSceneEvent(
     handlers.hover(null, 0, 0);
     return;
   }
-  const snapshot = toSceneSnapshot(game, null)!;
   if (event.type === "tile-hovered" && event.tileId === null) {
     handlers.hover(null, event.x, event.y);
     return;

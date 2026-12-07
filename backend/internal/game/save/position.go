@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"reflect"
 	"slices"
+	"strings"
 
 	"openmars/internal/game/board"
 	"openmars/internal/game/datastore"
@@ -59,10 +60,17 @@ func (c Catalog) validatePosition(s *datastore.GameState) error {
 	hexes := map[string]bool{}
 	for _, tile := range s.Tiles {
 		hexes[tile.Coordinates.String()] = true
+		if (tile.OccupiedBy != nil || tile.ReservedBy != nil) && tile.Visual == nil {
+			return fmt.Errorf("tiles: occupied or reserved tile lacks appearance")
+		}
+
 	}
 	for _, selection := range s.PendingTileSelections {
 		if !board.ValidPlaceableTileType(selection.TileType) {
 			return fmt.Errorf("pendingTileSelections: unknown tile type")
+		}
+		if shared.DefaultTileAppearance(strings.TrimPrefix(selection.TileType, "tile-replacement:")) != nil && selection.Appearance == nil {
+			return fmt.Errorf("pendingTileSelections: missing appearance")
 		}
 		for _, hex := range selection.AvailableHexes {
 			if !hexes[hex] {
@@ -72,7 +80,10 @@ func (c Catalog) validatePosition(s *datastore.GameState) error {
 	}
 	for _, queue := range s.PendingTileSelectionQueues {
 		for _, tile := range queue.Items {
-			if !board.ValidPlaceableTileType(tile) {
+			if shared.DefaultTileAppearance(strings.TrimPrefix(tile.TileType, "tile-replacement:")) != nil && tile.Appearance == nil {
+				return fmt.Errorf("pendingTileSelectionQueues: missing appearance")
+			}
+			if !board.ValidPlaceableTileType(tile.TileType) {
 				return fmt.Errorf("pendingTileSelectionQueues: unknown tile type")
 			}
 		}

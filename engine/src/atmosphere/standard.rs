@@ -1,6 +1,5 @@
 //! Preserve authored GLB PBR properties while binding the shared scene haze.
 use bevy::{
-    asset::AssetId,
     ecs::system::{SystemParamItem, lifetimeless::SRes},
     mesh::MeshVertexBufferLayoutRef,
     pbr::{ExtendedMaterial, MaterialExtension, MaterialExtensionKey, MaterialExtensionPipeline},
@@ -13,7 +12,7 @@ use bevy::{
     },
     shader::ShaderRef,
 };
-use std::collections::BTreeMap;
+
 #[derive(Asset, TypePath, Clone, Debug)]
 pub struct HazeExtension {
     pub atmosphere: Buffer,
@@ -21,9 +20,16 @@ pub struct HazeExtension {
     pub highlights: Buffer,
     #[dependency]
     pub highlight_data: Handle<Image>,
+    #[dependency]
+    pub mars: Handle<Image>,
+    #[dependency]
+    pub contact_albedo: Handle<Image>,
+    #[dependency]
+    pub contact_surface: Handle<Image>,
+    #[dependency]
+    pub weather: Handle<Image>,
 }
-pub type HazeMaterial = ExtendedMaterial<StandardMaterial, HazeExtension>;
-pub type SourceMaterials = BTreeMap<AssetId<StandardMaterial>, Handle<HazeMaterial>>;
+pub type HazeMaterial = ExtendedMaterial<super::surface_pbr::SurfacePbr, HazeExtension>;
 impl AsBindGroup for HazeExtension {
     type Data = bool;
     type Param = SRes<RenderAssets<GpuImage>>;
@@ -56,10 +62,57 @@ impl AsBindGroup for HazeExtension {
                 image.texture_view.clone(),
             ),
         ));
+        for (binding, handle) in [
+            (34, &self.mars),
+            (36, &self.contact_albedo),
+            (37, &self.contact_surface),
+            (39, &self.weather),
+        ] {
+            let image = images
+                .get(handle.id())
+                .ok_or(AsBindGroupError::RetryNextUpdate)?;
+            out.push((
+                binding,
+                UnpreparedBindingResource::TextureView(
+                    TextureViewDimension::D2,
+                    image.texture_view.clone(),
+                ),
+            ));
+        }
+        let image = images
+            .get(self.mars.id())
+            .ok_or(AsBindGroupError::RetryNextUpdate)?;
+        out.push((
+            35,
+            UnpreparedBindingResource::Sampler(
+                SamplerBindingType::Filtering,
+                image.sampler.clone(),
+            ),
+        ));
+        let image = images
+            .get(self.contact_albedo.id())
+            .ok_or(AsBindGroupError::RetryNextUpdate)?;
+        out.push((
+            38,
+            UnpreparedBindingResource::Sampler(
+                SamplerBindingType::Filtering,
+                image.sampler.clone(),
+            ),
+        ));
+        let weather = images
+            .get(self.weather.id())
+            .ok_or(AsBindGroupError::RetryNextUpdate)?;
+        out.push((
+            40,
+            UnpreparedBindingResource::Sampler(
+                SamplerBindingType::Filtering,
+                weather.sampler.clone(),
+            ),
+        ));
         Ok(())
     }
     fn bind_group_layout_entries(_: &RenderDevice, _: bool) -> Vec<BindGroupLayoutEntry> {
-        vec![
+        let mut entries = vec![
             super::material::haze_layout(),
             BindGroupLayoutEntry {
                 binding: 32,
@@ -81,17 +134,82 @@ impl AsBindGroup for HazeExtension {
                 },
                 count: None,
             },
-        ]
+        ];
+        use bevy::render::render_resource::binding_types::*;
+        entries.extend(
+            BindGroupLayoutEntries::with_indices(
+                ShaderStages::FRAGMENT,
+                (
+                    (
+                        34,
+                        texture_2d(TextureSampleType::Float { filterable: true }),
+                    ),
+                    (35, sampler(SamplerBindingType::Filtering)),
+                    (
+                        36,
+                        texture_2d(TextureSampleType::Float { filterable: true }),
+                    ),
+                    (
+                        37,
+                        texture_2d(TextureSampleType::Float { filterable: true }),
+                    ),
+                    (38, sampler(SamplerBindingType::Filtering)),
+                    (
+                        39,
+                        texture_2d(TextureSampleType::Float { filterable: true }),
+                    ),
+                    (40, sampler(SamplerBindingType::Filtering)),
+                ),
+            )
+            .to_vec(),
+        );
+        entries
     }
 }
 impl MaterialExtension for HazeExtension {
     fn specialize(
         _: &MaterialExtensionPipeline,
         descriptor: &mut RenderPipelineDescriptor,
-        _: &MeshVertexBufferLayoutRef,
+        layout: &MeshVertexBufferLayoutRef,
         key: MaterialExtensionKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
+        if layout.0.contains(crate::kit::lod::OWNER.id) {
+            let attribute = layout
+                .0
+                .get_layout(&[crate::kit::lod::OWNER.at_shader_location(8)])?
+                .attributes[0];
+            descriptor.vertex.buffers[0].attributes.push(attribute);
+            descriptor
+                .vertex
+                .shader_defs
+                .push(bevy::shader::ShaderDefVal::Bool(
+                    "KIT_LOD_ATTRIBUTE".into(),
+                    true,
+                ));
+        }
+        descriptor
+            .vertex
+            .shader_defs
+            .push(bevy::shader::ShaderDefVal::Bool(
+                "VERTEX_OUTPUT_INSTANCE_INDEX".into(),
+                true,
+            ));
+        if descriptor.fragment.is_none() {
+            // Bevy omits the fragment stage for opaque depth/shadow passes.
+            // These surfaces still discard renderer-owned LOD fragments; an
+            // unmasked pending model must never occlude the published model.
+            descriptor.fragment = Some(FragmentState {
+                shader: crate::kit::lod::DEPTH_FRAGMENT,
+                shader_defs: descriptor.vertex.shader_defs.clone(),
+                targets: vec![],
+                ..default()
+            });
+        }
         if let Some(fragment) = &mut descriptor.fragment {
+            fragment.shader_defs.push(bevy::shader::ShaderDefVal::Bool(
+                "VERTEX_OUTPUT_INSTANCE_INDEX".into(),
+                true,
+            ));
             fragment.shader_defs.push(bevy::shader::ShaderDefVal::Bool(
                 "STANDARD_HIGHLIGHTS".into(),
                 true,
@@ -107,6 +225,15 @@ impl MaterialExtension for HazeExtension {
         }
         Ok(())
     }
+    fn vertex_shader() -> ShaderRef {
+        "embedded://openmars_engine/kit/lod_vertex.wesl".into()
+    }
+    fn prepass_vertex_shader() -> ShaderRef {
+        "embedded://openmars_engine/kit/lod_prepass_vertex.wesl".into()
+    }
+    fn prepass_fragment_shader() -> ShaderRef {
+        crate::kit::lod::DEPTH_FRAGMENT.into()
+    }
     fn fragment_shader() -> ShaderRef {
         "embedded://openmars_engine/atmosphere/standard.wesl".into()
     }
@@ -115,6 +242,7 @@ impl MaterialExtension for HazeExtension {
 pub struct DisabledHighlights {
     buffer: Buffer,
     data: Handle<Image>,
+    empty_surface: Handle<Image>,
 }
 /// Allocate before the first ready frame, so every audience shares a bounded
 /// disabled binding and the idle resource baseline includes this renderer cache.
@@ -141,74 +269,112 @@ pub fn initialize_highlights(world: &mut World) {
         bevy::asset::RenderAssetUsages::RENDER_WORLD,
     );
     let data = world.resource_mut::<Assets<Image>>().add(image);
+    let empty_surface = world.resource_mut::<Assets<Image>>().add(Image::default());
     world.insert_resource(DisabledHighlights {
         buffer: uniform.buffer().unwrap().clone(),
         data,
+        empty_surface,
     });
 }
 pub fn disabled_highlights(world: &World) -> (Buffer, Handle<Image>) {
     let defaults = world.resource::<DisabledHighlights>();
     (defaults.buffer.clone(), defaults.data.clone())
 }
+type ContactBinding = (
+    &'static bevy::mesh::MeshTag,
+    &'static MeshMaterial3d<HazeMaterial>,
+);
+type BindingChanged = Or<(
+    Changed<bevy::mesh::MeshTag>,
+    Changed<MeshMaterial3d<HazeMaterial>>,
+)>;
+
+pub fn update_contact_maps(
+    bake: Res<crate::terrain::bake::BakeRuntime>,
+    bindings: Query<ContactBinding>,
+    changed: Query<ContactBinding, BindingChanged>,
+    mut materials: ResMut<Assets<HazeMaterial>>,
+    mut previous: Local<Option<[AssetId<Image>; 2]>>,
+) {
+    let Some((maps, _)) = bake.contact_maps() else {
+        *previous = None;
+        return;
+    };
+    let ids = maps.each_ref().map(Handle::id);
+    let mut bind = |(tag, handle): (&bevy::mesh::MeshTag, &MeshMaterial3d<HazeMaterial>)| {
+        if matches!(tag.value & 255, 8..=10)
+            && materials.get(handle.id()).is_some_and(|m| {
+                m.extension.contact_albedo.id() != ids[0]
+                    || m.extension.contact_surface.id() != ids[1]
+            })
+        {
+            let mut material = materials.get_mut(handle.id()).unwrap();
+            material.extension.contact_albedo = maps[0].clone();
+            material.extension.contact_surface = maps[1].clone();
+        }
+    };
+    if *previous == Some(ids) {
+        changed.iter().for_each(bind);
+    } else {
+        bindings.iter().for_each(&mut bind);
+        *previous = Some(ids);
+    }
+}
 pub fn material(world: &mut World, base: StandardMaterial) -> Result<Handle<HazeMaterial>, String> {
+    if base.depth_map.is_some() {
+        return Err("Authored surfaces do not support parallax height maps".into());
+    }
+    // Forward depth is sufficient for the terrain, particles and blast compositor.
+    // Screen-space refraction additionally needs the opaque depth copy on WebGPU.
+    if !cfg!(feature = "webgl2") && base.specular_transmission > 0. {
+        let camera = world
+            .query_filtered::<Entity, (
+                With<crate::assets::AssetCamera>,
+                Without<bevy::core_pipeline::prepass::DepthPrepass>,
+            )>()
+            .iter(world)
+            .next();
+        if let Some(camera) = camera {
+            world
+                .entity_mut(camera)
+                .insert(bevy::core_pipeline::prepass::DepthPrepass);
+        }
+    }
     let atmosphere = world.resource::<super::AtmosphereRuntime>().binding()?;
     initialize_highlights(world);
     let (highlights, highlight_data) = disabled_highlights(world);
+    let mars = crate::assets::texture(world, "textures/planets/mars/surface")
+        .unwrap_or_else(|| world.resource::<DisabledHighlights>().empty_surface.clone());
+    let contact_maps = world
+        .resource::<crate::terrain::bake::BakeRuntime>()
+        .contact_maps();
+    let (contact_albedo, contact_surface) = contact_maps.map_or_else(
+        || (mars.clone(), mars.clone()),
+        |(maps, _)| (maps[0].clone(), maps[1].clone()),
+    );
+    let weather = crate::terrain::weather::image(world);
     Ok(world
         .resource_mut::<Assets<HazeMaterial>>()
         .add(HazeMaterial {
-            base,
+            base: super::surface_pbr::SurfacePbr(base),
             extension: HazeExtension {
                 atmosphere,
                 no_environment: false,
                 highlights,
                 highlight_data,
+                mars,
+                contact_albedo,
+                contact_surface,
+                weather,
             },
         }))
-}
-/// Call only once the source WorldInstance is ready; replace its real mesh users.
-pub fn wrap_sources(
-    world: &mut World,
-    entities: &[Entity],
-    cache: &mut SourceMaterials,
-) -> Result<(), String> {
-    for &entity in entities {
-        if world.get::<Mesh3d>(entity).is_none()
-            || world.get::<MeshMaterial3d<HazeMaterial>>(entity).is_some()
-        {
-            continue;
-        }
-        let source = world
-            .get::<MeshMaterial3d<StandardMaterial>>(entity)
-            .ok_or("Source GLB mesh has no PBR material")?
-            .0
-            .clone();
-        let handle = if let Some(handle) = cache.get(&source.id()) {
-            handle.clone()
-        } else {
-            if cache.len() >= 64 {
-                return Err("Source haze material bound exceeded".into());
-            }
-            let base = world
-                .resource::<Assets<StandardMaterial>>()
-                .get(&source)
-                .ok_or("Source GLB material is not loaded")?
-                .clone();
-            let handle = material(world, base)?;
-            cache.insert(source.id(), handle.clone());
-            handle
-        };
-        world
-            .entity_mut(entity)
-            .remove::<MeshMaterial3d<StandardMaterial>>()
-            .insert(MeshMaterial3d(handle));
-    }
-    Ok(())
 }
 pub struct HazeMaterialPlugin;
 impl Plugin for HazeMaterialPlugin {
     fn build(&self, app: &mut App) {
+        bevy::shader::load_shader_library!(app, "surface_input.wesl");
         bevy::asset::embedded_asset!(app, "standard.wesl");
+        crate::kit::lod::embed(app);
         app.add_plugins(MaterialPlugin::<HazeMaterial>::default());
     }
 }

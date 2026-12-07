@@ -63,13 +63,13 @@ func ToSpectatorGameDto(g *game.Game, cardRegistry cards.CardRegistry, awardRegi
 			Location:    string(tile.Location),
 			DisplayName: tile.DisplayName,
 			ReservedBy:  tile.ReservedBy,
+			Visual:      toTileVisualDto(tile.Visual),
 		}
 		if tile.OccupiedBy != nil {
 			tileDtos[i].OccupiedBy = &TileOccupantDto{
 				DisplayName: tile.OccupiedBy.DisplayName,
 				Type:        string(tile.OccupiedBy.Type),
 				Tags:        tile.OccupiedBy.Tags,
-				Visual:      toTileVisualDto(tile.OccupiedBy.Visual),
 			}
 		}
 	}
@@ -131,7 +131,7 @@ func ToSpectatorGameDto(g *game.Game, cardRegistry cards.CardRegistry, awardRegi
 		AwardResults:       ToAwardResultsDto(g, cardRegistry, awardRegistry),
 		FinalScores:        finalScoreDtos,
 		TriggeredEffects:   triggeredEffectDtos,
-		PlaceableTileTypes: ToPlaceableTileTypeDtos(),
+		PlaceableTileTypes: ToPlaceableTileTypeDtos(cardRegistry, false),
 		InitPhase:          initPhaseDto,
 		Spectators:         toSpectatorDtos(g),
 		ChatMessages:       toChatMessageDtos(g),

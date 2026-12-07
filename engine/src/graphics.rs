@@ -1,36 +1,75 @@
 //! Rendering policy shared by the main and preparation cameras. Applied before
 //! initial preparation; changing resident quality creates a fresh renderer.
-use bevy::{anti_alias::fxaa::Fxaa, prelude::*};
+use bevy::{
+    anti_alias::fxaa::Fxaa,
+    camera::{Hdr, visibility::RenderLayers},
+    core_pipeline::prepass::DepthPrepass,
+    pbr::ScreenSpaceTransmission,
+    prelude::*,
+};
 use openmars_scene::view::{GraphicsSettings, Quality};
 
 #[derive(Resource, Default)]
 pub struct GraphicsState(pub GraphicsSettings);
 
+type MainCameraQuality<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static ScreenSpaceTransmission,
+        Has<Hdr>,
+        Has<DepthPrepass>,
+    ),
+    With<crate::assets::AssetCamera>,
+>;
+type PreparationCameraQuality<'w, 's> = Query<
+    'w,
+    's,
+    (
+        Entity,
+        &'static RenderLayers,
+        Option<&'static ScreenSpaceTransmission>,
+        Has<Hdr>,
+        Has<DepthPrepass>,
+    ),
+    With<Camera3d>,
+>;
+
 /// Warm color views must specialize the same PBR pipelines as the game view.
-/// Transmission quality is part of Bevy's view key even for opaque materials.
-pub fn prepare_views(world: &mut World) {
-    use bevy::{camera::visibility::RenderLayers, pbr::ScreenSpaceTransmission};
-    let Some(transmission) = world
-        .query_filtered::<&ScreenSpaceTransmission, With<crate::assets::AssetCamera>>()
-        .iter(world)
-        .next()
-        .cloned()
-    else {
+/// Transmission quality, depth prepass and HDR target are part of Bevy's view
+/// key even when a material does not use their shader branches.
+pub fn prepare_views(
+    main: MainCameraQuality,
+    views: PreparationCameraQuality,
+    mut commands: Commands,
+) {
+    let Ok((transmission, hdr, depth)) = main.single() else {
         return;
     };
-    let views: Vec<_> = world
-        .query_filtered::<(Entity, &RenderLayers, Option<&ScreenSpaceTransmission>), With<Camera3d>>()
-        .iter(world)
-        .filter(|(_, layers, old)| {
-            **layers == RenderLayers::layer(2)
-                && old.is_none_or(|old| {
-                    old.quality != transmission.quality || old.steps != transmission.steps
-                })
-        })
-        .map(|(entity, _, _)| entity)
-        .collect();
-    for entity in views {
-        world.entity_mut(entity).insert(transmission.clone());
+    for (entity, layers, old, view_hdr, view_depth) in &views {
+        if *layers != RenderLayers::layer(2) && *layers != RenderLayers::layer(4) {
+            continue;
+        }
+        if view_hdr == hdr
+            && view_depth == depth
+            && old.is_some_and(|old| {
+                old.quality == transmission.quality && old.steps == transmission.steps
+            })
+        {
+            continue;
+        }
+        let mut view = commands.entity(entity);
+        view.insert(transmission.clone());
+        if hdr {
+            view.insert(Hdr);
+        } else {
+            view.remove::<Hdr>();
+        }
+        if depth {
+            view.insert(DepthPrepass);
+        } else {
+            view.remove::<DepthPrepass>();
+        }
     }
 }
 
@@ -57,6 +96,7 @@ fn count(quality: Quality, full: usize) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::ecs::system::RunSystemOnce;
     #[test]
     fn color_preparation_uses_the_game_view_quality_without_touching_masks() {
         use bevy::{
@@ -64,24 +104,49 @@ mod tests {
             pbr::{ScreenSpaceTransmission, ScreenSpaceTransmissionQuality},
         };
         let mut world = World::new();
-        world.spawn((
-            crate::assets::AssetCamera,
-            ScreenSpaceTransmission {
-                steps: 2,
-                quality: ScreenSpaceTransmissionQuality::High,
-            },
-        ));
+        let main = world
+            .spawn((
+                crate::assets::AssetCamera,
+                bevy::camera::Hdr,
+                bevy::core_pipeline::prepass::DepthPrepass,
+                ScreenSpaceTransmission {
+                    steps: 2,
+                    quality: ScreenSpaceTransmissionQuality::High,
+                },
+            ))
+            .id();
         let warm = world
             .spawn((Camera3d::default(), RenderLayers::layer(2)))
             .id();
         let mask = world
             .spawn((Camera3d::default(), RenderLayers::layer(1)))
             .id();
-        prepare_views(&mut world);
+        world.run_system_once(prepare_views).unwrap();
         let prepared = world.get::<ScreenSpaceTransmission>(warm).unwrap();
         assert_eq!(prepared.quality, ScreenSpaceTransmissionQuality::High);
         assert_eq!(prepared.steps, 2);
+        assert!(world.get::<bevy::camera::Hdr>(warm).is_some());
+        assert!(
+            world
+                .get::<bevy::core_pipeline::prepass::DepthPrepass>(warm)
+                .is_some()
+        );
         assert!(world.get::<ScreenSpaceTransmission>(mask).is_none());
+        assert!(world.get::<bevy::camera::Hdr>(mask).is_none());
+        assert!(
+            world
+                .get::<bevy::core_pipeline::prepass::DepthPrepass>(mask)
+                .is_none()
+        );
+        world
+            .entity_mut(main)
+            .remove::<bevy::core_pipeline::prepass::DepthPrepass>();
+        world.run_system_once(prepare_views).unwrap();
+        assert!(
+            world
+                .get::<bevy::core_pipeline::prepass::DepthPrepass>(warm)
+                .is_none()
+        );
     }
     #[test]
     fn quality_reduces_real_pool_counts_without_losing_small_effects() {

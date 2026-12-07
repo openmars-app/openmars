@@ -1,505 +1,383 @@
-//! Owned authored hulls, pads and satellite, with real sequential GPU warming.
+//! Authored ships and modular ports driven by live fleet capacity.
 use super::{
     fleet::{self, Fleet},
     flight,
-    materials::{Parameters, ShipPadMaterial, ShipParticleMaterial, Textures},
-    models, pads,
 };
-use crate::atmosphere::standard::{HazeMaterial, SourceMaterials};
-use bevy::{
-    camera::{
-        RenderTarget,
-        visibility::{NoFrustumCulling, RenderLayers},
-    },
-    core_pipeline::{prepass::DepthPrepass, tonemapping::Tonemapping},
-    light::{NotShadowCaster, NotShadowReceiver},
-    pbr::{PreparedMaterial, ScreenSpaceTransmission},
-    prelude::*,
-    render::{
-        RenderApp, erased_render_asset::ErasedRenderAssets, mesh::RenderMesh,
-        render_asset::RenderAssets, render_resource::*,
-    },
+use crate::kit::{instance::ModelInstance, library::KitLibrary};
+use bevy::{math::DVec3, prelude::*};
+use openmars_scene::{
+    asset_catalog::AssetCategory,
+    spaceport::SpaceportLayout,
+    view::{AssetView, BodyId},
 };
-use openmars_scene::view::AssetView;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
+type ModuleKey = (BodyId, String, [u64; 2]);
 #[derive(Resource, Default)]
 pub struct OffworldRuntime {
     root: Option<Entity>,
-    ship_source: Option<Entity>,
-    station: Option<Entity>,
-    station_parts: Vec<Entity>,
-    hull: Option<Handle<Mesh>>,
-    hull_material: Option<Handle<HazeMaterial>>,
-    station_materials: SourceMaterials,
-    pads: Vec<Handle<ShipPadMaterial>>,
-    meshes: Vec<Handle<Mesh>>,
-    actors: Vec<Entity>,
-    hulls: BTreeMap<fleet::Key, Entity>,
+    hosts: BTreeMap<BodyId, Entity>,
+    modules: BTreeMap<ModuleKey, ModelInstance>,
+    hulls: BTreeMap<fleet::Key, ModelInstance>,
     fleet: Fleet,
-    effects: super::effects::Effects,
-    entrance: super::transitions::Entrance,
-    completion: super::transitions::Completion,
-    entrance_scale: f32,
-    station_scale: f32,
-    signature: String,
-    camera: Option<Entity>,
-    warm: u8,
     ready: bool,
+    last_scene: Option<std::sync::Arc<openmars_scene::SceneSnapshot>>,
+    berths: BTreeMap<fleet::Key, flight::Parking>,
+    docks: BTreeMap<BodyId, fleet::Landing>,
+}
+fn select(world: &World, category: AssetCategory, tag: Option<&str>) -> Result<String, String> {
+    world
+        .resource::<KitLibrary>()
+        .catalog
+        .as_ref()
+        .ok_or("Missing authored catalog")?
+        .assets
+        .iter()
+        .find(|(_, a)| {
+            a.category == category && tag.is_none_or(|tag| a.tags.iter().any(|t| t == tag))
+        })
+        .map(|(id, _)| id.clone())
+        .ok_or_else(|| format!("Missing authored {category:?} {tag:?}"))
 }
 impl OffworldRuntime {
     pub fn ready(&self) -> bool {
         self.ready
     }
-    pub fn station_center(&self, world: &World) -> Option<Vec3> {
-        if !self.ready
-            || !world
-                .resource::<crate::scene::SceneState>()
-                .0
-                .as_ref()?
-                .offworld
-                .station
-                .as_ref()?
-                .completed
-        {
-            return None;
-        }
-        Some(world.get::<GlobalTransform>(self.station?)?.translation())
-    }
-    pub fn diagnostics(&self, world: &World) -> serde_json::Value {
-        let materials = world.resource::<Assets<HazeMaterial>>();
-        serde_json::json!({"root":self.root.map(|e|e.to_string()),"stationEntity":self.station.map(|e|e.to_string()),"ready":self.ready,"warmFrames":self.warm,"ships":self.hulls.len(),"entranceScale":self.entrance_scale,"entranceStart":self.entrance.started(),"stationStart":self.completion.started(),"stationScale":self.station_scale,"effects":self.effects.diagnostics(world),"fleet":self.fleet.order.iter().filter_map(|key|self.fleet.ships.get(key).map(|s|serde_json::json!({"owner":key.owner,"ordinal":key.ordinal,"entity":self.hulls.get(key).map(|e|e.to_string()),"status":format!("{:?}",s.status),"serial":s.serial,"position":s.pose.position.to_array(),"rotation":s.pose.rotation.to_array(),"started":s.journey.as_ref().map(|j|j.start),"destination":s.landing.as_ref().map(|l|l.body).or_else(||s.journey.as_ref().map(|j|j.landing.body))}))).collect::<Vec<_>>(),"stationParts":self.station_parts.len(),"stationMaterials":self.station_materials.values().filter_map(|h|materials.get(h)).map(|m|serde_json::json!({"ior":m.base.ior,"transmission":m.base.specular_transmission,"reflectance":m.base.reflectance})).collect::<Vec<_>>(),"warmCamera":self.camera.is_some()})
-    }
-    fn parts(&self) -> Vec<Entity> {
-        self.station_parts
-            .iter()
-            .chain(&self.actors)
-            .chain(self.hulls.values())
-            .chain(self.effects.warm_nodes())
-            .copied()
-            .collect()
+    pub fn diagnostics(&self, _: &World) -> serde_json::Value {
+        serde_json::json!({"ready":self.ready,"ships":self.hulls.len(),"modules":self.modules.len(),"ports":self.hosts.keys().collect::<Vec<_>>(),
+            "fleet":self.fleet.order.iter().filter_map(|key|self.fleet.ships.get(key).map(|ship|serde_json::json!({
+                "owner":key.owner,"ordinal":key.ordinal,"error":ship.error,"status":format!("{:?}",ship.status),"position":ship.pose.position.to_array(),
+                "rotation":ship.pose.rotation.to_array(),"destination":ship.landing.as_ref().map(|l|l.body).or_else(||ship.journey.as_ref().map(|j|j.landing.body))}))).collect::<Vec<_>>()})
     }
     fn clear(&mut self, world: &mut World) {
-        self.effects.clear(world);
-        if let Some(e) = self.root.take() {
-            world.despawn(e);
+        for (_, instance) in std::mem::take(&mut self.modules) {
+            instance.remove(world);
         }
-        if let Some(e) = self.camera.take() {
-            world.despawn(e);
+        for (_, instance) in std::mem::take(&mut self.hulls) {
+            instance.remove(world);
         }
-        for mesh in self.meshes.drain(..) {
-            world.resource_mut::<Assets<Mesh>>().remove(mesh.id());
-        }
-        if let Some(mesh) = self.hull.take() {
-            world.resource_mut::<Assets<Mesh>>().remove(mesh.id());
-        }
-        for material in self.pads.drain(..) {
-            world
-                .resource_mut::<Assets<ShipPadMaterial>>()
-                .remove(material.id());
-        }
-        if let Some(material) = self.hull_material.take() {
-            world
-                .resource_mut::<Assets<HazeMaterial>>()
-                .remove(material.id());
-        }
-        for (_, material) in std::mem::take(&mut self.station_materials) {
-            world
-                .resource_mut::<Assets<HazeMaterial>>()
-                .remove(material.id());
+        if let Some(root) = self.root.take() {
+            world.despawn(root);
         }
         *self = Self::default();
     }
-    fn update(&mut self, world: &mut World, uploaded: &BTreeSet<Entity>) -> Result<(), String> {
-        if crate::assets::view(world) != AssetView::Game {
-            if self.root.is_some() {
-                self.clear(world);
-            }
-            return Ok(());
-        }
+    fn place_ports(
+        &mut self,
+        world: &mut World,
+        scene: &openmars_scene::SceneSnapshot,
+    ) -> Result<(), String> {
+        use openmars_scene::spaceport::{COLONY_PORT_SCALE, MARS_PORT_SCALE};
+        use std::collections::BTreeSet;
+        let catalog = world
+            .resource::<KitLibrary>()
+            .catalog
+            .as_ref()
+            .unwrap()
+            .clone();
+        let relief = world
+            .resource::<crate::terrain::TerrainState>()
+            .relief
+            .clone()
+            .ok_or("Missing Mars relief")?;
         let root = *self.root.get_or_insert_with(|| {
             world
                 .spawn((Transform::IDENTITY, Visibility::Inherited))
                 .id()
         });
-        if self.hull.is_none() {
-            if self.ship_source.is_none() {
-                if let Some(source) = models::source(world, "models/spaceship")? {
-                    self.ship_source = Some(
-                        world
-                            .spawn((
-                                WorldAssetRoot(source),
-                                Transform::IDENTITY,
-                                Visibility::Hidden,
-                                ChildOf(root),
-                            ))
-                            .id(),
-                    );
-                }
-                return Ok(());
-            }
-            let Some(mesh) = models::ship(world, self.ship_source.unwrap())? else {
-                return Ok(());
-            };
-            self.hull = Some(world.resource_mut::<Assets<Mesh>>().add(mesh));
-            world.despawn(self.ship_source.take().unwrap());
-            self.hull_material = Some(crate::atmosphere::standard::material(
-                world,
-                StandardMaterial {
-                    base_color: Color::linear_rgb(0.21, 0.21, 0.2294),
-                    metallic: 0.7,
-                    perceptual_roughness: 0.35,
-                    ..default()
-                },
-            )?);
-        }
-        if self.station.is_none() {
-            if let Some(source) = models::source(world, "models/satellite")? {
-                self.station = Some(
-                    world
-                        .spawn((
-                            WorldAssetRoot(source),
-                            Transform::from_scale(Vec3::splat(0.006)),
-                            Visibility::Hidden,
-                            ChildOf(root),
-                        ))
-                        .id(),
-                );
-            }
-            return Ok(());
-        }
-        if self.station_parts.is_empty() {
-            let Some(parts) =
-                models::station(world, self.station.unwrap(), &mut self.station_materials)?
-            else {
-                return Ok(());
-            };
-            self.station_parts = parts;
-            for &e in &self.station_parts {
-                world.entity_mut(e).insert((
-                    RenderLayers::layer(2),
-                    NoFrustumCulling,
-                    NotShadowCaster,
-                    NotShadowReceiver,
-                ));
-            }
-            world
-                .entity_mut(self.station.unwrap())
-                .insert(Visibility::Inherited);
-        }
-        if self.pads.is_empty() {
-            let Some(concrete) = crate::assets::texture(world, "textures/terrain/concrete") else {
-                return Ok(());
-            };
-            let Some(noise) = crate::assets::texture(world, "textures/terrain/noise-mid") else {
-                return Ok(());
-            };
-            let Some(high_noise) = crate::assets::texture(world, "textures/terrain/noise-high")
-            else {
-                return Ok(());
-            };
-            let atmosphere = world
-                .resource::<crate::atmosphere::AtmosphereRuntime>()
-                .binding()?;
-            for warning in [false, true] {
-                self.pads
-                    .push(
-                        world
-                            .resource_mut::<Assets<ShipPadMaterial>>()
-                            .add(ShipPadMaterial {
-                                textures: Textures {
-                                    warning,
-                                    parameters: Parameters {
-                                        mode: UVec4::new(u32::from(warning), 0, 0, 0),
-                                    },
-                                    concrete: concrete.clone(),
-                                    noise: noise.clone(),
-                                    high_noise: high_noise.clone(),
-                                },
-                                atmosphere: atmosphere.clone(),
-                            }),
-                    );
-            }
-        }
-        if !self.effects.initialize(world, root) {
-            return Ok(());
-        }
-        let scene = world
-            .resource::<crate::scene::SceneState>()
-            .0
-            .as_ref()
-            .ok_or("Missing offworld scene")?;
-        let roster: Vec<_> = scene
-            .players
+        let mut bodies: BTreeSet<_> = scene
+            .offworld
+            .colonies
             .iter()
-            .map(|p| {
-                let count = if scene.offworld.fleets_enabled {
-                    scene
-                        .offworld
-                        .fleets
-                        .iter()
-                        .find(|f| f.player_id == p.id)
-                        .map_or(1, |f| f.total)
-                } else {
-                    0
-                };
-                (p.id.clone(), p.color.clone(), count)
-            })
+            .filter_map(|c| c.destination_body)
             .collect();
-        let signature = serde_json::to_string(&roster).map_err(|e| e.to_string())?;
-        if signature != self.signature {
-            self.ready = false;
-            self.warm = 0;
-            self.signature = signature;
-            for e in self.actors.drain(..) {
-                world.despawn(e);
-            }
-            for mesh in self.meshes.drain(..) {
-                world.resource_mut::<Assets<Mesh>>().remove(mesh.id());
-            }
-            let colors: Vec<_> = roster
-                .iter()
-                .flat_map(|(_, color, count)| {
-                    let c =
-                        Color::Srgba(Srgba::hex(color).unwrap_or(Srgba::new(0.5, 0.5, 0.5, 1.)))
-                            .to_linear()
-                            .to_f32_array();
-                    std::iter::repeat_n([c[0], c[1], c[2]], *count as usize)
-                })
-                .collect();
-            let parking = flight::parking(colors.len(), 2.02)?;
-            for (index, warning) in [false, true]
-                .into_iter()
-                .enumerate()
-                .filter(|_| !colors.is_empty())
-            {
-                let mesh = world
-                    .resource_mut::<Assets<Mesh>>()
-                    .add(pads::geometry(&parking, &colors, 2.02, warning)?);
-                let entity = world
-                    .spawn((
-                        Mesh3d(mesh.clone()),
-                        MeshMaterial3d(self.pads[index].clone()),
-                        Transform::IDENTITY,
-                        Visibility::Inherited,
-                        RenderLayers::layer(2),
-                        NoFrustumCulling,
-                        NotShadowCaster,
-                        NotShadowReceiver,
-                        ChildOf(root),
-                    ))
-                    .id();
-                self.actors.push(entity);
-                self.meshes.push(mesh);
-            }
-            let keys: Vec<_> = roster
-                .iter()
-                .flat_map(|(owner, _, total)| {
-                    (0..*total).map(|ordinal| fleet::Key {
-                        owner: owner.clone(),
+        let mut home_keys = BTreeMap::new();
+        let mut home = Vec::new();
+        if scene.offworld.fleets_enabled {
+            for (seat, p) in scene.players.iter().enumerate() {
+                let total = scene
+                    .offworld
+                    .fleets
+                    .iter()
+                    .find(|f| f.player_id == p.id)
+                    .map_or(1, |f| f.total);
+                for ordinal in 0..total {
+                    let key = fleet::Key {
+                        owner: p.id.clone(),
                         ordinal,
-                    })
-                })
-                .collect();
-            self.hulls.retain(|key, entity| {
-                if keys.contains(key) {
-                    true
-                } else {
-                    world.despawn(*entity);
-                    false
+                    };
+                    let name = format!("{}:{}", p.id, ordinal);
+                    home_keys.insert(name.clone(), key);
+                    home.push((ordinal as usize * scene.players.len() + seat, name));
                 }
+            }
+        }
+        if !home.is_empty() {
+            bodies.insert(BodyId::Mars);
+        }
+        let mut wanted = BTreeSet::new();
+        self.berths.clear();
+        self.docks.clear();
+        for &body in &bodies {
+            let destination = [(0, "visitor".to_string())];
+            let (slots, scale) = if body == BodyId::Mars {
+                (home.as_slice(), MARS_PORT_SCALE)
+            } else {
+                (destination.as_slice(), COLONY_PORT_SCALE)
+            };
+            let layout = SpaceportLayout::new(&catalog, slots, scale)?;
+            let surface = if body == BodyId::Mars {
+                super::port::Surface::mars(scene, &relief, layout.inward_extent(&catalog))?
+            } else {
+                super::port::Surface::colony(body)
+            };
+            let parent = *self.hosts.entry(body).or_insert_with(|| {
+                world
+                    .spawn((Transform::IDENTITY, Visibility::Inherited, ChildOf(root)))
+                    .id()
             });
-            for (key, park) in keys.into_iter().zip(parking) {
-                if self.hulls.contains_key(&key) {
-                    continue;
-                }
-                let entity = world
-                    .spawn((
-                        Mesh3d(self.hull.as_ref().unwrap().clone()),
-                        MeshMaterial3d(self.hull_material.as_ref().unwrap().clone()),
-                        park.ship.transform(),
-                        Visibility::Inherited,
-                        RenderLayers::layer(2),
-                        NoFrustumCulling,
-                        NotShadowCaster,
-                        NotShadowReceiver,
-                        ChildOf(root),
-                    ))
-                    .id();
-                self.hulls.insert(key, entity);
-            }
-        }
-        if self.warm < 2 {
-            if !crate::assets::board_ready(world)
-                || !world
-                    .resource::<crate::space::scene::CelestialRuntime>()
-                    .ready()
-            {
-                return Ok(());
-            }
-            if self.camera.is_none() {
-                let Some(target) = world
-                    .resource::<crate::terrain::surface::SurfaceRuntime>()
-                    .warm_target()
-                else {
-                    return Ok(());
-                };
-                self.camera = Some(
-                    world
-                        .spawn((
-                            Camera3d::default(),
-                            Camera {
-                                order: -22,
-                                ..default()
-                            },
-                            ScreenSpaceTransmission::default(),
-                            DepthPrepass,
-                            RenderTarget::Image(target.into()),
-                            Msaa::Off,
-                            Tonemapping::None,
-                            RenderLayers::layer(2),
-                            Transform::from_xyz(0., 0., 6.8).looking_at(Vec3::ZERO, Vec3::Y),
-                        ))
-                        .id(),
+            let mut poses = Vec::with_capacity(layout.instances.len());
+            for module in &layout.instances {
+                let pose = surface.module(module.position, module.rotation);
+                let transform = pose.transform().with_scale(Vec3::splat(scale as f32));
+                let key = (
+                    body,
+                    module.asset.clone(),
+                    [module.position[0].to_bits(), module.position[2].to_bits()],
                 );
+                wanted.insert(key.clone());
+                match self.modules.entry(key) {
+                    std::collections::btree_map::Entry::Vacant(e) => {
+                        e.insert(ModelInstance::spawn(
+                            world,
+                            parent,
+                            &module.asset,
+                            transform,
+                        )?);
+                    }
+                    std::collections::btree_map::Entry::Occupied(e) => {
+                        world.entity_mut(e.get().root).insert(transform);
+                    }
+                }
+                poses.push(pose);
             }
-            if self
-                .camera
-                .is_some_and(|e| world.get::<bevy::light::EnvironmentMapLight>(e).is_some())
-                && self.parts().iter().all(|e| uploaded.contains(e))
-            {
-                self.warm += 1;
+            for berth in layout.berths {
+                let module = poses[berth.module];
+                let ship = flight::Pose {
+                    position: module.position
+                        + module.rotation * DVec3::from_array(berth.stand.position) * scale,
+                    rotation: (module.rotation * flight::stand_rotation(berth.stand.forward)?)
+                        .normalize(),
+                };
+                if body == BodyId::Mars {
+                    self.berths.insert(
+                        home_keys[&berth.key].clone(),
+                        flight::Parking {
+                            ship,
+                            pad: module,
+                            normal: module.rotation * DVec3::Y,
+                        },
+                    );
+                } else {
+                    self.docks.insert(
+                        body,
+                        fleet::Landing {
+                            body,
+                            position: ship.position,
+                            rotation: ship.rotation,
+                        },
+                    );
+                }
             }
-            if self.warm < 2 {
-                return Ok(());
-            }
-            self.effects.finish_warm(world);
-            for e in self.parts() {
-                world.entity_mut(e).insert(RenderLayers::layer(0));
-            }
-            if let Some(e) = self.camera.take() {
-                world.despawn(e);
-            }
-            self.ready = true;
         }
+        for key in self
+            .modules
+            .keys()
+            .filter(|k| !wanted.contains(*k))
+            .cloned()
+            .collect::<Vec<_>>()
+        {
+            self.modules.remove(&key).unwrap().remove(world);
+        }
+        self.hosts.retain(|body, entity| {
+            if bodies.contains(body) {
+                true
+            } else {
+                world.despawn(*entity);
+                false
+            }
+        });
+        Ok(())
+    }
+    fn update(&mut self, world: &mut World) -> Result<(), String> {
+        if crate::assets::view(world) != AssetView::Game {
+            self.clear(world);
+            return Ok(());
+        }
+        if !crate::kit::library::prepare_materials(world)? {
+            self.ready = false;
+            return Ok(());
+        }
+        let Some(scene) = world.resource::<crate::scene::SceneState>().0.clone() else {
+            return Ok(());
+        };
         let step = world
             .resource::<crate::terrain::surface::SurfaceRuntime>()
             .motion_step();
-        let quiet = world.resource::<crate::scene::PresentationState>().settling
-            || world.resource::<crate::scene::MotionPreference>().0;
-        self.fleet.reconcile(
-            world
-                .resource::<crate::scene::SceneState>()
-                .0
-                .as_ref()
-                .ok_or("Missing fleet scene")?,
-            quiet,
-            step,
-        )?;
         let reduced = world.resource::<crate::scene::MotionPreference>().0;
-        let entry = world.resource::<crate::scene::WorldEntryState>().0;
-        self.entrance_scale = self.entrance.sample(entry.tiles, quiet, reduced, step);
-        for &entity in &self.actors {
-            world
-                .entity_mut(entity)
-                .insert(if self.entrance_scale > 0. {
-                    Visibility::Inherited
-                } else {
-                    Visibility::Hidden
-                });
+        let quiet = world.resource::<crate::scene::PresentationState>().settling || reduced;
+        if world
+            .resource::<crate::terrain::TerrainState>()
+            .relief
+            .is_none()
+        {
+            self.ready = false;
+            return Ok(());
         }
-        self.effects
-            .stage(world, root, &mut self.fleet, step, quiet)?;
-        self.fleet.advance(step)?;
-        self.effects.sample(world, &self.fleet, step)?;
-        for (key, ship) in &self.fleet.ships {
-            if let Some(entity) = self.hulls.get(key) {
-                world.entity_mut(*entity).insert((
-                    ship.pose
-                        .transform()
-                        .with_scale(Vec3::splat(self.entrance_scale)),
-                    if ship.status == fleet::Status::Unavailable || self.entrance_scale <= 0. {
-                        Visibility::Hidden
-                    } else {
-                        Visibility::Inherited
-                    },
-                ));
+        if self
+            .last_scene
+            .as_ref()
+            .is_none_or(|old| !std::sync::Arc::ptr_eq(old, &scene))
+        {
+            if self.last_scene.as_ref().is_none_or(|old| {
+                old.map_id != scene.map_id
+                    || old.players != scene.players
+                    || old.offworld.fleets_enabled != scene.offworld.fleets_enabled
+                    || !old
+                        .offworld
+                        .fleets
+                        .iter()
+                        .map(|f| (&f.player_id, f.total))
+                        .eq(scene
+                            .offworld
+                            .fleets
+                            .iter()
+                            .map(|f| (&f.player_id, f.total)))
+                    || !old
+                        .offworld
+                        .colonies
+                        .iter()
+                        .map(|c| c.destination_body)
+                        .eq(scene.offworld.colonies.iter().map(|c| c.destination_body))
+            }) {
+                self.place_ports(world, &scene)?;
+            }
+            self.last_scene = Some(scene.clone());
+        }
+        let root = self.root.expect("prepared port root");
+        self.fleet
+            .reconcile(&scene, quiet, step, &self.berths, &self.docks)?;
+        let removed: Vec<_> = self
+            .hulls
+            .keys()
+            .filter(|key| !self.fleet.ships.contains_key(*key))
+            .cloned()
+            .collect();
+        for key in removed {
+            self.hulls.remove(&key).unwrap().remove(world);
+        }
+        let id = select(world, AssetCategory::Ship, None)?;
+        for key in &self.fleet.order {
+            if !self.hulls.contains_key(key) {
+                self.hulls.insert(
+                    key.clone(),
+                    ModelInstance::spawn(world, root, &id, self.fleet.ships[key].pose.transform())?,
+                );
             }
         }
-        let complete = world
-            .resource::<crate::scene::SceneState>()
-            .0
-            .as_ref()
-            .and_then(|s| s.offworld.station.as_ref())
-            .map(|s| s.completed);
-        self.station_scale = self.completion.sample(complete, quiet, reduced, step);
-        let seconds = world
-            .resource::<crate::terrain::surface::SurfaceRuntime>()
-            .motion_step() as f64
-            / 60.;
-        let mut source = crate::space::config::station_pose(seconds)?;
-        source.rotation *= bevy::math::DQuat::from_rotation_y(std::f64::consts::PI)
-            * bevy::math::DQuat::from_rotation_z(seconds * 0.3);
-        let pose = crate::space::config::in_mars_frame(source, seconds)?;
-        world.entity_mut(self.station.unwrap()).insert((
-            Transform {
-                translation: pose.center.as_vec3(),
-                rotation: pose.rotation.as_quat(),
-                scale: Vec3::splat(0.006 * self.station_scale),
-            },
-            if complete == Some(true) && self.station_scale > 0. {
-                Visibility::Inherited
-            } else {
+        let mut ready = true;
+        for instance in self.modules.values_mut().chain(self.hulls.values_mut()) {
+            ready &= instance.prepare(world)?;
+        }
+        self.ready = ready;
+        self.fleet.advance(step)?;
+        for (&body, &entity) in &self.hosts {
+            if body != BodyId::Mars {
+                let seconds = step as f64 / 60.;
+                let pose = crate::space::config::in_mars_frame(
+                    crate::space::config::body_pose(body, seconds)?,
+                    seconds,
+                )?;
+                let transform = Transform::from_translation(pose.center.as_vec3())
+                    .with_rotation(pose.rotation.as_quat());
+                if world.get::<Transform>(entity) != Some(&transform) {
+                    world.entity_mut(entity).insert(transform);
+                }
+            }
+        }
+        let visible = world.resource::<crate::scene::WorldEntryState>().0.tiles
+            != openmars_scene::view::TileEntry::Hidden;
+        let visibility = if visible {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if world.get::<Visibility>(root) != Some(&visibility) {
+            world.entity_mut(root).insert(visibility);
+        }
+        for instance in self.modules.values() {
+            if instance.ready {
+                instance.sample(world, step as f32 / 60., reduced, None);
+                if world.get::<Visibility>(instance.root) != Some(&Visibility::Inherited) {
+                    world
+                        .entity_mut(instance.root)
+                        .insert(Visibility::Inherited);
+                }
+            }
+        }
+        for (key, instance) in &self.hulls {
+            if !instance.ready {
+                continue;
+            }
+            let ship = &self.fleet.ships[key];
+            let transition = match ship.status {
+                fleet::Status::Flying => ship.journey.as_ref().map(|journey| {
+                    let age = step.saturating_sub(journey.start.unwrap_or(step));
+                    if age < flight::LIFTOFF {
+                        age as f32 / flight::LIFTOFF as f32
+                    } else if age > flight::CRUISE_END {
+                        1. - (age - flight::CRUISE_END) as f32
+                            / (flight::COMPLETE - flight::CRUISE_END) as f32
+                    } else {
+                        1.
+                    }
+                }),
+                fleet::Status::Departing => Some(
+                    step.saturating_sub(ship.departure_start.unwrap_or(step)) as f32
+                        / flight::LIFTOFF as f32,
+                ),
+                _ => Some(0.),
+            };
+            instance.sample(world, step as f32 / 60., reduced, transition);
+            let transform = ship
+                .pose
+                .transform()
+                .with_scale(Vec3::splat(ship.scale(step) as f32));
+            let visibility = if ship.status == fleet::Status::Unavailable {
                 Visibility::Hidden
-            },
-        ));
+            } else {
+                Visibility::Inherited
+            };
+            if world.get::<Transform>(instance.root) != Some(&transform) {
+                world.entity_mut(instance.root).insert(transform);
+            }
+            if world.get::<Visibility>(instance.root) != Some(&visibility) {
+                world.entity_mut(instance.root).insert(visibility);
+            }
+        }
         Ok(())
     }
 }
 pub fn reset(world: &mut World) {
-    if let Some(mut r) = world.remove_resource::<OffworldRuntime>() {
-        r.clear(world);
-        world.insert_resource(r);
+    if let Some(mut runtime) = world.remove_resource::<OffworldRuntime>() {
+        runtime.clear(world);
+        world.insert_resource(runtime);
     }
 }
 pub fn prepare(app: &mut App) -> Result<(), String> {
-    let mut uploaded = BTreeSet::new();
-    let render = app.sub_app(RenderApp).world();
-    if render
-        .resource::<PipelineCache>()
-        .waiting_pipelines()
-        .next()
-        .is_none()
-    {
-        let meshes = render.resource::<RenderAssets<RenderMesh>>();
-        let materials = render.resource::<ErasedRenderAssets<PreparedMaterial>>();
-        let world = app.world();
-        for e in world.resource::<OffworldRuntime>().parts() {
-            let mesh = world.get::<Mesh3d>(e).map(|m| m.id());
-            let material = world
-                .get::<MeshMaterial3d<HazeMaterial>>(e)
-                .map(|m| m.id().untyped())
-                .or_else(|| {
-                    world
-                        .get::<MeshMaterial3d<ShipPadMaterial>>(e)
-                        .map(|m| m.id().untyped())
-                })
-                .or_else(|| {
-                    world
-                        .get::<MeshMaterial3d<ShipParticleMaterial>>(e)
-                        .map(|m| m.id().untyped())
-                });
-            if mesh.is_some_and(|id| meshes.get(id).is_some())
-                && material.is_some_and(|id| materials.get(id).is_some())
-            {
-                uploaded.insert(e);
-            }
-        }
-    }
-    let mut r = app
+    let mut runtime = app
         .world_mut()
         .remove_resource::<OffworldRuntime>()
-        .unwrap();
-    let result = r.update(app.world_mut(), &uploaded);
-    app.world_mut().insert_resource(r);
+        .unwrap_or_default();
+    let result = runtime.update(app.world_mut());
+    app.world_mut().insert_resource(runtime);
     result
 }

@@ -31,7 +31,7 @@ impl Default for GraphicsSettings {
             antialiasing: true,
             effects: Quality::High,
             frame_limit: 0,
-            background_brightness: 0.65,
+            background_brightness: 0.3,
         }
     }
 }
@@ -137,6 +137,14 @@ pub enum BodyId {
     Saturn,
     Uranus,
     Neptune,
+    Io,
+    Europa,
+    Callisto,
+    Enceladus,
+    Titan,
+    Miranda,
+    Triton,
+    Pluto,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "export-types", derive(ts_rs::TS))]
@@ -152,7 +160,6 @@ pub enum BodyId {
 )]
 pub enum FocusTarget {
     Body(BodyId),
-    OrbitalStation,
     SolarSystem,
 }
 
@@ -166,22 +173,12 @@ pub struct BodyMarker {
     pub hit_size: f32,
 }
 
-#[derive(Clone, Debug, Serialize)]
-#[cfg_attr(feature = "export-types", derive(ts_rs::TS))]
-#[serde(rename_all = "camelCase")]
-pub struct StationMarker {
-    pub point: [f32; 2],
-    pub hit_size: f32,
-    pub details: crate::offworld::SceneStation,
-}
-
 #[derive(Clone, Debug, Default, Serialize)]
 #[cfg_attr(feature = "export-types", derive(ts_rs::TS))]
 pub struct OverlayFrame {
     #[serde(rename = "gameId")]
     pub game_id: Option<String>,
     pub bodies: Vec<BodyMarker>,
-    pub station: Option<StationMarker>,
 }
 
 impl BodyId {
@@ -189,7 +186,10 @@ impl BodyId {
         match self {
             Self::Phobos => Self::Mars,
             Self::Luna => Self::Earth,
-            Self::Ganymede => Self::Jupiter,
+            Self::Io | Self::Europa | Self::Ganymede | Self::Callisto => Self::Jupiter,
+            Self::Titan | Self::Enceladus => Self::Saturn,
+            Self::Miranda => Self::Uranus,
+            Self::Triton => Self::Neptune,
             other => other,
         }
     }
@@ -207,6 +207,14 @@ impl BodyId {
             Self::Saturn => "saturn",
             Self::Uranus => "uranus",
             Self::Neptune => "neptune",
+            Self::Io => "io",
+            Self::Europa => "europa",
+            Self::Callisto => "callisto",
+            Self::Enceladus => "enceladus",
+            Self::Titan => "titan",
+            Self::Miranda => "miranda",
+            Self::Triton => "triton",
+            Self::Pluto => "pluto",
         }
     }
     pub fn from_location(value: &str) -> Option<Self> {
@@ -223,6 +231,14 @@ impl BodyId {
             "saturn" => Self::Saturn,
             "uranus" => Self::Uranus,
             "neptune" => Self::Neptune,
+            "io" => Self::Io,
+            "europa" => Self::Europa,
+            "callisto" => Self::Callisto,
+            "enceladus" => Self::Enceladus,
+            "titan" => Self::Titan,
+            "miranda" => Self::Miranda,
+            "triton" => Self::Triton,
+            "pluto" => Self::Pluto,
             _ => return None,
         })
     }
@@ -237,11 +253,7 @@ mod tests {
             serde_json::to_value(target).unwrap(),
             serde_json::json!({"type":"body","body":"luna"})
         );
-        for target in [
-            target,
-            FocusTarget::SolarSystem,
-            FocusTarget::OrbitalStation,
-        ] {
+        for target in [target, FocusTarget::SolarSystem] {
             assert_eq!(
                 serde_json::from_value::<FocusTarget>(serde_json::to_value(target).unwrap())
                     .unwrap(),

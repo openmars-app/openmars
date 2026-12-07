@@ -58,6 +58,7 @@ pub fn field_images(upload: FieldUpload) -> Result<[Image; 2], String> {
             format,
             RenderAssetUsages::RENDER_WORLD,
         );
+        image.texture_descriptor.usage |= bevy::render::render_resource::TextureUsages::COPY_SRC;
         image.texture_view_descriptor = Some(TextureViewDescriptor {
             dimension: Some(TextureViewDimension::D2Array),
             array_layer_count: Some(layers),
@@ -75,82 +76,134 @@ pub fn field_images(upload: FieldUpload) -> Result<[Image; 2], String> {
         .map_err(|_| "terrain field image count".into())
 }
 
-/// The field shader displaces these canonical 32x32 quads. Slot/origin data
-/// stays full float in COLOR; no per-tile or per-vertex material allocation.
-pub fn patch_mesh(
-    keys: &[[i32; 2]],
-    slots: &[FieldSlot],
-    projection: BodyProjection,
-) -> Result<Mesh, String> {
-    if keys.is_empty()
-        || keys.len() != slots.len()
-        || slots.iter().any(|v| v.packed_layers().is_none())
-        || keys.len() > MAX_PATCHES
-        || keys.windows(2).any(|pair| pair[0] >= pair[1])
-    {
-        return Err("terrain patch mesh requires bounded sorted unique keys".into());
+/// Field layers and clocks change without changing the projected geometry.
+pub fn field_slots(slots: &[FieldSlot]) -> Result<[Vec4; MAX_PATCHES], String> {
+    if slots.is_empty() || slots.len() > MAX_PATCHES {
+        return Err("invalid terrain slot count".into());
     }
-    let mut positions = Vec::with_capacity(keys.len() * 33 * 33);
-    let mut normals = Vec::with_capacity(positions.capacity());
-    let mut uvs = Vec::with_capacity(positions.capacity());
-    let mut colors = Vec::with_capacity(positions.capacity());
-    let mut clocks = Vec::with_capacity(positions.capacity());
-    let mut indices = Vec::with_capacity(keys.len() * 32 * 32 * 6);
-    for (slot, key) in keys.iter().enumerate() {
-        let start = positions.len() as u32;
-        let origin = [
-            f64::from(key[0]) * PATCH_SIZE,
-            f64::from(key[1]) * PATCH_SIZE,
-        ];
+    let mut result = [Vec4::ZERO; MAX_PATCHES];
+    for (out, slot) in result.iter_mut().zip(slots) {
+        if !slot.births.iter().all(|v| v.is_finite()) {
+            return Err("invalid terrain slot clock".into());
+        }
+        *out = Vec4::new(
+            slot.packed_layers().ok_or("invalid terrain slot layers")?,
+            slot.births[0],
+            slot.births[1],
+            0.,
+        );
+    }
+    Ok(result)
+}
+
+/// The field shader displaces these canonical 32x32 quads. Only origins and
+/// immutable patch ordinals live in COLOR; mutable slots stay in the uniform.
+#[derive(Default)]
+pub struct PatchMeshCache {
+    projection: Option<BodyProjection>,
+    patches: std::collections::BTreeMap<[i32; 2], PatchGeometry>,
+    mesh: Option<(Vec<[i32; 2]>, BodyProjection, Handle<Mesh>)>,
+}
+struct PatchGeometry {
+    positions: Vec<[f32; 3]>,
+    normals: Vec<[f32; 3]>,
+}
+impl PatchGeometry {
+    fn new(key: [i32; 2], projection: BodyProjection) -> Result<Self, String> {
+        let mut positions = Vec::with_capacity(33 * 33);
+        let mut normals = Vec::with_capacity(33 * 33);
         for y in 0..=32 {
             for x in 0..=32 {
-                let uv = [x as f64 / 32., y as f64 / 32.];
                 let point = BoardPoint {
-                    x: origin[0] + uv[0] * PATCH_SIZE,
-                    y: origin[1] + uv[1] * PATCH_SIZE,
+                    x: f64::from(key[0]) * PATCH_SIZE + f64::from(x) / 32. * PATCH_SIZE,
+                    y: f64::from(key[1]) * PATCH_SIZE + f64::from(y) / 32. * PATCH_SIZE,
                 };
-                positions.push(
-                    projection
-                        .project(point, 0.)
-                        .map_err(|e| e.to_string())?
-                        .map(|v| v as f32),
-                );
-                normals.push(
-                    projection
-                        .normal(point)
-                        .map_err(|e| e.to_string())?
-                        .map(|v| v as f32),
-                );
-                uvs.push(uv.map(|v| v as f32));
-                clocks.push([slots[slot].births[1], 0.]);
-                colors.push([
-                    origin[0] as f32,
-                    origin[1] as f32,
-                    slots[slot].packed_layers().unwrap(),
-                    slots[slot].births[0],
-                ]);
+                let position = projection.project(point, 0.).map_err(|e| e.to_string())?;
+                positions.push(position.map(|v| v as f32));
+                normals.push(position.map(|v| (v / projection.radius()) as f32));
             }
         }
-        for y in 0..32 {
-            for x in 0..32 {
-                let a = start + y * 33 + x;
-                let b = a + 1;
-                let c = a + 33;
-                let d = c + 1;
-                indices.extend_from_slice(&[a, b, d, a, d, c]);
-            }
-        }
+        Ok(Self { positions, normals })
     }
-    Ok(Mesh::new(
-        PrimitiveTopology::TriangleList,
-        RenderAssetUsages::RENDER_WORLD,
-    )
-    .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
-    .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
-    .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uvs)
-    .with_inserted_attribute(Mesh::ATTRIBUTE_UV_1, clocks)
-    .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colors)
-    .with_inserted_indices(Indices::U32(indices)))
+}
+impl PatchMeshCache {
+    pub fn mesh(
+        &mut self,
+        keys: &[[i32; 2]],
+        projection: BodyProjection,
+        meshes: &mut Assets<Mesh>,
+    ) -> Result<Handle<Mesh>, String> {
+        if let Some((old_keys, old_projection, handle)) = &self.mesh
+            && old_keys == keys
+            && *old_projection == projection
+            && meshes.contains(handle.id())
+        {
+            return Ok(handle.clone());
+        }
+        let geometry = self.build(keys, projection)?;
+        let handle = meshes.add(geometry);
+        self.mesh = Some((keys.to_vec(), projection, handle.clone()));
+        Ok(handle)
+    }
+    fn build(&mut self, keys: &[[i32; 2]], projection: BodyProjection) -> Result<Mesh, String> {
+        if keys.is_empty()
+            || keys.len() > MAX_PATCHES
+            || keys.windows(2).any(|pair| pair[0] >= pair[1])
+        {
+            return Err("terrain patch mesh requires bounded sorted unique keys".into());
+        }
+        if self.projection != Some(projection) {
+            self.patches.clear();
+            self.projection = Some(projection);
+        }
+        self.patches
+            .retain(|key, _| keys.binary_search(key).is_ok());
+        let mut positions = Vec::with_capacity(keys.len() * 33 * 33);
+        let mut normals = Vec::with_capacity(positions.capacity());
+        let mut uvs = Vec::with_capacity(positions.capacity());
+        let mut colors = Vec::with_capacity(positions.capacity());
+        let mut indices = Vec::with_capacity(keys.len() * 32 * 32 * 6);
+        for (slot, key) in keys.iter().enumerate() {
+            let start = positions.len() as u32;
+            let origin = [
+                f64::from(key[0]) * PATCH_SIZE,
+                f64::from(key[1]) * PATCH_SIZE,
+            ];
+            let geometry = match self.patches.entry(*key) {
+                std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
+                std::collections::btree_map::Entry::Vacant(entry) => {
+                    entry.insert(PatchGeometry::new(*key, projection)?)
+                }
+            };
+            positions.extend_from_slice(&geometry.positions);
+            normals.extend_from_slice(&geometry.normals);
+            for y in 0..=32 {
+                for x in 0..=32 {
+                    let uv = [x as f64 / 32., y as f64 / 32.];
+                    uvs.push(uv.map(|v| v as f32));
+                    colors.push([origin[0] as f32, origin[1] as f32, slot as f32, 0.]);
+                }
+            }
+            for y in 0..32 {
+                for x in 0..32 {
+                    let a = start + y * 33 + x;
+                    let b = a + 1;
+                    let c = a + 33;
+                    let d = c + 1;
+                    indices.extend_from_slice(&[a, b, d, a, d, c]);
+                }
+            }
+        }
+        Ok(Mesh::new(
+            PrimitiveTopology::TriangleList,
+            RenderAssetUsages::RENDER_WORLD,
+        )
+        .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uvs)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colors)
+        .with_inserted_indices(Indices::U32(indices)))
+    }
 }
 
 #[cfg(test)]
@@ -257,13 +310,51 @@ mod tests {
         }
     }
     #[test]
-    fn patch_mesh_keeps_projection_outward_winding_and_exact_shader_slots() {
-        let mesh = patch_mesh(
-            &[[-1, 0], [0, 0]],
-            &[FieldSlot::settled(0), FieldSlot::settled(1)],
-            BodyProjection::MARS,
+    fn patch_geometry_is_independent_of_slots_and_reused_until_coverage_changes() {
+        let mut cache = PatchMeshCache::default();
+        let mut meshes = Assets::<Mesh>::default();
+        let first = cache
+            .mesh(&[[-1, 0], [0, 0]], BodyProjection::MARS, &mut meshes)
+            .unwrap();
+        let pointer = cache.patches[&[0, 0]].positions.as_ptr();
+        let slots = [FieldSlot::settled(3), FieldSlot::settled(4)];
+        let second = cache
+            .mesh(&[[-1, 0], [0, 0]], BodyProjection::MARS, &mut meshes)
+            .unwrap();
+        assert_eq!(first.id(), second.id());
+        assert_eq!(meshes.len(), 1);
+        assert_eq!(pointer, cache.patches[&[0, 0]].positions.as_ptr());
+        assert_ne!(
+            field_slots(&slots).unwrap(),
+            field_slots(&[FieldSlot::settled(0), FieldSlot::settled(1)]).unwrap()
+        );
+        let expanded = cache
+            .mesh(&[[0, 0], [1, 0]], BodyProjection::MARS, &mut meshes)
+            .unwrap();
+        assert_ne!(first.id(), expanded.id());
+        assert_eq!(pointer, cache.patches[&[0, 0]].positions.as_ptr());
+        assert_eq!(cache.patches.len(), 2);
+        assert!(!cache.patches.contains_key(&[-1, 0]));
+        let projection = BodyProjection::new(
+            3.,
+            3.,
+            -1,
+            openmars_scene::geometry::AxialPoint { q: 0, r: 0 },
         )
         .unwrap();
+        let projected = cache.mesh(&[[0, 0]], projection, &mut meshes).unwrap();
+        assert_ne!(expanded.id(), projected.id());
+        assert_eq!(cache.patches.len(), 1);
+        for p in &cache.patches[&[0, 0]].positions {
+            assert!((Vec3::from_array(*p).length() - 3.).abs() < 1e-5);
+        }
+    }
+
+    #[test]
+    fn patch_mesh_keeps_projection_outward_winding_and_exact_shader_slots() {
+        let mesh = PatchMeshCache::default()
+            .build(&[[-1, 0], [0, 0]], BodyProjection::MARS)
+            .unwrap();
         let Some(VertexAttributeValues::Float32x3(p)) = mesh.attribute(Mesh::ATTRIBUTE_POSITION)
         else {
             panic!()
@@ -281,8 +372,9 @@ mod tests {
             panic!()
         };
         assert_eq!(p.len(), 2 * 33 * 33);
-        assert_eq!(c[0], [-PATCH_SIZE as f32, 0., 0., -2.]);
-        assert_eq!(c[33 * 33], [0., 0., 65793., -2.]);
+        assert_eq!(c[0], [-PATCH_SIZE as f32, 0., 0., 0.]);
+        assert_eq!(c[33 * 33], [0., 0., 1., 0.]);
+        assert!(mesh.attribute(Mesh::ATTRIBUTE_UV_1).is_none());
         assert_eq!(uv[0], [0., 0.]);
         assert_eq!(uv[33 * 33 - 1], [1., 1.]);
         assert_eq!(p[32], p[33 * 33]);
@@ -300,13 +392,33 @@ mod tests {
         }
         for keys in [&[][..], &[[0, 0], [0, 0]], &[[0, 0], [-1, 0]]] {
             assert!(
-                patch_mesh(
-                    keys,
-                    &vec![FieldSlot::settled(0); keys.len()],
-                    BodyProjection::MARS
-                )
-                .is_err()
+                PatchMeshCache::default()
+                    .build(keys, BodyProjection::MARS)
+                    .is_err()
             );
         }
+    }
+
+    #[test]
+    fn mutable_field_slots_preserve_exact_layers_and_clocks_with_bounded_storage() {
+        let slots = [
+            FieldSlot {
+                layers: [0, 7, 255],
+                births: [12.5, -1.],
+            },
+            FieldSlot::settled(4),
+        ];
+        let data = field_slots(&slots).unwrap();
+        assert_eq!(
+            data[0],
+            Vec4::new(slots[0].packed_layers().unwrap(), 12.5, -1., 0.)
+        );
+        assert_eq!(data[1], Vec4::new(263172., -2., -3., 0.));
+        assert!(data[2..].iter().all(|v| *v == Vec4::ZERO));
+        assert!(field_slots(&[]).is_err());
+        assert!(field_slots(&vec![FieldSlot::settled(0); MAX_PATCHES + 1]).is_err());
+        let mut bad = slots;
+        bad[0].births[0] = f32::NAN;
+        assert!(field_slots(&bad).is_err());
     }
 }

@@ -3,6 +3,7 @@ import React from "react";
 import GamePopover from "../GamePopover/GamePopover";
 import { audioService } from "@/services/audioService";
 import { useEngineStore } from "@/stores/engineStore";
+import { travelDestination } from "@/engine/scene";
 import type { BodyId } from "@/engine/scene.generated";
 
 interface TravelDestination {
@@ -32,19 +33,7 @@ interface TravelPopoverProps {
 export default function TravelPopover({ isVisible, onClose, anchorRef }: TravelPopoverProps) {
   const focus = useEngineStore((state) => state.focus);
   const setFocus = useEngineStore((state) => state.setFocus);
-  let activePlanet: BodyId | "solar-system" | "orbital-station" = "mars";
-  if (focus.type !== "body") {
-    activePlanet = focus.type;
-  }
-  if (focus.type === "body") {
-    activePlanet = focus.body;
-    if (focus.body === "luna") {
-      activePlanet = "earth";
-    }
-    if (focus.body === "ganymede") {
-      activePlanet = "jupiter";
-    }
-  }
+  const activePlanet = focus.type === "body" ? travelDestination(focus.body) : focus.type;
   return (
     <GamePopover
       isVisible={isVisible}

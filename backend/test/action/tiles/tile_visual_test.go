@@ -33,14 +33,17 @@ func TestTileVisualPlacementAndViewerConsistency(t *testing.T) {
 	registry := cards.NewInMemoryCardRegistry(definitions)
 	for _, id := range []string{"020", "021", "008", "017", "029", "120", "032", "108"} {
 		card, err := registry.GetByID(id)
-		if err != nil || card.Style == nil || card.Style.Tile == nil {
+		if err != nil || card.Style == nil || card.Style.Tiles["city"] == nil {
 			t.Fatalf("Missing card style %s: %v", id, err)
 		}
-		if dto.ToCardDto(*card).Style.Tile == nil {
+		if dto.ToCardDto(*card).Style.Tiles["city"] == nil {
 			t.Fatal("Card DTO lost style")
 		}
-		if id == "008" && (card.Style.Tile.Plan != "grid" || card.Style.Tile.Perimeter != "low-wall" || card.Style.Tile.Landmark != "hall" || card.Style.Tile.Landscaping != "lush") {
-			t.Fatalf("Capital lost its green civic layout: %+v", card.Style.Tile)
+		if id == "008" {
+			appearance := card.Style.Tiles["city"]
+			if appearance.Kind != "settlement" || appearance.Plan != "grid" || appearance.Density != "dense" || appearance.Heights != "low" || len(appearance.Parts) != 1 || appearance.Parts[0].Kind != "capital" {
+				t.Fatalf("Capital lost its dense city and shard landmark: %+v", appearance)
+			}
 		}
 	}
 	var coordinate shared.HexPosition
@@ -66,24 +69,24 @@ func TestTileVisualPlacementAndViewerConsistency(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	visual := placed.OccupiedBy.Visual
+	visual := placed.Visual
 	if placed.OccupiedBy.DisplayName != "Underground City" {
 		t.Fatalf("City lost its card name: %q", placed.OccupiedBy.DisplayName)
 	}
-	if visual == nil || visual.Seed == 0 || visual.Structure == nil || visual.Structure.Cover != "flat-glass" {
+	if visual == nil || visual.Seed == 0 || visual.Request == nil || visual.Request.Site != "underground-city" {
 		t.Fatalf("Invalid visual: %+v", visual)
 	}
 	expected := visual.Clone()
-	visual.Structure.Details[0] = "mutated"
+	visual.Request.Site = "mutated"
 	again, _ := g.Board().GetTile(coordinate)
-	if !reflect.DeepEqual(again.OccupiedBy.Visual, expected) {
+	if !reflect.DeepEqual(again.Visual, expected) {
 		t.Fatal("Board read mutated saved appearance")
 	}
 	card, _ := registry.GetByID("032")
-	card.Style.Tile.Cover = "dome"
+	card.Style.Tiles["city"].Cover = "dome"
 	card.Name = "Renamed card"
 	again, _ = g.Board().GetTile(coordinate)
-	if again.OccupiedBy.Visual.Structure.Cover != "flat-glass" {
+	if again.Visual.Request.Site != "underground-city" {
 		t.Fatal("Card request aliases placed appearance")
 	}
 	playerView := dto.ToGameDto(g, registry, playerID)
@@ -93,7 +96,7 @@ func TestTileVisualPlacementAndViewerConsistency(t *testing.T) {
 	for _, tiles := range [][]dto.TileDto{playerView.Board.Tiles, spectatorView.Board.Tiles, history[0].Board.Tiles} {
 		for _, tile := range tiles {
 			if tile.Coordinates.Q == coordinate.Q && tile.Coordinates.R == coordinate.R {
-				views = append(views, tile.OccupiedBy.Visual)
+				views = append(views, tile.Visual)
 				if tile.OccupiedBy.DisplayName != "Underground City" {
 					t.Fatalf("Viewer lost the placement-time name: %q", tile.OccupiedBy.DisplayName)
 				}
@@ -117,15 +120,15 @@ func TestTileVisualPlacementAndViewerConsistency(t *testing.T) {
 	if standard.OccupiedBy.DisplayName != "" {
 		t.Fatal("Standard city retained card name")
 	}
-	if standard.OccupiedBy.Visual == nil || standard.OccupiedBy.Visual.Structure != nil {
+	if standard.Visual == nil || standard.Visual.Request == nil || standard.Visual.Request.Kind != "settlement" {
 		t.Fatal("Standard city retained card request")
 	}
-	seed := standard.OccupiedBy.Visual.Seed
+	seed := standard.Visual.Seed
 	if err = g.Board().UpdateTileOccupancy(ctx, coordinate, board.TileOccupant{Type: shared.ResourceCityTile}, playerID); err != nil {
 		t.Fatal(err)
 	}
 	repeated, _ := g.Board().GetTile(coordinate)
-	if repeated.OccupiedBy.Visual.Seed != seed {
+	if repeated.Visual.Seed != seed {
 		t.Fatal("Seed is not deterministic")
 	}
 }
@@ -152,11 +155,11 @@ func TestPhobosCityUsesDomeAppearance(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		visual := placed.OccupiedBy.Visual
+		visual := placed.Visual
 		if placed.OccupiedBy.DisplayName != "Phobos Space Haven" {
 			t.Fatalf("Phobos lost its card name: %q", placed.OccupiedBy.DisplayName)
 		}
-		if visual == nil || visual.Structure == nil || visual.Structure.Cover != "dome" || visual.Structure.Landscaping != "sparse" {
+		if visual == nil || visual.Request == nil || visual.Request.Cover != "dome" || visual.Request.Use != "habitat" {
 			t.Fatalf("Phobos lost its sealed habitat appearance: %+v", visual)
 		}
 		return
@@ -274,20 +277,20 @@ func TestAuthoredStructurePlacement(t *testing.T) {
 			testutil.AssertNoError(t, err, "place structure")
 			tile, err := g.Board().GetTile(coordinate)
 			testutil.AssertNoError(t, err, "read tile")
-			if tile.OccupiedBy.Type != shared.ResourceType(tt.tileType+"-tile") || tile.OccupiedBy.DisplayName != card.Name {
+			if tile.OccupiedBy.Type != shared.ResourceType(tt.tileType+"-tile") || (!tt.admin && tile.OccupiedBy.DisplayName != card.Name) {
 				t.Fatalf("Structure changed gameplay identity: %+v", tile.OccupiedBy)
 			}
-			visual := tile.OccupiedBy.Visual
-			if visual == nil || visual.Seed == 0 || visual.Structure == nil || !reflect.DeepEqual(visual.Structure, card.Style.Tile) {
+			visual := tile.Visual
+			if visual == nil || visual.Seed == 0 || visual.Request == nil || (!tt.admin && !reflect.DeepEqual(visual.Request, card.Style.Tiles[tt.tileType])) {
 				t.Fatalf("Missing authored request: %+v", visual)
 			}
 			if source == "" && len(tile.OccupiedBy.Tags) != 0 {
 				t.Fatal("Admin appearance must not fabricate a source-card tag")
 			}
 			expected := visual.Clone()
-			visual.Structure.Details[0] = "mutated"
+			visual.Request.Site = "mutated"
 			again, _ := g.Board().GetTile(coordinate)
-			if !reflect.DeepEqual(again.OccupiedBy.Visual, expected) {
+			if !reflect.DeepEqual(again.Visual, expected) {
 				t.Fatal("Structure appearance aliases board state")
 			}
 			player := dto.ToGameDto(g, registry, playerID)
@@ -296,14 +299,14 @@ func TestAuthoredStructurePlacement(t *testing.T) {
 			for _, tiles := range [][]dto.TileDto{player.Board.Tiles, spectator.Board.Tiles, history[0].Board.Tiles} {
 				for _, tile := range tiles {
 					if tile.Coordinates.Q == coordinate.Q && tile.Coordinates.R == coordinate.R {
-						if tile.OccupiedBy.Visual.Seed != expected.Seed || !reflect.DeepEqual(tile.OccupiedBy.Visual.Structure, dto.ToCardDto(*card).Style.Tile) {
+						if tile.Visual.Seed != expected.Seed || (!tt.admin && !reflect.DeepEqual(tile.Visual.Request, *dto.ToCardDto(*card).Style.Tiles[tt.tileType])) {
 							t.Fatal("Viewer lost structure appearance")
 						}
-						data, err := json.Marshal(tile.OccupiedBy.Visual)
+						data, err := json.Marshal(tile.Visual)
 						testutil.AssertNoError(t, err, "encode visual")
 						var raw map[string]any
 						testutil.AssertNoError(t, json.Unmarshal(data, &raw), "decode visual")
-						if raw["city"] != nil || raw["structure"] == nil {
+						if raw["city"] != nil || raw["request"] == nil {
 							t.Fatal("Visual wire contract must use only structure")
 						}
 					}
@@ -312,23 +315,9 @@ func TestAuthoredStructurePlacement(t *testing.T) {
 			testutil.AssertNoError(t, g.Board().ClearTileOccupant(ctx, coordinate), "clear structure")
 			testutil.AssertNoError(t, g.Board().UpdateTileOccupancy(ctx, coordinate, board.TileOccupant{Type: shared.ResourceCityTile}, playerID), "replace with city")
 			replaced, _ := g.Board().GetTile(coordinate)
-			if replaced.OccupiedBy.Visual.Structure != nil {
+			if replaced.Visual.Request == nil || replaced.Visual.Request.Kind != "settlement" {
 				t.Fatal("Replacement retained authored request")
 			}
 		})
-	}
-}
-
-func TestStructureDefaultRequiresUniqueAuthoredCard(t *testing.T) {
-	registry := testutil.CreateTestCardRegistry()
-	original := cards.UniqueStructureCard(registry, "industrial-center")
-	if original == nil || original.ID != "123" {
-		t.Fatal("Factory style not resolved from catalog")
-	}
-	duplicate := original.DeepCopy()
-	duplicate.ID = "another-factory"
-	ambiguous := cards.NewInMemoryCardRegistry([]cards.Card{*original, duplicate})
-	if cards.UniqueStructureCard(ambiguous, "industrial-center") != nil {
-		t.Fatal("Ambiguous styles must require a card source")
 	}
 }

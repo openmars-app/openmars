@@ -20,7 +20,7 @@ export const GRAPHICS_PRESETS: Record<Quality, Readonly<GraphicsSettings>> = {
     antialiasing: false,
     effects: "low",
     frameLimit: 60,
-    backgroundBrightness: 0.65,
+    backgroundBrightness: 0.3,
   },
   medium: {
     textureQuality: "medium",
@@ -28,7 +28,7 @@ export const GRAPHICS_PRESETS: Record<Quality, Readonly<GraphicsSettings>> = {
     antialiasing: true,
     effects: "medium",
     frameLimit: 0,
-    backgroundBrightness: 0.65,
+    backgroundBrightness: 0.3,
   },
   high: {
     textureQuality: "high",
@@ -36,11 +36,15 @@ export const GRAPHICS_PRESETS: Record<Quality, Readonly<GraphicsSettings>> = {
     antialiasing: true,
     effects: "high",
     frameLimit: 0,
-    backgroundBrightness: 0.65,
+    backgroundBrightness: 0.3,
   },
 };
 export const FRAME_LIMITS = [0, 30, 60, 90, 120, 144, 165, 240] as const;
-export const TEXTURE_LIMITS: Record<Quality, number> = { low: 1024, medium: 2048, high: 4096 };
+export const TEXTURE_LIMITS: Record<Quality, number> = {
+  low: 1024,
+  medium: 2048,
+  high: 4096,
+};
 const quality = (value: unknown): value is Quality =>
   ["low", "medium", "high"].includes(String(value));
 

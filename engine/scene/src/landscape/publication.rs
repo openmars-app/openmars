@@ -40,7 +40,7 @@ impl PatchTransition {
         }
     }
 }
-/// Three byte-sized layer indices fit exactly in one float vertex attribute.
+/// Three byte-sized layer indices fit exactly in one float shader value.
 /// -1 starts on upload activation, -2 is complete, -3 is an absent second blend.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FieldSlot {
@@ -269,10 +269,10 @@ mod tests {
         let sources = cells
             .iter()
             .map(|&(q, r, kind)| LandscapeSource {
+                protected: None,
                 coordinate: [q, r, -q - r],
                 kind,
                 seed: 17,
-                layout: None,
             })
             .collect();
         let mut builder = LandscapeBuilder::new();

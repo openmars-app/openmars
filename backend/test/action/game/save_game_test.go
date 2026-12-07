@@ -163,7 +163,7 @@ func TestSavePendingConditionsRoundTrip(t *testing.T) {
 	})
 	testutil.AssertNoError(t, err, "set pending")
 	testutil.AssertNoError(t, repo.DataStore().UpdateGame(g.ID(), func(s *datastore.GameState) {
-		s.PendingTileSelections["alice"] = &shared.PendingTileSelection{TileType: "city", OnComplete: &shared.TileCompletionCallback{Type: "adjacent-removal", Output: output}}
+		s.PendingTileSelections["alice"] = &shared.PendingTileSelection{TileType: "city", Appearance: shared.DefaultTileAppearance("city"), OnComplete: &shared.TileCompletionCallback{Type: "adjacent-removal", Output: output}}
 	}), "tile continuation")
 	data := encodeSave(t, g, a)
 	doc, err := a.Validate(data)
@@ -216,7 +216,7 @@ func TestSaveRejectsInvalidDocuments(t *testing.T) {
 			}
 		})
 	}
-	for _, data := range [][]byte{append(append([]byte{}, original...), []byte("{}")...), bytes.Replace(original, []byte(`"formatVersion":1`), []byte(`"formatVersion":1,"formatVersion":1`), 1), bytes.Replace(original, []byte(`"generation":1`), []byte(`"generation":1,"surprise":true`), 1)} {
+	for _, data := range [][]byte{append(append([]byte{}, original...), []byte("{}")...), bytes.Replace(original, []byte(`"formatVersion":2`), []byte(`"formatVersion":2,"formatVersion":2`), 1), bytes.Replace(original, []byte(`"generation":1`), []byte(`"generation":1,"surprise":true`), 1)} {
 		if _, err := a.Validate(data); err == nil {
 			t.Fatal("ambiguous JSON accepted")
 		}
@@ -633,7 +633,7 @@ func TestSaveHTTPAndPausedMessageGate(t *testing.T) {
 }
 
 func FuzzSaveDecode(f *testing.F) {
-	f.Add([]byte(`{"formatVersion":1,"state":{"players":{"a":{"pendingBehaviorResolutions":[null]}}}}`))
+	f.Add([]byte(`{"formatVersion":2,"state":{"players":{"a":{"pendingBehaviorResolutions":[null]}}}}`))
 	f.Add([]byte(`{"state":{"players":{"a":{"pendingEffectSelection":{"Outputs":[{"type":"plant","amount":2,"target":"self-player"}]}}}}}`))
 	f.Add([]byte(`null`))
 	f.Fuzz(func(t *testing.T, data []byte) {

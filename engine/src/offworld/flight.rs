@@ -8,10 +8,20 @@ pub const ARC_END: u64 = 792;
 pub const CRUISE_END: u64 = 1152;
 pub const COMPLETE: u64 = 1332;
 pub const LANDING_EXHAUST: u64 = 1135;
-pub const HOVER_HEIGHT: f64 = 0.15;
+pub const HOVER_HEIGHT: f64 = 0.15 * openmars_scene::spaceport::MARS_PORT_SCALE;
 fn error(text: &str) -> String {
     text.into()
 }
+/// A stand sets a heading in its deck plane. Use yaw, including the exact
+/// opposite heading, so the ship's Y axis cannot flip at antiparallel vectors.
+pub fn stand_rotation(forward: [f64; 3]) -> Result<DQuat, String> {
+    let forward = DVec3::from_array(forward);
+    if !forward.is_finite() || forward.y.abs() > 1e-6 || forward.x.hypot(forward.z) < 1e-8 {
+        return Err("Ship stand forward must be a horizontal heading".into());
+    }
+    Ok(DQuat::from_rotation_y((-forward.x).atan2(-forward.z)))
+}
+
 /// A caller supplies the actual predicted destination in the departure frame.
 #[derive(Clone, Copy, Debug)]
 pub struct Destination {
@@ -24,11 +34,11 @@ impl Destination {
         if !self.position.is_finite()
             || !self.normal.is_finite()
             || !self.center.is_finite()
-            || (self.normal.length_squared() - 1.).abs() > 1e-8
+            || self.normal.length_squared() < 1e-20
         {
             return Err(error("Invalid flight destination"));
         }
-        Ok((self.position, self.normal))
+        Ok((self.position, self.normal.normalize()))
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -51,6 +61,7 @@ pub struct Parking {
     pub pad: Pose,
     pub normal: DVec3,
 }
+#[cfg(test)]
 fn sphere(theta: f64, phi: f64, radius: f64) -> DVec3 {
     DVec3::new(
         radius * phi.sin() * theta.cos(),
@@ -63,13 +74,17 @@ fn orientation(forward: DVec3, up: DVec3) -> Result<DQuat, String> {
         return Err(error("ship orientation inputs"));
     }
     let z = -forward.normalize();
-    let x = up.cross(z).normalize_or_zero();
+    let mut x = up.cross(z).normalize_or_zero();
+    if x == DVec3::ZERO {
+        x = z.any_orthonormal_vector();
+    }
     let y = z.cross(x).normalize_or_zero();
     if x.length_squared() < 0.5 || y.length_squared() < 0.5 {
         return Err(error("ship orientation singular"));
     }
     Ok(DQuat::from_mat3(&DMat3::from_cols(x, y, z)).normalize())
 }
+#[cfg(test)]
 pub fn parking(count: usize, radius: f64) -> Result<Vec<Parking>, String> {
     if count > MAX_SHIPS || !radius.is_finite() || radius <= 0. {
         return Err(error("ship parking bounds"));
@@ -112,19 +127,20 @@ pub struct FlightPath {
     pub landing_normal: DVec3,
 }
 impl FlightPath {
-    pub fn new(parked: Pose, destination: Destination) -> Result<Self, String> {
+    pub fn new(mut parked: Pose, destination: Destination) -> Result<Self, String> {
         if !parked.position.is_finite()
             || parked.position.length_squared() < 1e-20
             || !parked.rotation.is_finite()
-            || (parked.rotation.length_squared() - 1.).abs() > 1e-8
+            || parked.rotation.length_squared() < 1e-20
         {
             return Err(error("ship flight origin"));
         }
+        parked.rotation = parked.rotation.normalize();
         let start_normal = parked.position.normalize();
         let liftoff_end = parked.position + start_normal * HOVER_HEIGHT;
         let (landing, landing_normal) = destination.landing()?;
         let center = destination.center;
-        let approach = landing + landing_normal;
+        let approach = landing + landing_normal * openmars_scene::spaceport::COLONY_PORT_SCALE;
         let p1 = liftoff_end + parked.forward().normalize() * 17. + start_normal * 8.;
         let to_venus = (center - liftoff_end).normalize();
         let midpoint = liftoff_end.lerp(approach, 0.5);
@@ -202,6 +218,34 @@ impl FlightPath {
 mod tests {
     use super::*;
     #[test]
+    fn trade_accepts_unit_rotations_round_tripped_through_render_precision() {
+        let home = parking(1, 2.02).unwrap()[0].ship;
+        let parked = Pose {
+            rotation: home.rotation.as_quat().as_dquat(),
+            ..home
+        };
+        let target = Destination {
+            center: DVec3::new(0., 0., 40.),
+            position: DVec3::new(0., 0., 40.2),
+            normal: DVec3::Z,
+        };
+        assert!((parked.rotation.length_squared() - 1.).abs() > 1e-10);
+        let journey = FlightPath::new(parked, target).unwrap();
+        assert!(journey.parked.rotation.is_normalized());
+        for invalid in [DQuat::from_xyzw(0., 0., 0., 0.), DQuat::NAN] {
+            assert!(
+                FlightPath::new(
+                    Pose {
+                        rotation: invalid,
+                        ..home
+                    },
+                    target
+                )
+                .is_err()
+            );
+        }
+    }
+    #[test]
     fn complete_paths_keep_all_phase_boundaries_and_source_parking() {
         assert!(parking(MAX_SHIPS + 1, 2.02).is_err());
         assert_eq!(parking(MAX_SHIPS, 2.02).unwrap().len(), MAX_SHIPS);
@@ -227,7 +271,13 @@ mod tests {
                     },
                 ] {
                     let path = FlightPath::new(park.ship, destination).unwrap();
-                    assert_eq!(path.sample(0).unwrap(), park.ship);
+                    assert!(
+                        path.sample(0)
+                            .unwrap()
+                            .rotation
+                            .abs_diff_eq(park.ship.rotation, 1e-12)
+                    );
+                    assert_eq!(path.sample(0).unwrap().position, park.ship.position);
                     assert!(
                         path.sample(LIFTOFF)
                             .unwrap()
@@ -260,5 +310,21 @@ mod tests {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod stand_tests {
+    use super::*;
+    #[test]
+    fn every_stand_heading_keeps_the_ship_upright() {
+        for forward in [[0., 0., 1.], [1e-9, 0., 1.], [1., 0., 0.], [0., 0., -1.]] {
+            let rotation = stand_rotation(forward).unwrap();
+            assert!((rotation * DVec3::Y - DVec3::Y).length() < 1e-10);
+            assert!(
+                (rotation * -DVec3::Z - DVec3::from_array(forward).normalize()).length() < 1e-10
+            );
+        }
+        assert!(stand_rotation([0., 1., 0.]).is_err());
     }
 }

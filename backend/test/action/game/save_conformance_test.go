@@ -681,8 +681,8 @@ func TestSaveStructureVisual(t *testing.T) {
 				if tile.Type != shared.ResourceLandTile || tile.OccupiedBy != nil {
 					continue
 				}
-				occupant := board.TileOccupant{Type: tt.tileType, DisplayName: card.Name, Visual: &shared.TileVisual{Structure: card.Style.Tile.Clone()}}
-				testutil.AssertNoError(t, w.g.Board().UpdateTileOccupancy(context.Background(), tile.Coordinates, occupant, "p0"), "place structure")
+				occupant := board.TileOccupant{Type: tt.tileType, DisplayName: card.Name}
+				testutil.AssertNoError(t, w.g.Board().UpdateTileOccupancy(context.Background(), tile.Coordinates, occupant, "p0", card.Style.Tiles[strings.TrimSuffix(string(tt.tileType), "-tile")]), "place structure")
 				before, _ := w.g.Board().GetTile(tile.Coordinates)
 				restored := w.restore(t)
 				compareSavedPositions(t, w, restored)

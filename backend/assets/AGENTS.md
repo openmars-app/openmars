@@ -45,9 +45,9 @@ Use the existing Earth Withdrawal definition as an example and [mode_runtime.go]
 
 Register source artwork through the root [asset catalog](../../assets/catalog.json); corporation entries also need `corporation: {key, name, color}` for the logo registry. Follow [asset tooling](../../frontend/scripts/README.md) rather than editing generated runtime files.
 
-`style.tile` requests best-effort visual features for the shared Structure renderer without changing placement, tile identity, or scoring. Placement copies the request into `occupiedBy.visual.structure` and freezes a deterministic seed.
+`style.tiles` maps placement tile types to semantic appearance requests without changing placement, tile identity, or scoring. Placement freezes the request and deterministic seed in the tile's `visual: {request, seed}`. Cards never identify model files; the shared [appearance schema](../internal/game/shared/tile_appearance.go) defines the closed vocabulary.
 
-Reuse shared geometry and layout; never implement a renderer for one card. Extend reusable feature requests when needed. Factory halls, smokestacks, tanks, and pipes must fit around roads, entrances, and neighboring structures. Covered or buried layouts omit exposed industrial fixtures; smoke uses generated stack positions. Follow the [board instructions](../../frontend/src/components/game/board/AGENTS.md) for rendering and mandatory visual review.
+Reuse the authored asset catalog and shared layout; never implement a renderer for one card. Extend reusable feature requests when needed. Part counts are fitting targets, and buildings, fixtures, paths and enclosures must respect their catalog bounds and sockets. Settlement planting may grow outdoors with climate response; enclosed planting is sheltered. Smoke uses authored emitter sockets. Follow the [frontend instructions](../../frontend/AGENTS.md) for rendering and mandatory visual review.
 
 ## Verification
 

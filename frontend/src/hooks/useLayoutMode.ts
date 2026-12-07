@@ -57,7 +57,7 @@ function getSnapshot(): LayoutModeState {
   return next;
 }
 
-function subscribe(onChange: () => void) {
+export function subscribeLayoutMode(onChange: () => void) {
   const coarse = window.matchMedia(COARSE_POINTER_QUERY);
   const portrait = window.matchMedia(PORTRAIT_QUERY);
   coarse.addEventListener("change", onChange);
@@ -71,5 +71,5 @@ function subscribe(onChange: () => void) {
 }
 
 export function useLayoutMode(): LayoutModeState {
-  return useSyncExternalStore(subscribe, getSnapshot);
+  return useSyncExternalStore(subscribeLayoutMode, getSnapshot);
 }

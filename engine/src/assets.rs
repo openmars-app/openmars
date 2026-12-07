@@ -1,15 +1,9 @@
 //! Scene-owned asset handles. Readiness follows decoded dependencies, actual
 //! render-world residency and queue completion, as in the sibling renderer.
+use crate::kit::effects::EffectMaterial;
 use crate::nuclear::material::{NuclearMaskMaterial, NuclearMaterial};
-use crate::particles::material::ParticleMaterial;
-use crate::structures::materials::StructureMaterial;
-use crate::structures::sites::material::SiteMaterial;
-use crate::structures::special::accessory_material::AccessoryMaterial;
-use crate::structures::special::material::SpecialMaterial;
-use crate::structures::world_tree::{WorldTreeMaterial, ground::MossMaterial};
 use crate::terrain::TerrainState;
 use crate::terrain::materials::{GridMaterial, GroundMaterial, LakeMaskMaterial, OceanMaterial};
-use crate::vegetation::materials::FoliageMaterial;
 use bevy::ecs::system::SystemParam;
 use bevy::image::{
     ImageAddressMode, ImageFilterMode, ImageLoaderSettings, ImageSampler, ImageSamplerDescriptor,
@@ -56,7 +50,11 @@ impl Slot {
 #[derive(Resource, Default)]
 pub struct WorldAssets {
     directory: Dir,
+    kit_files: std::collections::BTreeMap<String, std::sync::Arc<Vec<u8>>>,
+    kit_encoded_paths: std::collections::BTreeSet<String>,
+    kit_released_bytes: usize,
     slots: Vec<(String, String, Slot)>,
+    detail: Option<(String, String, Slot)>,
     spawned: bool,
     published: bool,
     request: u32,
@@ -95,6 +93,7 @@ pub fn plugin() -> AssetPlugin {
 pub fn setup(mut commands: Commands) {
     commands.spawn((
         AssetCamera,
+        bevy::camera::Hdr,
         bevy::pbr::ScreenSpaceTransmission::default(),
         bevy::anti_alias::fxaa::Fxaa::default(),
         Camera3d {
@@ -103,13 +102,13 @@ pub fn setup(mut commands: Commands) {
                 .into(),
             ..default()
         },
-        bevy::core_pipeline::prepass::DepthPrepass,
         Camera {
             is_active: false,
             ..default()
         },
         Msaa::Off,
-        bevy::core_pipeline::tonemapping::Tonemapping::None,
+        bevy::core_pipeline::tonemapping::Tonemapping::Linear,
+        bevy::core_pipeline::tonemapping::DebandDither::Enabled,
         RenderTarget::TextureView(super::SURFACE),
         Transform::from_xyz(0.0, 0.0, 14.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
@@ -142,6 +141,9 @@ pub fn reset(world: &mut World, view: AssetView) -> Result<(), String> {
         world.despawn(root);
     }
     let mut assets = world.resource_mut::<WorldAssets>();
+    if let Some((_, path, _)) = assets.detail.take() {
+        assets.directory.remove_asset(Path::new(&path));
+    }
     for (_, path, _) in std::mem::take(&mut assets.slots) {
         assets.directory.remove_asset(Path::new(&path));
     }
@@ -230,13 +232,34 @@ pub fn demand(world: &World) -> AssetDemand {
     }
 }
 
-/// Camera travel does not mutate the prepared world's residency or request generation.
+pub fn detail_demand(world: &World) -> AssetDemand {
+    let a = world.resource::<WorldAssets>();
+    let asset = match (a.view, a.focus) {
+        (AssetView::Game, FocusTarget::Body(b)) if a.detail.is_none() => {
+            openmars_scene::assets::focused_surface(b)
+        }
+        _ => None,
+    };
+    AssetDemand {
+        request: a.request,
+        assets: asset.into_iter().collect(),
+    }
+}
+pub(crate) fn detail_texture(world: &World) -> Option<&Handle<Image>> {
+    match world.resource::<WorldAssets>().detail.as_ref()? {
+        (_, _, Slot::Texture(texture)) => Some(texture),
+        _ => None,
+    }
+}
 pub fn change_focus(world: &mut World, focus: FocusTarget) -> Result<bool, String> {
     let mut assets = world.resource_mut::<WorldAssets>();
     if assets.view != AssetView::Game {
         return Err("Camera focus requires a game scene".into());
     }
     let changed = assets.focus != focus;
+    if changed && let Some((_, path, _)) = assets.detail.take() {
+        assets.directory.remove_asset(Path::new(&path));
+    }
     assets.focus = focus;
     Ok(changed)
 }
@@ -298,7 +321,11 @@ pub fn install(
         return Err("Stale asset request".into());
     }
     let wanted = requirements(assets.view);
-    if !wanted.iter().any(|asset| asset.id == id) {
+    let detail = detail_demand(world)
+        .assets
+        .iter()
+        .any(|asset| asset.id == id);
+    if !detail && !wanted.iter().any(|asset| asset.id == id) {
         return Err("Asset is outside the requested view".into());
     }
     if bytes.is_empty()
@@ -366,8 +393,12 @@ pub fn install(
         }
     };
     let mut assets = world.resource_mut::<WorldAssets>();
-    assets.slots.push((id, filename, slot));
-    assets.encoded_pending = true;
+    if detail {
+        assets.detail = Some((id, filename, slot));
+    } else {
+        assets.slots.push((id, filename, slot));
+        assets.encoded_pending = true;
+    }
     Ok(())
 }
 
@@ -505,32 +536,15 @@ pub fn synchronize(
 /// This bounds simultaneous view-light buffers during cold preparation.
 pub fn board_ready(world: &World) -> bool {
     world.resource::<WorldAssets>().spawned
+        && world
+            .resource::<crate::kit::library::KitLibrary>()
+            .installed
+        && world.resource::<crate::kit::scene::KitRuntime>().ready()
         && world.resource::<crate::nuclear::NuclearRuntime>().ready()
-        && world
-            .resource::<crate::particles::ParticleRuntime>()
-            .ready()
-        && world
-            .resource::<crate::structures::special::SpecialRuntime>()
-            .ready()
         && world
             .resource::<crate::terrain::grid::GridRuntime>()
             .ready()
-        && world
-            .resource::<crate::structures::sites::SiteRuntime>()
-            .ready()
-        && world
-            .resource::<crate::structures::world_tree::WorldTreeRuntime>()
-            .ready()
         && world.resource::<crate::fauna::FaunaRuntime>().ready()
-        && world
-            .resource::<crate::structures::scene::StructureRuntime>()
-            .ready()
-        && world
-            .resource::<crate::structures::texture_library::TextureLibrary>()
-            .ready()
-        && world
-            .resource::<crate::vegetation::FoliageRuntime>()
-            .ready()
         && world
             .resource::<crate::terrain::surface::SurfaceRuntime>()
             .ready()
@@ -538,6 +552,13 @@ pub fn board_ready(world: &World) -> bool {
 /// Every scene mesh, material and image must exist in Bevy's real GPU stores.
 /// This is deliberately separate from AssetServer's CPU/dependency load state.
 pub fn prepared(app: &mut App) -> Result<bool, String> {
+    if app
+        .world()
+        .get_resource::<crate::terrain::weather::WeatherMap>()
+        .is_some_and(|map| !map.ready())
+    {
+        return Ok(false);
+    }
     if view(app.world()) == AssetView::Idle {
         return Ok(true);
     }
@@ -565,6 +586,18 @@ pub fn prepared(app: &mut App) -> Result<bool, String> {
         return Ok(false);
     }
     if view(app.world()) == AssetView::Game {
+        if !app
+            .world()
+            .resource::<crate::kit::library::KitLibrary>()
+            .installed
+            || !app
+                .world()
+                .resource::<crate::kit::scene::KitRuntime>()
+                .ready()
+        {
+            return Ok(false);
+        }
+
         if !app
             .world()
             .resource::<crate::labels::scene::LabelRuntime>()
@@ -595,44 +628,10 @@ pub fn prepared(app: &mut App) -> Result<bool, String> {
         }
         if !app
             .world()
-            .resource::<crate::particles::ParticleRuntime>()
-            .ready()
-        {
-            return Ok(false);
-        }
-        if !app
-            .world()
-            .resource::<crate::structures::special::SpecialRuntime>()
-            .ready()
-        {
-            return Ok(false);
-        }
-        if !app
-            .world()
             .resource::<crate::terrain::grid::GridRuntime>()
             .ready()
-            || !app
-                .world()
-                .resource::<crate::structures::sites::SiteRuntime>()
-                .ready()
             || !assets.spawned
-            || !app
-                .world()
-                .resource::<crate::structures::world_tree::WorldTreeRuntime>()
-                .ready()
             || !app.world().resource::<crate::fauna::FaunaRuntime>().ready()
-            || !app
-                .world()
-                .resource::<crate::structures::scene::StructureRuntime>()
-                .ready()
-            || !app
-                .world()
-                .resource::<crate::structures::texture_library::TextureLibrary>()
-                .ready()
-            || !app
-                .world()
-                .resource::<crate::vegetation::FoliageRuntime>()
-                .ready()
             || !app
                 .world()
                 .resource::<crate::terrain::surface::SurfaceRuntime>()
@@ -704,25 +703,17 @@ pub fn prepared(app: &mut App) -> Result<bool, String> {
 macro_rules! scene_material_types {
     ($apply:ident) => {
         $apply!(StandardMaterial);
+        $apply!(crate::kit::cutout::CutoutMaterial);
         $apply!(crate::atmosphere::standard::HazeMaterial);
         $apply!(crate::atmosphere::material::HaloMaterial);
         $apply!(crate::sky::SkyMaterial);
         $apply!(crate::space::material::SpaceMaterial);
-        $apply!(crate::offworld::materials::ShipPadMaterial);
-        $apply!(crate::offworld::materials::ShipParticleMaterial);
         $apply!(crate::labels::material::LabelMaterial);
         $apply!(GroundMaterial);
         $apply!(OceanMaterial);
         $apply!(LakeMaskMaterial);
         $apply!(GridMaterial);
-        $apply!(FoliageMaterial);
-        $apply!(StructureMaterial);
-        $apply!(WorldTreeMaterial);
-        $apply!(MossMaterial);
-        $apply!(SiteMaterial);
-        $apply!(SpecialMaterial);
-        $apply!(AccessoryMaterial);
-        $apply!(ParticleMaterial);
+        $apply!(EffectMaterial);
         $apply!(NuclearMaterial);
         $apply!(NuclearMaskMaterial);
         $apply!(crate::nuclear::blast_material::WaveMaterial);
@@ -782,6 +773,50 @@ fn scene_mesh_ids(world: &mut World) -> Result<Vec<MeshUpload>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn decoded_kit_releases_encoded_files_and_sampler_aliases_without_unloading_models() {
+        let mut world = World::new();
+        world.insert_resource(WorldAssets::default());
+        world.init_resource::<Assets<Mesh>>();
+        let decoded = world.resource_mut::<Assets<Mesh>>().add(Cuboid::default());
+        install_kit_bytes(&mut world, "kit.glb", vec![1, 2, 3]).unwrap();
+        let encoded = {
+            let mut assets = world.resource_mut::<WorldAssets>();
+            let bytes = assets.kit_files["kit.glb"].clone();
+            let weak = std::sync::Arc::downgrade(&bytes);
+            assets.directory.insert_asset(
+                Path::new("sampler-alias.png"),
+                bevy::asset::io::memory::Value::Vec(bytes),
+            );
+            assets.kit_encoded_paths.insert("sampler-alias.png".into());
+            assets.directory.insert_asset(
+                Path::new("world.webp"),
+                bevy::asset::io::memory::Value::Vec(std::sync::Arc::new(vec![8])),
+            );
+            weak
+        };
+        assert_eq!(kit_encoded_stats(&world), (3, 0));
+        release_kit_encoded(&mut world);
+        let assets = world.resource::<WorldAssets>();
+        assert!(assets.directory.get_asset(Path::new("kit.glb")).is_none());
+        assert!(
+            assets
+                .directory
+                .get_asset(Path::new("sampler-alias.png"))
+                .is_none()
+        );
+        assert!(
+            assets
+                .directory
+                .get_asset(Path::new("world.webp"))
+                .is_some()
+        );
+        assert!(encoded.upgrade().is_none());
+        assert!(world.resource::<Assets<Mesh>>().get(&decoded).is_some());
+        assert_eq!(kit_encoded_stats(&world), (0, 3));
+        release_kit_encoded(&mut world);
+        assert_eq!(kit_encoded_stats(&world), (0, 3));
+    }
     #[test]
     fn travel_retains_prepared_destinations_and_request_generation() {
         use openmars_scene::view::BodyId;
@@ -850,8 +885,8 @@ mod tests {
             install(
                 &mut world,
                 2,
-                "models/rock".into(),
-                "rock.glb".into(),
+                "models/kit/missing".into(),
+                "missing.glb".into(),
                 vec![1]
             )
             .unwrap_err(),
@@ -874,26 +909,7 @@ mod tests {
             MeshMaterial3d::<LakeMaskMaterial>(Handle::default()),
         ));
         world.spawn((mesh(), MeshMaterial3d::<GridMaterial>(Handle::default())));
-        world.spawn((mesh(), MeshMaterial3d::<FoliageMaterial>(Handle::default())));
-        world.spawn((
-            mesh(),
-            MeshMaterial3d::<StructureMaterial>(Handle::default()),
-        ));
-        world.spawn((
-            mesh(),
-            MeshMaterial3d::<WorldTreeMaterial>(Handle::default()),
-        ));
-        world.spawn((mesh(), MeshMaterial3d::<MossMaterial>(Handle::default())));
-        world.spawn((mesh(), MeshMaterial3d::<SiteMaterial>(Handle::default())));
-        world.spawn((mesh(), MeshMaterial3d::<SpecialMaterial>(Handle::default())));
-        world.spawn((
-            mesh(),
-            MeshMaterial3d::<AccessoryMaterial>(Handle::default()),
-        ));
-        world.spawn((
-            mesh(),
-            MeshMaterial3d::<ParticleMaterial>(Handle::default()),
-        ));
+        world.spawn((mesh(), MeshMaterial3d::<EffectMaterial>(Handle::default())));
         world.spawn((mesh(), MeshMaterial3d::<NuclearMaterial>(Handle::default())));
         world.spawn((
             mesh(),
@@ -925,24 +941,20 @@ mod tests {
         ));
         world.spawn((
             mesh(),
-            MeshMaterial3d::<crate::offworld::materials::ShipPadMaterial>(Handle::default()),
-        ));
-        world.spawn((
-            mesh(),
-            MeshMaterial3d::<crate::offworld::materials::ShipParticleMaterial>(Handle::default()),
+            MeshMaterial3d::<crate::kit::cutout::CutoutMaterial>(Handle::default()),
         ));
         world.spawn((
             Mesh3d(Handle::default()),
             MeshMaterial3d::<crate::labels::material::LabelMaterial>(Handle::default()),
         ));
         let ids = scene_mesh_ids(&mut world).unwrap();
-        assert_eq!(ids.len(), 24);
+        assert_eq!(ids.len(), 16);
         assert!(ids.iter().all(|(_, material)| material.is_some()));
         let types: std::collections::HashSet<_> =
             ids.iter().map(|(_, material)| material.unwrap()).collect();
         assert_eq!(
             types.len(),
-            24,
+            16,
             "erased IDs retain their material asset types"
         );
         world.spawn(mesh());
@@ -964,4 +976,144 @@ mod tests {
             "Scene mesh has multiple material families"
         );
     }
+}
+
+pub(crate) fn install_kit_model(
+    world: &mut World,
+    filename: &str,
+    bytes: Vec<u8>,
+) -> Result<Handle<Gltf>, String> {
+    install_kit_bytes(world, filename, bytes)?;
+    Ok(world
+        .resource::<AssetServer>()
+        .load_builder()
+        .with_settings(|settings: &mut bevy::gltf::GltfLoaderSettings| {
+            settings.convert_coordinates = Some(Default::default());
+        })
+        .load(format!("world://{filename}")))
+}
+pub(crate) fn kit_texture(
+    world: &mut World,
+    filename: &str,
+    sampler: &openmars_scene::asset_material::TextureSampler,
+    srgb: bool,
+) -> Handle<Image> {
+    let address = |mode| match mode {
+        Some(33071) => ImageAddressMode::ClampToEdge,
+        Some(33648) => ImageAddressMode::MirrorRepeat,
+        _ => ImageAddressMode::Repeat,
+    };
+    let settings = ImageSamplerDescriptor {
+        address_mode_u: address(sampler.wrap_s),
+        address_mode_v: address(sampler.wrap_t),
+        mag_filter: if sampler.mag_filter == Some(9728) {
+            ImageFilterMode::Nearest
+        } else {
+            ImageFilterMode::Linear
+        },
+        min_filter: if matches!(sampler.min_filter, Some(9728 | 9984 | 9986)) {
+            ImageFilterMode::Nearest
+        } else {
+            ImageFilterMode::Linear
+        },
+        mipmap_filter: if matches!(sampler.min_filter, Some(9984 | 9985)) {
+            ImageFilterMode::Nearest
+        } else {
+            ImageFilterMode::Linear
+        },
+        anisotropy_clamp: if sampler.mag_filter != Some(9728)
+            && !matches!(sampler.min_filter, Some(9728 | 9984 | 9986 | 9985))
+        {
+            8
+        } else {
+            1
+        },
+        ..default()
+    };
+    // Distinct paths also give one source image separate linear/sRGB and sampler
+    // interpretations without sharing AssetServer's per-path loader settings.
+    let path = format!(
+        "kit-{}-{}",
+        if srgb { "srgb" } else { "linear" },
+        serde_json::to_string(sampler)
+            .unwrap()
+            .bytes()
+            .fold(0u64, |a, b| a.wrapping_mul(131).wrapping_add(b as u64))
+    );
+    let extension = Path::new(filename)
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("png");
+    let alias = format!("{path}-{filename}.{extension}");
+    {
+        let mut assets = world.resource_mut::<WorldAssets>();
+        if let Some(bytes) = assets.kit_files.get(filename).cloned() {
+            assets.directory.insert_asset(
+                Path::new(&alias),
+                bevy::asset::io::memory::Value::Vec(bytes),
+            );
+            assets.kit_encoded_paths.insert(alias.clone());
+        }
+    }
+    world
+        .resource::<AssetServer>()
+        .load_builder()
+        .with_settings(move |s: &mut ImageLoaderSettings| {
+            s.is_srgb = srgb;
+            // Kit pixels are immutable shader inputs. Transfer them during GPU
+            // extraction instead of retaining another decoded copy in the main world.
+            s.asset_usage = bevy::asset::RenderAssetUsages::RENDER_WORLD;
+            s.sampler = ImageSampler::Descriptor(settings.clone());
+        })
+        .load(format!("world://{alias}"))
+}
+pub(crate) fn install_kit_bytes(
+    world: &mut World,
+    filename: &str,
+    bytes: Vec<u8>,
+) -> Result<(), String> {
+    if filename.is_empty()
+        || filename.contains(['/', '\\', ':'])
+        || !filename
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || b".-_".contains(&c))
+    {
+        return Err("Invalid kit resource filename".into());
+    }
+    let bytes = std::sync::Arc::new(bytes);
+    let mut assets = world.resource_mut::<WorldAssets>();
+    assets.directory.insert_asset(
+        Path::new(filename),
+        bevy::asset::io::memory::Value::Vec(bytes.clone()),
+    );
+    assets.kit_files.insert(filename.into(), bytes);
+    assets.kit_encoded_paths.insert(filename.into());
+    Ok(())
+}
+
+pub(crate) fn kit_encoded_stats(world: &World) -> (usize, usize) {
+    let assets = world.resource::<WorldAssets>();
+    (
+        assets.kit_files.values().map(|bytes| bytes.len()).sum(),
+        assets.kit_released_bytes,
+    )
+}
+
+/// All kit models and texture interpretations have strong decoded handles by
+/// this point. Their source files and sampler aliases no longer need readers.
+pub(crate) fn release_kit_encoded(world: &mut World) {
+    let mut assets = world.resource_mut::<WorldAssets>();
+    if assets.kit_files.is_empty() && assets.kit_encoded_paths.is_empty() {
+        return;
+    }
+    let released = assets
+        .kit_files
+        .values()
+        .map(|bytes| bytes.len())
+        .sum::<usize>();
+    assets.kit_released_bytes += released;
+    for path in std::mem::take(&mut assets.kit_encoded_paths) {
+        assets.directory.remove_asset(Path::new(&path));
+    }
+    assets.kit_files.clear();
 }

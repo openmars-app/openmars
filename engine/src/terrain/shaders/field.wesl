@@ -3,7 +3,8 @@ import bevy_pbr::render::{forward_io::{Vertex,decompress_vertex},mesh_functions,
 struct TerrainUniform {
     geometry:vec4<f32>,climate:vec4<f32>,water:vec4<f32>,water_extra:vec4<f32>,
     camera:vec4<f32>,sun_direction:vec4<f32>,sun_color:vec4<f32>,
-    shade_bounds:vec4<f32>,bake_bounds:vec4<f32>,bake:vec4<f32>,
+    bake_bounds:vec4<f32>,bake:vec4<f32>,
+    slots:array<vec4<f32>,128>,
 }
 @group(3) @binding(0) var<uniform> params:TerrainUniform;
 @group(3) @binding(1) var terrain:texture_2d_array<f32>;
@@ -74,8 +75,7 @@ fn project(p:vec2<f32>,height:f32)->vec3<f32> {
 @if(!TERRAIN_BAKE_DIRECT)
 fn terrain_vertex(input:Vertex,water:bool)->TerrainVertex {
     let vertex=decompress_vertex(input,input.instance_index);var out:TerrainVertex;
-    out.local=vertex.uv;out.board=vertex.color.xy+out.local*params.geometry.y;out.layer_birth=vec3<f32>(vertex.color.zw,-3.0);
-    @if(VERTEX_UVS_B) {out.layer_birth.z=vertex.uv_b.x;}
+    out.local=vertex.uv;out.board=vertex.color.xy+out.local*params.geometry.y;out.layer_birth=params.slots[u32(vertex.color.z)].xyz;
     let h=select(field(out.local,out.layer_birth).x,-0.008,water);let point=project(out.board,h);
     let e=1.0/127.0;let step_size=params.geometry.y*e;
     var normal=normalize(project(out.board,0.0));

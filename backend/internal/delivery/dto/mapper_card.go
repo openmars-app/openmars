@@ -438,35 +438,31 @@ func toCardStyleDto(style *shared.CardStyle) *CardStyleDto {
 	if style == nil {
 		return nil
 	}
-	return &CardStyleDto{Tile: toStructureStyleDto(style.Tile)}
+	result := &CardStyleDto{Tiles: make(map[string]*TileAppearanceRequestDto, len(style.Tiles))}
+	for k, v := range style.Tiles {
+		result.Tiles[k] = toTileAppearanceDto(v)
+	}
+	return result
 }
-func toStructureStyleDto(style *shared.StructureStyleRequest) *StructureStyleRequestDto {
-	if style == nil {
+func toTileAppearanceDto(r *shared.TileAppearanceRequest) *TileAppearanceRequestDto {
+	if r == nil {
 		return nil
 	}
-	return &StructureStyleRequestDto{
-		Plan:          style.Plan,
-		Density:       style.Density,
-		Heights:       style.Heights,
-		Ground:        style.Ground,
-		Exposure:      style.Exposure,
-		Perimeter:     style.Perimeter,
-		Cover:         style.Cover,
-		Landmark:      style.Landmark,
-		Connections:   style.Connections,
-		Landscaping:   style.Landscaping,
-		Lighting:      style.Lighting,
-		PerimeterRoad: style.PerimeterRoad,
-		EntranceMin:   style.EntranceMin,
-		EntranceMax:   style.EntranceMax,
-		Details:       style.Details,
+	result := &TileAppearanceRequestDto{Kind: r.Kind, Site: r.Site, Use: r.Use, Plan: r.Plan, Density: r.Density, Heights: r.Heights, Cover: r.Cover, Connections: r.Connections, Landscaping: r.Landscaping, Lighting: r.Lighting, PerimeterRoad: r.PerimeterRoad}
+	if r.Perimeter != nil {
+		p := r.Perimeter
+		result.Perimeter = &TilePerimeterRequestDto{Kind: p.Kind, Style: p.Style, EntranceMin: p.EntranceMin, EntranceMax: p.EntranceMax, EntranceMode: p.EntranceMode}
 	}
+	for _, p := range r.Parts {
+		result.Parts = append(result.Parts, TilePartRequestDto{Kind: p.Kind, Use: p.Use, Construction: p.Construction, Count: p.Count})
+	}
+	return result
 }
-func toTileVisualDto(visual *shared.TileVisual) *TileVisualDto {
-	if visual == nil {
+func toTileVisualDto(v *shared.TileVisual) *TileVisualDto {
+	if v == nil {
 		return nil
 	}
-	return &TileVisualDto{Seed: visual.Seed, Structure: toStructureStyleDto(visual.Structure)}
+	return &TileVisualDto{Seed: v.Seed, Request: *toTileAppearanceDto(v.Request)}
 }
 
 func calculatedOperationDto(operation *shared.StateCondition) *StateConditionDto {

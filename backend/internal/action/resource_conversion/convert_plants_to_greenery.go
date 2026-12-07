@@ -93,14 +93,15 @@ func (a *ConvertPlantsToGreeneryAction) Execute(ctx context.Context, gameID stri
 	gamecards.ApplyPayment(player, plan)
 
 	queue := &shared.PendingTileSelectionQueue{
-		Items:  []string{"greenery"},
-		Source: "convert-plants-to-greenery",
-		OnComplete: &shared.TileCompletionCallback{
-			Type: "convert-plants-to-greenery",
-		},
-		TileRestrictions: &shared.TileRestrictions{
-			AdjacentToOwned: true,
-		},
+		Items: []shared.QueuedTilePlacement{{TileType: "greenery",
+			Source: "convert-plants-to-greenery",
+			OnComplete: &shared.TileCompletionCallback{
+				Type: "convert-plants-to-greenery",
+			},
+			TileRestrictions: &shared.TileRestrictions{
+				AdjacentToOwned: true,
+			},
+		}},
 	}
 	if err := g.SetPendingTileSelectionQueue(ctx, playerID, queue); err != nil {
 		return fmt.Errorf("failed to queue tile placement: %w", err)

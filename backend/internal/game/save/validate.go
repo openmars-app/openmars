@@ -490,6 +490,14 @@ func (c Catalog) walk(v reflect.Value, s *datastore.GameState, path string) erro
 		v = v.Elem()
 	}
 	if v.CanInterface() {
+		if appearance, ok := v.Interface().(shared.TileAppearanceRequest); ok {
+			if err := appearance.Validate(); err != nil {
+				return fmt.Errorf("%s: %w", path, err)
+			}
+		}
+		if visual, ok := v.Interface().(shared.TileVisual); ok && visual.Request == nil {
+			return fmt.Errorf("%s: missing tile appearance", path)
+		}
 		if per, ok := v.Interface().(shared.PerCondition); ok && per.Amount <= 0 {
 			return fmt.Errorf("%s: per divisor must be positive", path)
 		}

@@ -28,7 +28,7 @@ impl Default for WorldView {
             focus: openmars_scene::view::FocusTarget::default(),
             yaw: 0.0,
             pitch: 0.0,
-            distance: 6.8,
+            distance: crate::space::config::MARS_HOME_DISTANCE,
             size: Vec2::ONE,
             physical: UVec2::ONE,
             insets: HudInsets::default(),
@@ -67,7 +67,7 @@ pub fn reset(world: &mut World) {
     view.focus = openmars_scene::view::FocusTarget::default();
     view.yaw = 0.0;
     view.pitch = 0.0;
-    view.distance = 6.8;
+    view.distance = crate::space::config::MARS_HOME_DISTANCE;
     view.hovered = None;
 }
 
@@ -115,6 +115,19 @@ pub fn camera(
         if let Projection::Perspective(perspective) = &mut *projection {
             perspective.fov = fov;
             perspective.far = 6000.;
+            // A small moon can be only a few thousandths of a world unit
+            // below the camera during a close inspection of a landing pad.
+            perspective.near = match view.focus {
+                openmars_scene::view::FocusTarget::Body(body) => {
+                    let config = crate::space::config::config(body);
+                    if config.camera_offset == bevy::math::DVec3::ZERO {
+                        ((view.distance - config.radius as f32) * 0.1).clamp(0.0001, 0.1)
+                    } else {
+                        0.1
+                    }
+                }
+                _ => 0.1,
+            };
         }
         camera.sub_camera_view = Some(sub);
     }

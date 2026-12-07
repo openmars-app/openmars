@@ -29,7 +29,6 @@ struct Patch {
     signature: [u8; 32],
     fresh: bool,
     water: bool,
-    plants: Vec<vegetation::LandscapePlant>,
 }
 #[derive(Serialize, Deserialize)]
 struct ResultHeader {
@@ -117,7 +116,6 @@ impl TerrainWorker {
                         signature: p.signature,
                         fresh,
                         water: p.water,
-                        plants: if fresh { p.plants.clone() } else { vec![] },
                     }
                 })
                 .collect(),
@@ -222,17 +220,6 @@ impl LandscapeBuilder {
                 return Err("Invalid terrain patch key".into());
             }
             let patch = if p.fresh {
-                if p.plants.len() > vegetation::MAX_PLANTS_PER_PATCH
-                    || p.plants.iter().any(|p| {
-                        ![p.point.x, p.point.y, p.height, p.scale, p.rank]
-                            .iter()
-                            .all(|n| n.is_finite())
-                            || !(0.0..=1.0).contains(&p.rank)
-                            || p.scale < 0.
-                    })
-                {
-                    return Err("Invalid terrain plants".into());
-                }
                 let length = CELLS * 24;
                 let end = cursor
                     .checked_add(length)
@@ -268,13 +255,7 @@ impl LandscapeBuilder {
                 }
                 let allocation = self
                     .pool
-                    .allocate(
-                        PATCH_BASE_BYTES
-                            + (CELLS * 8
-                                + p.plants.len()
-                                    * std::mem::size_of::<vegetation::LandscapePlant>())
-                                as u64,
-                    )
+                    .allocate(PATCH_BASE_BYTES + (CELLS * 8) as u64)
                     .map_err(|e| e.to_string())?;
                 let cell = std::sync::OnceLock::new();
                 let _ = cell.set(packed);
@@ -285,7 +266,6 @@ impl LandscapeBuilder {
                     materials,
                     detail,
                     water: p.water,
-                    plants: p.plants,
                     bare: Some(bare.into()),
                     contact: std::sync::OnceLock::new(),
                     packed: cell,
@@ -379,10 +359,10 @@ mod tests {
             cells
                 .iter()
                 .map(|&(q, r, kind)| LandscapeSource {
+                    protected: None,
                     coordinate: [q, r, -q - r],
                     kind,
                     seed: 17,
-                    layout: None,
                 })
                 .collect(),
         )
@@ -416,7 +396,6 @@ mod tests {
                 assert_eq!(a.terrain(), b.terrain());
                 assert_eq!(a.materials(), b.materials());
                 assert_eq!(a.detail(), b.detail());
-                assert_eq!(a.plants(), b.plants());
                 assert_eq!(a.packed().terrain, b.packed().terrain);
                 assert_eq!(a.packed().surface, b.packed().surface);
                 for row in [0, 65, 131] {

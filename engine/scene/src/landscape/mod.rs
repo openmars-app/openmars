@@ -1,6 +1,5 @@
 //! Continuous ground and shoreline fields, independent of graphics and game rules.
 mod fields;
-mod footprint;
 mod input;
 mod support;
 pub use fields::{
@@ -56,7 +55,6 @@ pub(super) fn planar_length(x: f64, y: f64) -> f64 {
 }
 
 mod preparation;
-pub mod vegetation;
 pub use preparation::{
     LandscapeBuilder, LandscapePatch, LandscapeSnapshot, PreparationState, PreparationWork,
 };

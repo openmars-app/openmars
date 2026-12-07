@@ -22,7 +22,7 @@ use bevy::{
     shader::{ShaderDefVal, ShaderRef},
 };
 
-#[derive(Clone, Copy, Debug, ShaderType)]
+#[derive(Clone, Copy, Debug, PartialEq, ShaderType)]
 pub struct HighlightUniform {
     pub body_inverse: Mat4,
     pub grid: Vec4,
@@ -176,10 +176,11 @@ pub struct TerrainUniform {
     pub camera: Vec4,
     pub sun_direction: Vec4,
     pub sun_color: Vec4,
-    pub shade_bounds: Vec4,
     pub bake_bounds: Vec4,
     /// bake valid, field activation world seconds, unused, unused
     pub bake: Vec4,
+    /// Packed field layers and two birth times, indexed by immutable patch ordinal.
+    pub slots: [Vec4; openmars_scene::landscape::MAX_PATCHES],
 }
 impl TerrainUniform {
     pub fn from_climate(
@@ -212,9 +213,9 @@ impl TerrainUniform {
             camera: camera.extend(0.0),
             sun_direction: sun.extend(intensity),
             sun_color: sun_color.extend(1.0),
-            shade_bounds: Vec4::new(0.0, 0.0, 1.0, 1.0),
             bake_bounds: Vec4::new(0.0, 0.0, 1.0, 1.0),
             bake: Vec4::ZERO,
+            slots: [Vec4::ZERO; openmars_scene::landscape::MAX_PATCHES],
         }
     }
     pub fn validate(&self) -> Result<(), String> {
@@ -226,18 +227,16 @@ impl TerrainUniform {
             self.camera,
             self.sun_direction,
             self.sun_color,
-            self.shade_bounds,
             self.bake_bounds,
             self.bake,
         ]
         .into_iter()
+        .chain(self.slots)
         .all(|v| v.is_finite())
             || self.geometry.x <= 0.0
             || self.geometry.z < 1.0
             || self.sun_direction.truncate().length_squared() < 1e-12
             || self.sun_direction.w < 0.0
-            || self.shade_bounds.z <= 0.0
-            || self.shade_bounds.w <= 0.0
             || self.bake_bounds.z <= 0.0
             || self.bake_bounds.w <= 0.0
         {
@@ -277,10 +276,6 @@ pub struct GroundTextures {
     #[texture(8)]
     #[sampler(9)]
     pub mars: Handle<Image>,
-    #[dependency]
-    #[texture(10)]
-    #[sampler(11)]
-    pub plant_shade: Handle<Image>,
     // The framebuffer belongs to WorldSurface; this strong handle shares that
     // owner's lifetime without pretending it is a manifest/cache dependency.
     #[texture(12)]
@@ -292,6 +287,10 @@ pub struct GroundTextures {
     #[dependency]
     #[texture(14)]
     pub bake_surface: Handle<Image>,
+    #[dependency]
+    #[texture(39)]
+    #[sampler(40)]
+    pub weather: Handle<Image>,
     pub pass: GroundPass,
 }
 impl From<&GroundTextures> for GroundPass {
@@ -447,8 +446,10 @@ impl Material for LakeMaskMaterial {
 }
 impl Plugin for TerrainMaterialPlugin {
     fn build(&self, app: &mut App) {
+        bevy::shader::load_shader_library!(app, "weather.wesl");
         bevy::shader::load_shader_library!(app, "shaders/field.wesl");
         bevy::shader::load_shader_library!(app, "shaders/highlight.wesl");
+        bevy::shader::load_shader_library!(app, "shaders/regolith.wesl");
         bevy::asset::embedded_asset!(app, "shaders/ground.wesl");
         bevy::asset::embedded_asset!(app, "shaders/ocean.wesl");
         bevy::asset::embedded_asset!(app, "shaders/lake_mask.wesl");
@@ -551,15 +552,24 @@ mod tests {
         );
         parameters.geometry.w = 123.;
         parameters.bake.y = 120.;
+        parameters.slots[127] = Vec4::new(12345., -2., 456., 0.);
         parameters.validate().unwrap();
         let mut encoded = encase::UniformBuffer::new(Vec::<u8>::new());
         encoded.write(&parameters).unwrap();
         let bytes = encoded.into_inner();
-        assert_eq!(bytes.len(), 160);
+        assert_eq!(
+            bytes.len(),
+            144 + 16 * openmars_scene::landscape::MAX_PATCHES
+        );
+        assert!(bytes.len() <= 16384);
         let at = |offset| f32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap());
         assert_eq!(at(12), 123.);
         assert_eq!([at(64), at(68), at(72)], [1., 2., 3.]);
-        assert_eq!(at(148), 120.);
+        assert_eq!(at(132), 120.);
+        assert_eq!(
+            [at(144 + 127 * 16), at(148 + 127 * 16), at(152 + 127 * 16)],
+            [12345., -2., 456.]
+        );
         let mut encoded = encase::UniformBuffer::new(Vec::<u8>::new());
         encoded.write(&HighlightUniform::default()).unwrap();
         assert_eq!(encoded.into_inner().len(), 96);

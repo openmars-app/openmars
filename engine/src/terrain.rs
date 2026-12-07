@@ -6,14 +6,16 @@ use bevy::{
     prelude::*,
     render::render_resource::TextureFormat,
 };
-use openmars_scene::geometry::{BoardPoint, MARS_RADIUS, terrain::ReliefMap};
+use openmars_scene::geometry::{BoardPoint, BodyProjection, MARS_RADIUS, terrain::ReliefMap};
 use std::sync::Arc;
 pub mod bake;
+mod field_transfer;
 pub mod grid;
 pub mod materials;
 pub mod mips;
 pub mod surface;
 pub mod upload;
+pub mod weather;
 pub use materials::TerrainMaterialPlugin;
 const WIDTH: usize = 512;
 const HEIGHT: usize = 256;
@@ -30,8 +32,32 @@ pub struct TerrainState {
     work: Option<ReliefMeshWork>,
     pub error: Option<String>,
     pub contact: Option<surface::Contact>,
+    normals: Option<ReliefNormals>,
 }
 impl TerrainState {
+    pub fn contact_normal(&self, point: BoardPoint, field_normal: Vec3) -> Vec3 {
+        let Some(normals) = &self.normals else {
+            return field_normal;
+        };
+        let coverage = self
+            .contact
+            .as_ref()
+            .and_then(|contact| contact.next.surface_coverage(point).ok())
+            .unwrap_or(0.) as f32;
+        let direction = BodyProjection::MARS.normal(point).unwrap_or([0., 0., 1.]);
+        normals
+            .sample(Vec3::from_array(direction.map(|v| v as f32)))
+            .lerp(field_normal, coverage)
+            .normalize()
+    }
+    /// Settled geometry uses the accepted destination field, even while its
+    /// visual transition is still running underneath an emergence animation.
+    pub fn target_height(&self, point: BoardPoint) -> f64 {
+        self.contact
+            .as_ref()
+            .and_then(|contact| contact.next.height_shore(point).ok())
+            .map_or_else(|| self.height(point), |value| f64::from(value[0]))
+    }
     pub fn height(&self, point: BoardPoint) -> f64 {
         if let Some(contact) = &self.contact {
             return contact.height(point).unwrap_or(0.0);
@@ -62,6 +88,7 @@ impl TerrainState {
         let relief =
             Arc::new(ReliefMap::from_rgba(WIDTH, HEIGHT, &rgba).map_err(|e| e.to_string())?);
         self.work = Some(ReliefMeshWork::new(relief.clone()));
+        self.normals = None;
         self.relief = Some(relief);
         self.revision += 1;
         Ok(())
@@ -73,10 +100,42 @@ impl TerrainState {
         // Bound construction to twelve rows per frame, including normal work.
         for _ in 0..12 {
             if work.step()? {
+                self.normals = Some(ReliefNormals {
+                    values: work.normals.clone(),
+                });
                 return self.work.take().map(ReliefMeshWork::finish).transpose();
             }
         }
         Ok(None)
+    }
+}
+
+/// Interpolate the very same vertex normals the relief globe draws. A tiny
+/// height-field derivative has a different smoothing scale and makes otherwise
+/// identical terrain-matched surfaces stand out as flat discs.
+struct ReliefNormals {
+    values: Vec<Vec3>,
+}
+impl ReliefNormals {
+    fn sample(&self, direction: Vec3) -> Vec3 {
+        let d = direction.normalize();
+        let u = (d.z.atan2(-d.x) / std::f32::consts::TAU).rem_euclid(1.);
+        let v = d.y.clamp(-1., 1.).acos() / std::f32::consts::PI;
+        let (x, y) = (u * WIDTH as f32, v * HEIGHT as f32);
+        let (ix, iy) = (
+            (x.floor() as usize).min(WIDTH - 1),
+            (y.floor() as usize).min(HEIGHT - 1),
+        );
+        let (tx, ty) = (x - ix as f32, y - iy as f32);
+        let b = iy * (WIDTH + 1) + ix;
+        let (a, c, d) = (b + 1, b + WIDTH + 1, b + WIDTH + 2);
+        if tx >= ty {
+            (self.values[b] * (1. - tx) + self.values[a] * (tx - ty) + self.values[d] * ty)
+                .normalize()
+        } else {
+            (self.values[b] * (1. - ty) + self.values[c] * (ty - tx) + self.values[d] * tx)
+                .normalize()
+        }
     }
 }
 
@@ -250,5 +309,49 @@ impl ReliefMeshWork {
         )
         .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, self.uv)
         .with_inserted_indices(Indices::U32(self.indices)))
+    }
+}
+
+#[cfg(test)]
+mod normal_tests {
+    use super::*;
+    #[test]
+    fn contact_normals_match_rendered_globe_vertices_and_wrap_at_the_seam() {
+        let relief = Arc::new(
+            ReliefMap::new(
+                4,
+                3,
+                vec![
+                    0.01, 0.01, 0.01, 0.01, 0., 0.007, 0.025, 0.018, 0.01, 0.01, 0.01, 0.01,
+                ],
+            )
+            .unwrap(),
+        );
+        let mut work = ReliefMeshWork::new(relief);
+        while !work.step().unwrap() {}
+        let normals = ReliefNormals {
+            values: work.normals.clone(),
+        };
+        for (row, column) in [(1, 0), (80, 160), (128, 128), (179, 290), (255, 512)] {
+            let index = row * (WIDTH + 1) + column;
+            let direction = Vec3::from_array(work.positions[index]).normalize();
+            assert!(normals.sample(direction).distance(work.normals[index]) < 0.0003);
+        }
+        assert!(
+            normals
+                .sample(Vec3::new(-1., 0., 0.000001))
+                .distance(normals.sample(Vec3::new(-1., 0., -0.000001)))
+                < 0.0001
+        );
+        let direction = Vec3::from_array(work.positions[128 * (WIDTH + 1) + 128]).normalize();
+        let point = BodyProjection::MARS
+            .unproject(direction.as_dvec3().to_array())
+            .unwrap();
+        let expected = normals.sample(direction);
+        let terrain = TerrainState {
+            normals: Some(normals),
+            ..default()
+        };
+        assert!(terrain.contact_normal(point, Vec3::X).distance(expected) < 0.0003);
     }
 }

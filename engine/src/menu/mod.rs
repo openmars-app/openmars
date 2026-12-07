@@ -1,6 +1,6 @@
 //! Local menu presentation, independent of authoritative game snapshots.
 mod camera;
-use crate::atmosphere::standard::{HazeMaterial, SourceMaterials};
+use crate::atmosphere::standard::HazeMaterial;
 use crate::space::phobos as model;
 use bevy::{
     camera::{
@@ -27,7 +27,7 @@ pub struct MenuRuntime {
     pivot: Option<Entity>,
     moon: Option<Entity>,
     prepared: Option<model::Prepared>,
-    materials: SourceMaterials,
+    materials: model::SourceMaterials,
     warm: Option<Handle<Image>>,
     camera: Option<Entity>,
     warm_frames: u8,

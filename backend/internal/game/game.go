@@ -133,7 +133,7 @@ func NewGame(
 		ds:               ds,
 		id:               id,
 		globalParameters: global_parameters.NewGlobalParameters(ds, id, eventBus),
-		board:            board.NewBoardWithTiles(&state.Tiles, id, initialTiles, eventBus),
+		board:            board.NewBoardWithTiles(&state.Tiles, id, initialTiles, eventBus, &state.Seed),
 		colonies:         colonies.NewColonies(ds, id, eventBus),
 		players:          make(map[string]*player.Player),
 		eventBus:         eventBus,
@@ -970,6 +970,9 @@ func (g *Game) GetPendingTileSelection(playerID string) *shared.PendingTileSelec
 		}
 		selectionCopy := *selection
 		selectionCopy.TileRestrictions = selection.TileRestrictions.Clone()
+		selectionCopy.Appearance = selection.Appearance.Clone()
+		selectionCopy.AvailableHexes = append([]string(nil), selection.AvailableHexes...)
+		selectionCopy.OnComplete = selection.OnComplete.Clone()
 		result = &selectionCopy
 	})
 	return result
@@ -980,12 +983,24 @@ func (g *Game) SetPendingTileSelection(ctx context.Context, playerID string, sel
 		return err
 	}
 
+	if selection != nil {
+		copy := *selection
+		if copy.Appearance != nil {
+			if err := copy.Appearance.Validate(); err != nil {
+				return err
+			}
+		}
+		selection = &copy
+	}
 	g.update(func(s *datastore.GameState) {
 		if selection == nil {
 			delete(s.PendingTileSelections, playerID)
 		} else {
 			selectionCopy := *selection
 			selectionCopy.TileRestrictions = selection.TileRestrictions.Clone()
+			selectionCopy.Appearance = selection.Appearance.Clone()
+			selectionCopy.AvailableHexes = append([]string(nil), selection.AvailableHexes...)
+			selectionCopy.OnComplete = selection.OnComplete.Clone()
 			s.PendingTileSelections[playerID] = &selectionCopy
 		}
 		s.UpdatedAt = time.Now()
@@ -1008,8 +1023,7 @@ func (g *Game) GetPendingTileSelectionQueue(playerID string) *shared.PendingTile
 		if !exists || queue == nil {
 			return
 		}
-		queueCopy := *queue
-		result = &queueCopy
+		result = queue.Clone()
 	})
 	return result
 }
@@ -1019,12 +1033,25 @@ func (g *Game) SetPendingTileSelectionQueue(ctx context.Context, playerID string
 		return err
 	}
 
+	queue = queue.Clone()
+	if queue != nil {
+		for i := range queue.Items {
+			item := &queue.Items[i]
+			if item.Appearance == nil {
+				item.Appearance = shared.DefaultTileAppearance(strings.TrimPrefix(item.TileType, "tile-replacement:"))
+			}
+			if item.Appearance != nil {
+				if err := item.Appearance.Validate(); err != nil {
+					return err
+				}
+			}
+		}
+	}
 	g.update(func(s *datastore.GameState) {
 		if queue == nil {
 			delete(s.PendingTileSelectionQueues, playerID)
 		} else {
-			queueCopy := *queue
-			s.PendingTileSelectionQueues[playerID] = &queueCopy
+			s.PendingTileSelectionQueues[playerID] = queue.Clone()
 		}
 		s.UpdatedAt = time.Now()
 	})
@@ -1048,15 +1075,17 @@ func (g *Game) SetPendingTileSelectionQueue(ctx context.Context, playerID string
 func (g *Game) SetTileQueueOnComplete(_ context.Context, playerID string, callback *shared.TileCompletionCallback) {
 	g.update(func(s *datastore.GameState) {
 		if queue, exists := s.PendingTileSelectionQueues[playerID]; exists && queue != nil {
-			queue.OnComplete = callback
+			for i := range queue.Items {
+				queue.Items[i].OnComplete = callback.Clone()
+			}
 		}
 		if sel, exists := s.PendingTileSelections[playerID]; exists && sel != nil {
-			sel.OnComplete = callback
+			sel.OnComplete = callback.Clone()
 		}
 	})
 }
 
-func (g *Game) AppendToPendingTileSelectionQueue(ctx context.Context, playerID string, tileTypes []string, source string, sourceCardID string, tileRestrictions *shared.TileRestrictions) error {
+func (g *Game) AppendToPendingTileSelectionQueue(ctx context.Context, playerID string, tileTypes []string, source string, sourceCardID string, tileRestrictions *shared.TileRestrictions, appearances ...*shared.TileAppearanceRequest) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -1065,39 +1094,40 @@ func (g *Game) AppendToPendingTileSelectionQueue(ctx context.Context, playerID s
 		return nil
 	}
 
+	if len(appearances) > 1 {
+		return fmt.Errorf("a queued placement batch accepts one appearance")
+	}
+	for _, tileType := range tileTypes {
+		if tileType == "tile-destruction" || tileType == "clear" {
+			if len(appearances) > 0 && appearances[0] != nil {
+				return fmt.Errorf("tile removal cannot request an appearance")
+			}
+			continue
+		}
+		appearance := shared.DefaultTileAppearance(strings.TrimPrefix(tileType, "tile-replacement:"))
+		if len(appearances) == 1 && appearances[0] != nil {
+			appearance = appearances[0]
+		}
+		if err := appearance.Validate(); err != nil {
+			return fmt.Errorf("queued tile %s: %w", tileType, err)
+		}
+	}
+
 	wasEmpty := false
 	g.update(func(s *datastore.GameState) {
-		existingQueue, exists := s.PendingTileSelectionQueues[playerID]
-		var items []string
-		var queueSource string
-		var queueSourceCardID string
-		var queueTileRestrictions *shared.TileRestrictions
-
-		if exists && existingQueue != nil {
-			items = existingQueue.Items
-			queueSource = existingQueue.Source
-			queueSourceCardID = existingQueue.SourceCardID
-			queueTileRestrictions = existingQueue.TileRestrictions
-		} else {
-			items = []string{}
-			queueSource = source
-			queueSourceCardID = sourceCardID
-			queueTileRestrictions = tileRestrictions
-			wasEmpty = true
+		queue := s.PendingTileSelectionQueues[playerID].Clone()
+		if queue == nil {
+			queue = &shared.PendingTileSelectionQueue{}
 		}
-
-		if exists && existingQueue != nil && len(existingQueue.Items) == 0 {
-			wasEmpty = true
+		wasEmpty = len(queue.Items) == 0 && s.PendingTileSelections[playerID] == nil
+		for _, tileType := range tileTypes {
+			appearance := shared.DefaultTileAppearance(strings.TrimPrefix(tileType, "tile-replacement:"))
+			if len(appearances) > 0 && appearances[0] != nil {
+				appearance = appearances[0].Clone()
+			}
+			queue.Items = append(queue.Items, shared.QueuedTilePlacement{TileType: tileType, Source: source, SourceCardID: sourceCardID, TileRestrictions: tileRestrictions.Clone(), Appearance: appearance})
 		}
-
-		items = append(items, tileTypes...)
-
-		s.PendingTileSelectionQueues[playerID] = &shared.PendingTileSelectionQueue{
-			Items:            items,
-			TileRestrictions: queueTileRestrictions,
-			Source:           queueSource,
-			SourceCardID:     queueSourceCardID,
-		}
+		s.PendingTileSelectionQueues[playerID] = queue
 		s.UpdatedAt = time.Now()
 	})
 
@@ -1319,6 +1349,7 @@ func (g *Game) ProcessNextTile(ctx context.Context, playerID string) error {
 	var sourceCardID string
 	var onComplete *shared.TileCompletionCallback
 	var tileRestrictions *shared.TileRestrictions
+	var appearance *shared.TileAppearanceRequest
 	var found bool
 
 	g.update(func(s *datastore.GameState) {
@@ -1328,21 +1359,16 @@ func (g *Game) ProcessNextTile(ctx context.Context, playerID string) error {
 		}
 		found = true
 
-		nextTileType = queue.Items[0]
+		item := queue.Items[0]
+		nextTileType = item.TileType
 		remainingItems := queue.Items[1:]
-		source = queue.Source
-		sourceCardID = queue.SourceCardID
-		onComplete = queue.OnComplete
-		tileRestrictions = queue.TileRestrictions
-
+		source = item.Source
+		sourceCardID = item.SourceCardID
+		onComplete = item.OnComplete
+		tileRestrictions = item.TileRestrictions
+		appearance = item.Appearance.Clone()
 		if len(remainingItems) > 0 {
-			s.PendingTileSelectionQueues[playerID] = &shared.PendingTileSelectionQueue{
-				Items:            remainingItems,
-				TileRestrictions: tileRestrictions,
-				Source:           source,
-				SourceCardID:     sourceCardID,
-				OnComplete:       onComplete,
-			}
+			s.PendingTileSelectionQueues[playerID] = (&shared.PendingTileSelectionQueue{Items: remainingItems}).Clone()
 		} else {
 			delete(s.PendingTileSelectionQueues, playerID)
 		}
@@ -1363,6 +1389,7 @@ func (g *Game) ProcessNextTile(ctx context.Context, playerID string) error {
 
 	err := g.SetPendingTileSelection(ctx, playerID, &shared.PendingTileSelection{
 		TileType:         nextTileType,
+		Appearance:       appearance,
 		TileRestrictions: tileRestrictions,
 		AvailableHexes:   availableHexes,
 		Source:           source,

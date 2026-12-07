@@ -1229,9 +1229,10 @@ type ChatMessageDto struct {
 
 // PlaceableTileTypeDto represents a tile type available for placement in the demo tile picker
 type PlaceableTileTypeDto struct {
-	Type  string `json:"type"`
-	Label string `json:"label"`
-	Group string `json:"group"`
+	CardID string `json:"cardId,omitempty"`
+	Type   string `json:"type"`
+	Label  string `json:"label"`
+	Group  string `json:"group"`
 }
 
 // InitPhaseStage is the showcase stage of the current init player
@@ -1372,14 +1373,14 @@ type TileBonusDto struct {
 
 // TileOccupantDto represents what currently occupies a tile
 type TileOccupantDto struct {
-	DisplayName string         `json:"displayName,omitempty"`
-	Visual      *TileVisualDto `json:"visual,omitempty"`
-	Type        string         `json:"type"`
-	Tags        []string       `json:"tags"`
+	DisplayName string   `json:"displayName,omitempty"`
+	Type        string   `json:"type"`
+	Tags        []string `json:"tags"`
 }
 
 // TileDto represents a single hexagonal tile on the game board
 type TileDto struct {
+	Visual      *TileVisualDto   `json:"visual,omitempty"`
 	Coordinates HexPositionDto   `json:"coordinates"`
 	Tags        []string         `json:"tags"`
 	Type        string           `json:"type"`
@@ -1575,34 +1576,43 @@ type GenerationalEventRequirementDto struct {
 	Target *TargetType       `json:"target,omitempty"`
 }
 
-// StructureStyleRequestDto contains optional visual requests, independent of placement rules.
-type StructureStyleRequestDto struct {
-	Plan          string   `json:"plan,omitempty" tstype:"'clustered' | 'radial' | 'grid' | 'courtyard'"`
-	Density       string   `json:"density,omitempty" tstype:"'sparse' | 'balanced' | 'dense'"`
-	Heights       string   `json:"heights,omitempty" tstype:"'low' | 'mixed' | 'tall'"`
-	Ground        string   `json:"ground,omitempty" tstype:"'level' | 'recessed'"`
-	Exposure      string   `json:"exposure,omitempty" tstype:"'surface' | 'mostly-buried'"`
-	Perimeter     string   `json:"perimeter,omitempty" tstype:"'open' | 'low-wall' | 'high-wall'"`
-	Cover         string   `json:"cover,omitempty" tstype:"'none' | 'dome' | 'flat-glass'"`
-	Landmark      string   `json:"landmark,omitempty" tstype:"'none' | 'hall' | 'observatory' | 'factory' | 'globe' | 'headquarters'"`
-	Connections   string   `json:"connections,omitempty" tstype:"'paths' | 'skybridges' | 'enclosed'"`
-	Landscaping   string   `json:"landscaping,omitempty" tstype:"'sparse' | 'parks' | 'lush'"`
-	Lighting      string   `json:"lighting,omitempty" tstype:"'normal' | 'bright'"`
-	PerimeterRoad string   `json:"perimeterRoad,omitempty" tstype:"'none' | 'ring'"`
-	EntranceMin   int      `json:"entranceMin,omitempty"`
-	EntranceMax   int      `json:"entranceMax,omitempty"`
-	Details       []string `json:"details,omitempty"`
+type TileAppearanceRequestDto struct {
+	Kind          string                   `json:"kind"`
+	Site          string                   `json:"site,omitempty"`
+	Use           string                   `json:"use,omitempty"`
+	Plan          string                   `json:"plan,omitempty"`
+	Density       string                   `json:"density,omitempty"`
+	Heights       string                   `json:"heights,omitempty"`
+	Cover         string                   `json:"cover,omitempty"`
+	Perimeter     *TilePerimeterRequestDto `json:"perimeter,omitempty"`
+	Connections   string                   `json:"connections,omitempty"`
+	Landscaping   string                   `json:"landscaping,omitempty"`
+	Lighting      string                   `json:"lighting,omitempty"`
+	PerimeterRoad string                   `json:"perimeterRoad,omitempty"`
+	Parts         []TilePartRequestDto     `json:"parts,omitempty"`
 }
 
-// CardStyleDto contains card tile appearance requests.
+type TilePerimeterRequestDto struct {
+	Kind         string `json:"kind"`
+	Style        string `json:"style,omitempty"`
+	EntranceMin  int    `json:"entranceMin,omitempty"`
+	EntranceMax  int    `json:"entranceMax,omitempty"`
+	EntranceMode string `json:"entranceMode,omitempty"`
+}
+
+type TilePartRequestDto struct {
+	Kind         string `json:"kind"`
+	Use          string `json:"use,omitempty"`
+	Construction string `json:"construction,omitempty"`
+	Count        int    `json:"count"`
+}
+
 type CardStyleDto struct {
-	Tile *StructureStyleRequestDto `json:"tile,omitempty"`
+	Tiles map[string]*TileAppearanceRequestDto `json:"tiles,omitempty"`
 }
-
-// TileVisualDto is the stable visual input shared by every viewer.
 type TileVisualDto struct {
-	Seed      uint32                    `json:"seed"`
-	Structure *StructureStyleRequestDto `json:"structure,omitempty"`
+	Seed    uint32                   `json:"seed"`
+	Request TileAppearanceRequestDto `json:"request"`
 }
 
 // CopyConditionDto describes the source and scope of a copy operation.

@@ -10,8 +10,10 @@ export function describeTile(game: GameDto | null, id: string) {
   }
   const players = [game.currentPlayer, ...game.otherPlayers];
   const owner = players.find((player) => player.id === tile.ownerId);
+  const tileType = tile.occupiedBy?.type.replace(/-tile$/, "") ?? "empty";
   return {
-    tileType: tile.occupiedBy?.type.replace(/-tile$/, "") ?? "empty",
+    tileType,
+    typeLabel: game.placeableTileTypes?.find((placeable) => placeable.type === tileType)?.label,
     displayName: tile.displayName,
     placedName: tile.occupiedBy?.displayName,
     ownerName: owner?.name,

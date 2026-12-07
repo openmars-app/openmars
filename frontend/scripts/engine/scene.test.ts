@@ -4,6 +4,7 @@ import {
   placementDestination,
   routeSceneEvent,
   toSceneSnapshot,
+  travelDestination,
   worldEntryForPhase,
 } from "../../src/engine/scene";
 import { describeTile } from "../../src/engine/tileInspection";
@@ -59,6 +60,7 @@ describe("rendering scene bridge", () => {
       {
         id: "titan",
         location: "venus",
+        destinationBody: "venus",
         tradedThisGen: true,
         traderId: "player",
         tradeOptions: ["do-not-copy"],
@@ -85,9 +87,16 @@ describe("rendering scene bridge", () => {
     const scene = toSceneSnapshot(value, null)!;
     expect(scene.offworld).toEqual({
       fleetsEnabled: true,
-      colonies: [{ id: "titan", location: "venus", tradedThisGen: true, traderId: "player" }],
+      colonies: [
+        {
+          id: "titan",
+          location: "venus",
+          destinationBody: "venus",
+          tradedThisGen: true,
+          traderId: "player",
+        },
+      ],
       fleets: [{ playerId: "player", total: 3, available: 1 }],
-      station: { name: "Orbital station", filledSeats: 1, totalSeats: 3, completed: false },
     });
     expect(JSON.stringify(scene)).not.toContain("do-not-copy");
     value.settings.systems = [];
@@ -101,19 +110,40 @@ describe("rendering scene bridge", () => {
     Reflect.set(value.projectFunding[1], "seats", null);
     Reflect.set(value.projectFunding[1], "seatOwners", null);
     value.colonies[0].traderId = "";
-    expect(toSceneSnapshot(value, null)!.offworld.station).toEqual({
-      name: "Orbital station",
-      filledSeats: 0,
-      totalSeats: 0,
-      completed: false,
-    });
     expect(toSceneSnapshot(value, null)!.offworld.colonies[0].traderId).toBeNull();
     expect(toSceneSnapshot(game(), null)!.offworld).toEqual({
       fleetsEnabled: true,
       colonies: [],
       fleets: [],
-      station: null,
     });
+  });
+  test("moon navigation selects the parent while the fleet keeps its landing site", () => {
+    for (const [location, parent] of [
+      ["io", "jupiter"],
+      ["europa", "jupiter"],
+      ["ganymede", "jupiter"],
+      ["callisto", "jupiter"],
+      ["titan", "saturn"],
+      ["enceladus", "saturn"],
+      ["miranda", "uranus"],
+      ["triton", "neptune"],
+      ["luna", "earth"],
+      ["ceres", "ceres"],
+      ["pluto", "pluto"],
+    ] as const) {
+      expect(travelDestination(location)).toBe(parent);
+      const value = game();
+      value.colonies = [
+        {
+          id: location,
+          location,
+          destinationBody: location,
+          tradedThisGen: true,
+          traderId: "player",
+        } as ColonyDto,
+      ];
+      expect(toSceneSnapshot(value, null)!.offworld.colonies[0].destinationBody).toBe(location);
+    }
   });
   test("placement navigation uses public body groups and leaves mixed choices open", () => {
     for (const [location, destination] of [
@@ -163,22 +193,25 @@ describe("rendering scene bridge", () => {
       type: "city-tile",
       tags: ["capital"],
       displayName: "Capital",
-      visual: { seed: 4294967295, structure: { landmark: "hall", details: ["pipes"] } },
     };
-    Reflect.set(tile.occupiedBy.visual!, "private", "hidden");
+    tile.visual = {
+      seed: 4294967295,
+      request: { kind: "site", site: "capital", parts: [{ kind: "pipe", count: 1 }] },
+    };
+    Reflect.set(tile.visual!, "private", "hidden");
     const scene = toSceneSnapshot(value, null)!;
     expect(scene.maxOceans).toBe(14);
     expect(scene.tiles[0].visual?.seed).toBe(4294967295);
-    expect(scene.tiles[0].visual?.structure?.landmark).toBe("hall");
+    expect(scene.tiles[0].visual?.request.site).toBe("capital");
     expect(scene.tiles[0].displayName).toBe("Arsia Mons");
     expect(scene.tiles[0].occupantDisplayName).toBe("Capital");
     expect(JSON.stringify(scene)).not.toContain("hidden");
     scene.tiles[0].tags.push("changed");
     scene.tiles[0].bonuses[0].amount = 99;
-    scene.tiles[0].visual!.structure!.details.push("tanks");
+    scene.tiles[0].visual!.request.parts.push({ kind: "tank", count: 1 });
     expect(tile.tags).toEqual(["volcanic"]);
     expect(tile.bonuses[0].amount).toBe(2);
-    expect(tile.occupiedBy.visual!.structure!.details).toEqual(["pipes"]);
+    expect(tile.visual!.request.parts).toEqual([{ kind: "pipe", count: 1 }]);
   });
   test("maps public fields without private player data", () => {
     const scene = toSceneSnapshot(game(), null)!;
@@ -193,7 +226,8 @@ describe("rendering scene bridge", () => {
   });
   test("routes only current legal selections without changing board state", () => {
     const value = game();
-    const before = JSON.stringify(value);
+    const snapshot = toSceneSnapshot(value, null);
+    const before = JSON.stringify(snapshot);
     const selected: string[] = [];
     const handlers = {
       focus: () => {},
@@ -201,15 +235,20 @@ describe("rendering scene bridge", () => {
       select: (id: string) => selected.push(id),
       inspect: () => {},
     };
-    routeSceneEvent({ type: "tile-selected", gameId: "old", tileId: "0,0,0" }, value, handlers);
-    routeSceneEvent({ type: "tile-selected", gameId: "game", tileId: "missing" }, value, handlers);
-    routeSceneEvent({ type: "tile-selected", gameId: "game", tileId: "0,0,0" }, value, handlers);
+    routeSceneEvent({ type: "tile-selected", gameId: "old", tileId: "0,0,0" }, snapshot, handlers);
+    routeSceneEvent(
+      { type: "tile-selected", gameId: "game", tileId: "missing" },
+      snapshot,
+      handlers,
+    );
+    routeSceneEvent({ type: "tile-selected", gameId: "game", tileId: "0,0,0" }, snapshot, handlers);
     expect(selected).toEqual(["0,0,0"]);
-    expect(JSON.stringify(value)).toBe(before);
+    expect(JSON.stringify(snapshot)).toBe(before);
   });
   test("spectators cannot select placements but can inspect", () => {
     const value = game();
     value.isSpectator = true;
+    const snapshot = toSceneSnapshot(value, null);
     const selected: string[] = [];
     const inspected: string[] = [];
     const handlers = {
@@ -218,16 +257,17 @@ describe("rendering scene bridge", () => {
       select: (id: string) => selected.push(id),
       inspect: (id: string) => inspected.push(id),
     };
-    routeSceneEvent({ type: "tile-selected", gameId: "game", tileId: "0,0,0" }, value, handlers);
+    routeSceneEvent({ type: "tile-selected", gameId: "game", tileId: "0,0,0" }, snapshot, handlers);
     routeSceneEvent(
       { type: "tile-inspected", gameId: "game", tileId: "0,0,0", x: 0.5, y: 0.5 },
-      value,
+      snapshot,
       handlers,
     );
     expect(selected).toEqual([]);
     expect(inspected).toEqual(["0,0,0"]);
   });
   test("hover clears without requiring a tile and ignores stale games", () => {
+    const snapshot = toSceneSnapshot(game(), null);
     const hovered: (string | null)[] = [];
     const handlers = {
       focus: () => {},
@@ -237,29 +277,30 @@ describe("rendering scene bridge", () => {
     };
     routeSceneEvent(
       { type: "tile-hovered", gameId: "game", tileId: "0,0,0", x: 10, y: 20 },
-      game(),
+      snapshot,
       handlers,
     );
     routeSceneEvent(
       { type: "tile-hovered", gameId: "old", tileId: null, x: 0, y: 0 },
-      game(),
+      snapshot,
       handlers,
     );
     routeSceneEvent(
       { type: "tile-hovered", gameId: "game", tileId: "missing", x: 0, y: 0 },
-      game(),
+      snapshot,
       handlers,
     );
     routeSceneEvent(
       { type: "tile-hovered", gameId: "game", tileId: null, x: 0, y: 0 },
-      game(),
+      snapshot,
       handlers,
     );
     expect(hovered).toEqual(["0,0,0", null]);
   });
   test("planet travel is local and rejects events from departed games", () => {
     const value = game();
-    const before = JSON.stringify(value);
+    const snapshot = toSceneSnapshot(value, null);
+    const before = JSON.stringify(snapshot);
     const destinations: string[] = [];
     const handlers = {
       focus: (body: string) => destinations.push(body),
@@ -267,9 +308,9 @@ describe("rendering scene bridge", () => {
       hover: () => {},
       inspect: () => {},
     };
-    routeSceneEvent({ type: "body-selected", gameId: "old", body: "earth" }, value, handlers);
-    routeSceneEvent({ type: "body-selected", gameId: "game", body: "earth" }, value, handlers);
+    routeSceneEvent({ type: "body-selected", gameId: "old", body: "earth" }, snapshot, handlers);
+    routeSceneEvent({ type: "body-selected", gameId: "game", body: "earth" }, snapshot, handlers);
     expect(destinations).toEqual(["earth"]);
-    expect(JSON.stringify(value)).toBe(before);
+    expect(JSON.stringify(snapshot)).toBe(before);
   });
 });

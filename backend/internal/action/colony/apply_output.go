@@ -49,13 +49,12 @@ func applyOutput(ctx context.Context, g *game.Game, p *player.Player, outputType
 				slog.Int("count", len(cardIDs)))
 		}
 	case shared.ResourceOceanPlacement:
-		items := make([]string, amount)
+		items := make([]shared.QueuedTilePlacement, amount)
 		for i := range items {
-			items[i] = "ocean"
+			items[i] = shared.QueuedTilePlacement{TileType: "ocean", Source: "colony-build"}
 		}
 		queue := &shared.PendingTileSelectionQueue{
-			Items:  items,
-			Source: "colony-build",
+			Items: items,
 		}
 		if err := g.SetPendingTileSelectionQueue(ctx, p.ID(), queue); err != nil {
 			log.Warn("Failed to queue ocean placement for colony output", slog.Any("error", err))

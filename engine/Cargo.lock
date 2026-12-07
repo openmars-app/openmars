@@ -3700,6 +3700,7 @@ name = "openmars-terrain-worker"
 version = "0.1.0"
 dependencies = [
  "openmars-scene",
+ "serde_json",
  "wasm-bindgen",
 ]
 

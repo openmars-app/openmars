@@ -531,7 +531,7 @@ impl TerrainField {
     }
 }
 
-fn half(bits: u16) -> f32 {
+pub(crate) fn half(bits: u16) -> f32 {
     let sign = u32::from(bits & 0x8000) << 16;
     let exponent = (bits >> 10) & 31;
     let fraction = u32::from(bits & 1023);

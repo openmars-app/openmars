@@ -1,16 +1,11 @@
 //! Adapt the Go DTO presentation vocabulary to continuous visual fields.
 use super::*;
-use crate::{
-    SceneSnapshot,
-    geometry::BodyProjection,
-    structure::{StructureStyleRequest, layout},
-};
+use crate::{SceneSnapshot, geometry::BodyProjection};
 use std::{fmt, sync::Arc};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LandscapeInputError {
     Snapshot(&'static str),
-    Layout(layout::LayoutError),
     Field(crate::geometry::terrain::TerrainError),
 }
 impl fmt::Display for LandscapeInputError {
@@ -32,6 +27,7 @@ impl SceneSnapshot {
         &self,
         relief: Option<Arc<crate::geometry::terrain::ReliefMap>>,
         revision: u64,
+        catalog: &crate::asset_catalog::AssetCatalog,
     ) -> Result<LandscapeInput, LandscapeInputError> {
         self.validate().map_err(LandscapeInputError::Snapshot)?;
         let mut sources = Vec::new();
@@ -43,51 +39,64 @@ impl SceneSnapshot {
             let Some(occupant) = tile.occupant.as_deref() else {
                 continue;
             };
-            let request = tile
-                .visual
-                .as_ref()
-                .and_then(|visual| visual.structure.as_ref());
-            let fallback_seed = visual_seed(&format!("{}:{}", self.game_id, tile.id));
-            let seed = tile
-                .visual
-                .as_ref()
-                .map_or(fallback_seed, |visual| visual.seed);
-            let kind = if request.is_some() || occupant == "city-tile" {
-                LandscapeKind::Structure
-            } else {
-                match occupant {
-                    "ocean-tile" => LandscapeKind::Ocean,
-                    "greenery-tile" => LandscapeKind::Greenery,
-                    "volcano-tile" => LandscapeKind::Volcano,
-                    "ecological-zone-tile" | "natural-preserve-tile" => {
-                        LandscapeKind::SpecialGreenery
-                    }
-                    _ => LandscapeKind::Excluded,
+            let seed = tile.visual.as_ref().map_or_else(
+                || visual_seed(&format!("{}:{}", self.game_id, tile.id)),
+                |v| v.seed,
+            );
+            let kind = match occupant {
+                "ocean-tile" => LandscapeKind::Ocean,
+                "greenery-tile" => LandscapeKind::Greenery,
+                "world-tree-tile" => LandscapeKind::WorldTree,
+                "ecological-zone-tile" | "natural-preserve-tile" => LandscapeKind::SpecialGreenery,
+                _ if tile.visual.as_ref().is_some_and(|v| {
+                    v.request.kind == crate::tile_appearance::TileKind::Settlement
+                }) =>
+                {
+                    LandscapeKind::Settlement
                 }
+                _ if tile
+                    .visual
+                    .as_ref()
+                    .is_some_and(|v| v.request.kind == crate::tile_appearance::TileKind::Site) =>
+                {
+                    if tile.visual.as_ref().and_then(|v| v.request.site)
+                        == Some(crate::tile_appearance::SiteKind::Mine)
+                    {
+                        LandscapeKind::Mine
+                    } else {
+                        LandscapeKind::Site
+                    }
+                }
+                _ => LandscapeKind::Excluded,
             };
-            let layout = if kind == LandscapeKind::Structure {
-                let defaults = StructureStyleRequest::default();
-                let name = tile
-                    .occupant_display_name
-                    .as_deref()
-                    .or(tile.display_name.as_deref())
-                    .unwrap_or("Structure");
-                Some(
-                    layout::generate(seed, request.unwrap_or(&defaults), name)
-                        .map_err(LandscapeInputError::Layout)?,
-                )
-            } else {
-                None
-            };
+            let protected = tile
+                .visual
+                .as_ref()
+                .filter(|_| matches!(kind, LandscapeKind::Mine | LandscapeKind::Site))
+                .and_then(|v| {
+                    v.request
+                        .site
+                        .and_then(|site| crate::tile_layout::primary_site(catalog, site, v.seed))
+                })
+                .map(|(_, asset)| crate::asset_catalog::HeatRegion {
+                    polygon: crate::weather::board_polygon(
+                        BodyProjection::MARS.hex_center(crate::geometry::AxialPoint {
+                            q: tile.q,
+                            r: tile.r,
+                        }),
+                        &asset.footprint.polygon,
+                    ),
+                    falloff: 0.006,
+                });
             sources.push(LandscapeSource {
+                protected,
                 coordinate: [tile.q, tile.r, tile.s],
                 kind,
                 seed: match kind {
                     LandscapeKind::Excluded => 0,
-                    LandscapeKind::Ocean | LandscapeKind::Volcano => fallback_seed,
+                    LandscapeKind::Ocean => seed,
                     _ => seed,
                 },
-                layout,
             });
         }
         LandscapeInput::new(

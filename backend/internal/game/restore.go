@@ -42,7 +42,7 @@ func RestoreGame(ds *datastore.DataStore, state *datastore.GameState) (*Game, er
 	bus := events.NewEventBus()
 	g := &Game{
 		ds: ds, id: state.ID, eventBus: bus,
-		board:            board.NewBoard(&state.Tiles, state.ID, bus),
+		board:            board.NewBoard(&state.Tiles, state.ID, bus, &state.Seed),
 		globalParameters: global_parameters.NewGlobalParameters(ds, state.ID, bus),
 		colonies:         colonies.NewColonies(ds, state.ID, bus),
 		deck:             deck.NewDeckView(ds, state.ID),
