@@ -5122,6 +5122,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/lava-tube-settlement",
+      "source": "models/kit/lava_tube_settlement.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/lava-tube-settlement-lod1",
+      "source": "models/kit/lava_tube_settlement_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/lava-tube-settlement-lod2",
+      "source": "models/kit/lava_tube_settlement_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/podium-3x3-habitat",
       "source": "models/kit/podium_3x3_habitat.glb",
       "profile": "kit-model"
