@@ -4082,6 +4082,21 @@
       "profile": "model"
     },
     {
+      "id": "models/kit/asteroid",
+      "source": "models/kit/asteroid.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/asteroid-lod1",
+      "source": "models/kit/asteroid_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/asteroid-lod2",
+      "source": "models/kit/asteroid_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/bird",
       "source": "models/kit/bird.glb",
       "profile": "kit-model"
