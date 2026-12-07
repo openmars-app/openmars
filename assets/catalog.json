@@ -6982,6 +6982,26 @@
       "profile": "planet"
     },
     {
+      "id": "textures/planets/enceladus/overview",
+      "source": "textures/planets/enceladus/surface.jpg",
+      "profile": "colony-overview",
+      "provenance": {
+        "url": "https://science.nasa.gov/resource/color-map-of-enceladus-2014/",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute, PIA18435"
+      }
+    },
+    {
+      "id": "textures/planets/enceladus/surface",
+      "source": "textures/planets/enceladus/surface.jpg",
+      "profile": "colony-surface",
+      "provenance": {
+        "url": "https://science.nasa.gov/resource/color-map-of-enceladus-2014/",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute, PIA18435"
+      }
+    },
+    {
       "id": "textures/planets/europa/overview",
       "source": "textures/planets/europa/surface.jpg",
       "profile": "colony-overview",
@@ -7100,6 +7120,26 @@
       "id": "textures/planets/sun/surface",
       "source": "textures/planets/sun/surface.jpg",
       "profile": "planet"
+    },
+    {
+      "id": "textures/planets/titan/overview",
+      "source": "textures/planets/titan/surface.jpg",
+      "profile": "colony-overview",
+      "provenance": {
+        "url": "https://science.nasa.gov/resource/titan-mosaic-the-surface-under-the-haze/",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "NASA/JPL-Caltech/University of Nantes/University of Arizona, Cassini VIMS PIA22770"
+      }
+    },
+    {
+      "id": "textures/planets/titan/surface",
+      "source": "textures/planets/titan/surface.jpg",
+      "profile": "colony-surface",
+      "provenance": {
+        "url": "https://science.nasa.gov/resource/titan-mosaic-the-surface-under-the-haze/",
+        "license": "NASA/USGS mission imagery; credited in source",
+        "maps": "NASA/JPL-Caltech/University of Nantes/University of Arizona, Cassini VIMS PIA22770"
+      }
     },
     {
       "id": "textures/planets/uranus/overview",
