@@ -7096,6 +7096,251 @@
       "triangles": 54,
       "materialCount": 4
     },
+    "flower_patch_blue": {
+      "file": "flower_patch_blue.glb",
+      "category": "vegetation",
+      "tags": [
+        "flower"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.005657143,
+            -0.002645301
+          ],
+          [
+            -0.002628427,
+            -0.005511844
+          ],
+          [
+            -0.00043561,
+            -0.005511844
+          ],
+          [
+            0.001748153,
+            -0.005380263
+          ],
+          [
+            0.00266782,
+            -0.00514833
+          ],
+          [
+            0.006116133,
+            -0.002645301
+          ],
+          [
+            0.006116133,
+            0.002705075
+          ],
+          [
+            0.004215912,
+            0.004315756
+          ],
+          [
+            0.00266782,
+            0.005380263
+          ],
+          [
+            -0.00220883,
+            0.005380263
+          ],
+          [
+            -0.005657143,
+            0.002705075
+          ]
+        ],
+        "radius": 0.006687639874727241,
+        "swept": null
+      },
+      "height": 0.00414684135466814,
+      "depth": 0.0003771428600884974,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "veg_flower_blue_card_cut_ffffff": "foliage",
+        "veg_grass_patch_cut_6e9450": "foliage"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "flower_patch_blue.glb",
+          "triangles": 98
+        },
+        {
+          "file": "flower_patch_blue_lod1.glb",
+          "triangles": 56
+        },
+        {
+          "file": "flower_patch_blue_lod2.glb",
+          "triangles": 34
+        }
+      ],
+      "triangles": 98,
+      "materialCount": 2
+    },
+    "flower_patch_mixed": {
+      "file": "flower_patch_mixed.glb",
+      "category": "vegetation",
+      "tags": [
+        "flower"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.005917293,
+            -0.002690132
+          ],
+          [
+            -0.004526361,
+            -0.004305743
+          ],
+          [
+            -0.00317434,
+            -0.005263746
+          ],
+          [
+            -0.002527219,
+            -0.005380263
+          ],
+          [
+            0.002267069,
+            -0.005380263
+          ],
+          [
+            0.005657143,
+            -0.002690132
+          ],
+          [
+            0.005657143,
+            0.002690132
+          ],
+          [
+            0.002267069,
+            0.005380263
+          ],
+          [
+            -0.002527219,
+            0.005380263
+          ],
+          [
+            -0.005917293,
+            0.002690132
+          ]
+        ],
+        "radius": 0.006500090746286226,
+        "swept": null
+      },
+      "height": 0.003465515561401844,
+      "depth": 0.0004669188929256052,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "veg_flower_mixed_card_cut_ffffff": "foliage",
+        "veg_grass_patch_cut_7a9a4c": "foliage"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "flower_patch_mixed.glb",
+          "triangles": 122
+        },
+        {
+          "file": "flower_patch_mixed_lod1.glb",
+          "triangles": 60
+        },
+        {
+          "file": "flower_patch_mixed_lod2.glb",
+          "triangles": 36
+        }
+      ],
+      "triangles": 122,
+      "materialCount": 2
+    },
+    "flower_patch_yellow": {
+      "file": "flower_patch_yellow.glb",
+      "category": "vegetation",
+      "tags": [
+        "flower"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.005657143,
+            -0.002899828
+          ],
+          [
+            -0.002343265,
+            -0.005437968
+          ],
+          [
+            0,
+            -0.005888603
+          ],
+          [
+            0.001287416,
+            -0.005888603
+          ],
+          [
+            0.002343265,
+            -0.005437968
+          ],
+          [
+            0.005657143,
+            -0.002899828
+          ],
+          [
+            0.005657143,
+            0.003077722
+          ],
+          [
+            0.002217645,
+            0.006066497
+          ],
+          [
+            0,
+            0.006066497
+          ],
+          [
+            -0.002343265,
+            0.005881323
+          ],
+          [
+            -0.005657143,
+            0.003077722
+          ]
+        ],
+        "radius": 0.00645912905883849,
+        "swept": null
+      },
+      "height": 0.0030036901589483023,
+      "depth": 0.0003771428600884974,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "veg_flower_yellow_card_cut_ffffff": "foliage",
+        "veg_grass_patch_cut_86a048": "foliage"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "flower_patch_yellow.glb",
+          "triangles": 98
+        },
+        {
+          "file": "flower_patch_yellow_lod1.glb",
+          "triangles": 72
+        },
+        {
+          "file": "flower_patch_yellow_lod2.glb",
+          "triangles": 42
+        }
+      ],
+      "triangles": 98,
+      "materialCount": 2
+    },
     "gallery_hall": {
       "file": "gallery_hall.glb",
       "category": "building",

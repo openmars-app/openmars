@@ -4972,6 +4972,51 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/flower-patch-blue",
+      "source": "models/kit/flower_patch_blue.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/flower-patch-blue-lod1",
+      "source": "models/kit/flower_patch_blue_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/flower-patch-blue-lod2",
+      "source": "models/kit/flower_patch_blue_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/flower-patch-mixed",
+      "source": "models/kit/flower_patch_mixed.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/flower-patch-mixed-lod1",
+      "source": "models/kit/flower_patch_mixed_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/flower-patch-mixed-lod2",
+      "source": "models/kit/flower_patch_mixed_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/flower-patch-yellow",
+      "source": "models/kit/flower_patch_yellow.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/flower-patch-yellow-lod1",
+      "source": "models/kit/flower_patch_yellow_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/flower-patch-yellow-lod2",
+      "source": "models/kit/flower_patch_yellow_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/gallery-hall",
       "source": "models/kit/gallery_hall.glb",
       "profile": "kit-model"
