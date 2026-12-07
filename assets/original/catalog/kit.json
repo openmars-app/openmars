@@ -370,6 +370,152 @@
       ],
       "triangles": 316,
       "materialCount": 1
+    },
+    "trade_ship": {
+      "file": "trade_ship.glb",
+      "category": "ship",
+      "tags": [],
+      "footprint": {
+        "polygon": [
+          [
+            -0.030711856,
+            0.024199996
+          ],
+          [
+            -0.030711852,
+            0.008485711
+          ],
+          [
+            -0.002357139,
+            -0.045257144
+          ],
+          [
+            0.001257147,
+            -0.04714286
+          ],
+          [
+            0.003142861,
+            -0.04714286
+          ],
+          [
+            0.030711856,
+            0.008485717
+          ],
+          [
+            0.030711852,
+            0.024200004
+          ],
+          [
+            0.007026292,
+            0.087685696
+          ],
+          [
+            -0.007026285,
+            0.087685696
+          ]
+        ],
+        "radius": 0.09516544578449888,
+        "swept": [
+          [
+            -0.030711856,
+            0.024199996
+          ],
+          [
+            -0.030711852,
+            0.008485711
+          ],
+          [
+            -0.002357139,
+            -0.045257144
+          ],
+          [
+            0.001257147,
+            -0.04714286
+          ],
+          [
+            0.003142861,
+            -0.04714286
+          ],
+          [
+            0.030711856,
+            0.008485717
+          ],
+          [
+            0.030711852,
+            0.024200004
+          ],
+          [
+            0.007032431,
+            0.094462515
+          ],
+          [
+            -0.006793704,
+            0.094905066
+          ],
+          [
+            -0.007034935,
+            0.094905066
+          ]
+        ]
+      },
+      "height": 0.03004571422934532,
+      "depth": 0.01981499540771218,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "copper": "structure",
+        "dark_panel": "structure",
+        "hazard_ffffff": "structure",
+        "space_flame_core": "flame",
+        "space_flame_mid": "flame",
+        "space_flame_outer": "flame",
+        "space_hull_8f969f": "structure",
+        "space_hull_dde2e8": "structure",
+        "space_hull_ffffff": "structure",
+        "space_livery": "structure",
+        "space_metal_ffffff": "structure",
+        "space_nav_green": "light",
+        "space_nozzle_glow": "flame",
+        "space_soot": "structure",
+        "space_window": "light",
+        "steel": "structure"
+      },
+      "clips": [
+        {
+          "name": "trade_ship_takeoff",
+          "purpose": "flight",
+          "duration": 4.958333492279053,
+          "loop": false,
+          "nodes": [
+            "trade_ship_flame_lift_1",
+            "trade_ship_flame_lift_2",
+            "trade_ship_flame_lift_3",
+            "trade_ship_flame_main_1",
+            "trade_ship_flame_main_2",
+            "trade_ship_gear_1",
+            "trade_ship_gear_2",
+            "trade_ship_gear_3"
+          ]
+        }
+      ],
+      "lods": [
+        {
+          "file": "trade_ship.glb",
+          "triangles": 11464
+        },
+        {
+          "file": "trade_ship_lod1.glb",
+          "triangles": 3812
+        },
+        {
+          "file": "trade_ship_lod2.glb",
+          "triangles": 1936
+        }
+      ],
+      "triangles": 11464,
+      "materialCount": 17
     }
   },
   "atlases": {

@@ -4102,6 +4102,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/trade-ship",
+      "source": "models/kit/trade_ship.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/trade-ship-lod1",
+      "source": "models/kit/trade_ship_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/trade-ship-lod2",
+      "source": "models/kit/trade_ship_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/phobos",
       "source": "models/phobos.glb",
       "profile": "model-detail"
