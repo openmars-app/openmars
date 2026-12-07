@@ -6317,6 +6317,36 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/tree-birch",
+      "source": "models/kit/tree_birch.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-birch-lod1",
+      "source": "models/kit/tree_birch_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-birch-lod2",
+      "source": "models/kit/tree_birch_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-poplar",
+      "source": "models/kit/tree_poplar.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-poplar-lod1",
+      "source": "models/kit/tree_poplar_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-poplar-lod2",
+      "source": "models/kit/tree_poplar_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/underground-city",
       "source": "models/kit/underground_city.glb",
       "profile": "kit-model"
