@@ -4402,6 +4402,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/gallery-hall",
+      "source": "models/kit/gallery_hall.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/gallery-hall-lod1",
+      "source": "models/kit/gallery_hall_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/gallery-hall-lod2",
+      "source": "models/kit/gallery_hall_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/hq",
       "source": "models/kit/hq.glb",
       "profile": "kit-model"

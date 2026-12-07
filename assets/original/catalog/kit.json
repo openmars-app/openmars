@@ -2907,6 +2907,127 @@
       "triangles": 224,
       "materialCount": 8
     },
+    "gallery_hall": {
+      "file": "gallery_hall.glb",
+      "category": "building",
+      "tags": [
+        "hall",
+        "commercial",
+        "office"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.047850002,
+            -0.019957144
+          ],
+          [
+            -0.037682697,
+            -0.028882697
+          ],
+          [
+            -0.037157685,
+            -0.029331103
+          ],
+          [
+            -0.036771428,
+            -0.029581942
+          ],
+          [
+            -0.035931103,
+            -0.029956078
+          ],
+          [
+            -0.034571428,
+            -0.03017143
+          ],
+          [
+            -0.02357143,
+            -0.03017143
+          ],
+          [
+            0.047850002,
+            -0.019957144
+          ],
+          [
+            0.047850002,
+            0.019957144
+          ],
+          [
+            0.045540001,
+            0.032685716
+          ],
+          [
+            0.045425959,
+            0.033036709
+          ],
+          [
+            0.045127384,
+            0.033253632
+          ],
+          [
+            0.027158331,
+            0.033253632
+          ],
+          [
+            -0.047850002,
+            0.019957144
+          ]
+        ],
+        "radius": 0.05616887048239431,
+        "swept": null
+      },
+      "height": 0.04148571565747261,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0.036142857142857136,
+            0,
+            0.02860000119890485
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "corrugated_56646d": "structure",
+        "corrugated_aebbc6": "structure",
+        "dark_panel": "structure",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "light_dim": "light",
+        "light_warm": "light",
+        "metal_panels_ffffff": "structure",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "gallery_hall.glb",
+          "triangles": 2744
+        },
+        {
+          "file": "gallery_hall_lod1.glb",
+          "triangles": 1528
+        },
+        {
+          "file": "gallery_hall_lod2.glb",
+          "triangles": 1070
+        }
+      ],
+      "triangles": 2744,
+      "materialCount": 11
+    },
     "hq": {
       "file": "hq.glb",
       "category": "building",
