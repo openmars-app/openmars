@@ -3937,6 +3937,94 @@
       "triangles": 304,
       "materialCount": 6
     },
+    "fence_panel_wall": {
+      "file": "fence_panel_wall.glb",
+      "category": "fence",
+      "tags": [
+        "panel-wall",
+        "panel"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.006851429,
+            -0.000565714
+          ],
+          [
+            0.006851429,
+            -0.000565714
+          ],
+          [
+            0.006851429,
+            0.000565714
+          ],
+          [
+            -0.006851429,
+            0.000565714
+          ]
+        ],
+        "radius": 0.006874745487350874,
+        "swept": null
+      },
+      "height": 0.009145714342594147,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_snap_0",
+          "kind": "snap",
+          "position": [
+            -0.006285714285714285,
+            0,
+            0
+          ],
+          "forward": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "socket_snap_1",
+          "kind": "snap",
+          "position": [
+            0.006285714285714285,
+            0,
+            0
+          ],
+          "forward": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "concrete_ffffff": "structure",
+        "dark_panel": "structure",
+        "hazard_ffffff": "structure",
+        "light_warm": "light",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "fence_panel_wall.glb",
+          "triangles": 108
+        },
+        {
+          "file": "fence_panel_wall_lod1.glb",
+          "triangles": 96
+        },
+        {
+          "file": "fence_panel_wall_lod2.glb",
+          "triangles": 64
+        }
+      ],
+      "triangles": 108,
+      "materialCount": 5
+    },
     "fence_railing": {
       "file": "fence_railing.glb",
       "category": "fence",

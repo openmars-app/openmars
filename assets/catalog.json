@@ -4537,6 +4537,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/fence-panel-wall",
+      "source": "models/kit/fence_panel_wall.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-panel-wall-lod1",
+      "source": "models/kit/fence_panel_wall_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/fence-panel-wall-lod2",
+      "source": "models/kit/fence_panel_wall_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/fence-railing",
       "source": "models/kit/fence_railing.glb",
       "profile": "kit-model"
