@@ -4447,6 +4447,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/clover-patch",
+      "source": "models/kit/clover_patch.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/clover-patch-lod1",
+      "source": "models/kit/clover_patch_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/clover-patch-lod2",
+      "source": "models/kit/clover_patch_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/enclosed-12",
       "source": "models/kit/enclosed_12.glb",
       "profile": "kit-model"
@@ -5029,6 +5044,36 @@
     {
       "id": "models/kit/gallery-hall-lod2",
       "source": "models/kit/gallery_hall_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/grass-meadow-patch",
+      "source": "models/kit/grass_meadow_patch.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/grass-meadow-patch-lod1",
+      "source": "models/kit/grass_meadow_patch_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/grass-meadow-patch-lod2",
+      "source": "models/kit/grass_meadow_patch_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/grass-tuft",
+      "source": "models/kit/grass_tuft.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/grass-tuft-lod1",
+      "source": "models/kit/grass_tuft_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/grass-tuft-lod2",
+      "source": "models/kit/grass_tuft_lod2.glb",
       "profile": "kit-model"
     },
     {

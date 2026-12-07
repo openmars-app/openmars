@@ -3257,6 +3257,81 @@
       "triangles": 224,
       "materialCount": 8
     },
+    "clover_patch": {
+      "file": "clover_patch.glb",
+      "category": "vegetation",
+      "tags": [
+        "grass"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.006285714,
+            -0.002989035
+          ],
+          [
+            -0.004510709,
+            -0.004621739
+          ],
+          [
+            -0.002603628,
+            -0.00597807
+          ],
+          [
+            0.002603628,
+            -0.00597807
+          ],
+          [
+            0.006285714,
+            -0.002989035
+          ],
+          [
+            0.006285714,
+            0.002989035
+          ],
+          [
+            0.002603628,
+            0.00597807
+          ],
+          [
+            -0.002603628,
+            0.00597807
+          ],
+          [
+            -0.006285714,
+            0.002989035
+          ]
+        ],
+        "radius": 0.006960211544079114,
+        "swept": null
+      },
+      "height": 0.0018524590414017439,
+      "depth": 0.0003771428600884974,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "veg_clover_card_cut_ffffff": "foliage",
+        "veg_clover_patch_cut_ffffff": "foliage"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "clover_patch.glb",
+          "triangles": 94
+        },
+        {
+          "file": "clover_patch_lod1.glb",
+          "triangles": 68
+        },
+        {
+          "file": "clover_patch_lod2.glb",
+          "triangles": 40
+        }
+      ],
+      "triangles": 94,
+      "materialCount": 2
+    },
     "enclosed_12": {
       "file": "enclosed_12.glb",
       "category": "part",
@@ -7461,6 +7536,157 @@
       ],
       "triangles": 2744,
       "materialCount": 11
+    },
+    "grass_meadow_patch": {
+      "file": "grass_meadow_patch.glb",
+      "category": "vegetation",
+      "tags": [
+        "grass"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.0088,
+            -0.004181395
+          ],
+          [
+            -0.003645079,
+            -0.008369297
+          ],
+          [
+            0.003645079,
+            -0.008369297
+          ],
+          [
+            0.0088,
+            -0.004181395
+          ],
+          [
+            0.0088,
+            0.004194408
+          ],
+          [
+            0.003645079,
+            0.00838231
+          ],
+          [
+            -0.003645079,
+            0.00838231
+          ],
+          [
+            -0.0088,
+            0.004194408
+          ]
+        ],
+        "radius": 0.009748491070802253,
+        "swept": null
+      },
+      "height": 0.005055144429206848,
+      "depth": 0.0003771428600884974,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "veg_grass_card_cut_a4c260": "foliage",
+        "veg_grass_card_cut_e6d58a": "foliage",
+        "veg_grass_patch_cut_86a452": "foliage"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "grass_meadow_patch.glb",
+          "triangles": 162
+        },
+        {
+          "file": "grass_meadow_patch_lod1.glb",
+          "triangles": 116
+        },
+        {
+          "file": "grass_meadow_patch_lod2.glb",
+          "triangles": 64
+        }
+      ],
+      "triangles": 162,
+      "materialCount": 3
+    },
+    "grass_tuft": {
+      "file": "grass_tuft.glb",
+      "category": "vegetation",
+      "tags": [
+        "grass"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.003614286,
+            -0.002073028
+          ],
+          [
+            -0.001497086,
+            -0.003909834
+          ],
+          [
+            0.001497086,
+            -0.003909834
+          ],
+          [
+            0.003614286,
+            -0.002073028
+          ],
+          [
+            0.003614286,
+            0.001600584
+          ],
+          [
+            0.001497086,
+            0.003346386
+          ],
+          [
+            0.001116876,
+            0.00343739
+          ],
+          [
+            -0.001116876,
+            0.00343739
+          ],
+          [
+            -0.001497086,
+            0.003346386
+          ],
+          [
+            -0.003614286,
+            0.001600584
+          ]
+        ],
+        "radius": 0.0041866546080750865,
+        "swept": null
+      },
+      "height": 0.0037512388080358505,
+      "depth": 0.0003771428600884974,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "veg_grass_card_cut_a9c766": "foliage",
+        "veg_grass_patch_cut_7f9a4a": "foliage"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "grass_tuft.glb",
+          "triangles": 84
+        },
+        {
+          "file": "grass_tuft_lod1.glb",
+          "triangles": 58
+        },
+        {
+          "file": "grass_tuft_lod2.glb",
+          "triangles": 34
+        }
+      ],
+      "triangles": 84,
+      "materialCount": 2
     },
     "hq": {
       "file": "hq.glb",
