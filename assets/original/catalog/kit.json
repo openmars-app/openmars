@@ -21319,6 +21319,128 @@
       "triangles": 1663,
       "materialCount": 3
     },
+    "tree_willow": {
+      "file": "tree_willow.glb",
+      "category": "vegetation",
+      "tags": [
+        "tree"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.018414181,
+            -0.004549369
+          ],
+          [
+            -0.01768392,
+            -0.007152362
+          ],
+          [
+            -0.012963399,
+            -0.01390238
+          ],
+          [
+            -0.010394326,
+            -0.016517613
+          ],
+          [
+            -0.008052704,
+            -0.018367661
+          ],
+          [
+            -0.004035866,
+            -0.020940345
+          ],
+          [
+            -0.001377715,
+            -0.020940345
+          ],
+          [
+            0.009460205,
+            -0.01843977
+          ],
+          [
+            0.012795467,
+            -0.016977835
+          ],
+          [
+            0.019076942,
+            -0.012706818
+          ],
+          [
+            0.020017462,
+            -0.009955723
+          ],
+          [
+            0.020017462,
+            -0.001484152
+          ],
+          [
+            0.018541137,
+            0.006957401
+          ],
+          [
+            0.015181907,
+            0.013841321
+          ],
+          [
+            0.013155401,
+            0.016043743
+          ],
+          [
+            0.00294434,
+            0.020308532
+          ],
+          [
+            -0.00356015,
+            0.020308532
+          ],
+          [
+            -0.012696357,
+            0.017148662
+          ],
+          [
+            -0.017177425,
+            0.009967834
+          ],
+          [
+            -0.018414181,
+            0.007215736
+          ]
+        ],
+        "radius": 0.022921452542327636,
+        "swept": null
+      },
+      "height": 0.03201521188020706,
+      "depth": 0.0002389711735304445,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "nature_bark_rough_85745f": "bark",
+        "nature_leaf_card_cut_9db34f": "foliage",
+        "nature_leaves_7b983f": "foliage",
+        "nature_leaves_86a044": "foliage",
+        "nature_strand_card_cut_a3ba52": "foliage"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "tree_willow.glb",
+          "triangles": 3513
+        },
+        {
+          "file": "tree_willow_lod1.glb",
+          "triangles": 1250
+        },
+        {
+          "file": "tree_willow_lod2.glb",
+          "triangles": 970
+        }
+      ],
+      "triangles": 3513,
+      "materialCount": 5
+    },
     "underground_city": {
       "file": "underground_city.glb",
       "category": "site",

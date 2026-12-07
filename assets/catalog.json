@@ -6452,6 +6452,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/tree-willow",
+      "source": "models/kit/tree_willow.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-willow-lod1",
+      "source": "models/kit/tree_willow_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-willow-lod2",
+      "source": "models/kit/tree_willow_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/underground-city",
       "source": "models/kit/underground_city.glb",
       "profile": "kit-model"
