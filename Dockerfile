@@ -10,6 +10,7 @@ RUN bun install --frozen-lockfile
 FROM --platform=$BUILDPLATFORM rust:1.99.1-bookworm AS engine-tools
 WORKDIR /build/engine
 COPY engine/Cargo.toml engine/Cargo.lock engine/rust-toolchain.toml ./
+COPY vendor/ /build/vendor/
 COPY engine/src/ ./src/
 COPY engine/scene/ ./scene/
 COPY engine/preparation/ ./preparation/

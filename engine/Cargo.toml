@@ -52,3 +52,7 @@ strip = true
 inherits = "release"
 debug = 1
 strip = false
+
+# Pinned renderer patches for cached capabilities and bounded batch uploads.
+[patch.crates-io]
+wgpu = { path = "../vendor/wgpu" }
