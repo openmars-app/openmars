@@ -19,7 +19,12 @@ import { audioService } from "./services/audioService.ts";
 import MainMenuHamburger from "./components/ui/buttons/MainMenuHamburger.tsx";
 import { useLayoutMode } from "./hooks/useLayoutMode.ts";
 import LoadingOverlay from "./components/game/view/LoadingOverlay.tsx";
-import { useAppPhaseStore, showsMenuBackground, showsMenuChrome } from "./stores/appPhaseStore.ts";
+import {
+  useAppPhaseStore,
+  isBeforeGameStart,
+  showsMenuBackground,
+  showsMenuChrome,
+} from "./stores/appPhaseStore.ts";
 import FeedbackWindow from "./components/ui/debug/FeedbackWindow.tsx";
 import { WindowManagerProvider } from "./components/ui/debug/WindowManager.tsx";
 import { useUIOverlayStore } from "./stores/uiOverlayStore.ts";
@@ -32,6 +37,8 @@ import { useKeepLayoutParams } from "./utils/layoutParams.ts";
 import LayoutModeAttribute from "./components/LayoutModeAttribute.tsx";
 import LayoutDebugReadout from "./components/LayoutDebugReadout.tsx";
 import RotateDeviceOverlay from "./components/ui/overlay/RotateDeviceOverlay.tsx";
+import SignalFault from "./components/ui/overlay/SignalFault.tsx";
+import VisualTuningPanel from "./components/ui/debug/VisualTuningPanel.tsx";
 import InstallAppBar from "./components/ui/InstallAppBar.tsx";
 import InstallHowToSheet from "./components/ui/InstallHowToSheet.tsx";
 import ServerDownDialog from "./components/ui/overlay/ServerDownDialog.tsx";
@@ -170,6 +177,8 @@ function AppWithBackground({ connectionReady }) {
   return (
     <>
       <EngineBackground paused={renderPaused} />
+      {!isCardsPage && isBeforeGameStart(phase) && <SignalFault />}
+      {!isCardsPage && <VisualTuningPanel />}
       {showBackgroundLoading && (
         <LoadingOverlay
           isLoaded={engineReady}
