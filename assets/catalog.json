@@ -5527,6 +5527,36 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/prop-smokestack",
+      "source": "models/kit/prop_smokestack.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-smokestack-lod1",
+      "source": "models/kit/prop_smokestack_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-smokestack-lod2",
+      "source": "models/kit/prop_smokestack_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-smokestack-twin",
+      "source": "models/kit/prop_smokestack_twin.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-smokestack-twin-lod1",
+      "source": "models/kit/prop_smokestack_twin_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-smokestack-twin-lod2",
+      "source": "models/kit/prop_smokestack_twin_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/roof-3x3-crown",
       "source": "models/kit/roof_3x3_crown.glb",
       "profile": "kit-model"

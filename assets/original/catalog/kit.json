@@ -11247,6 +11247,316 @@
       "triangles": 1316,
       "materialCount": 8
     },
+    "prop_smokestack": {
+      "file": "prop_smokestack.glb",
+      "category": "prop",
+      "tags": [
+        "smokestack"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.009428572,
+            -0.009428572
+          ],
+          [
+            0.009428572,
+            -0.009428572
+          ],
+          [
+            0.009428572,
+            0.009428572
+          ],
+          [
+            -0.009428572,
+            0.009428572
+          ]
+        ],
+        "radius": 0.013334015409545232,
+        "swept": null
+      },
+      "height": 0.07652857154607773,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_emitter_smoke_0",
+          "kind": "emitter_smoke",
+          "position": [
+            0,
+            0.07731428691319056,
+            0
+          ],
+          "forward": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "dark_panel": "structure",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "prop_smokestack.glb",
+          "triangles": 3152
+        },
+        {
+          "file": "prop_smokestack_lod1.glb",
+          "triangles": 1596
+        },
+        {
+          "file": "prop_smokestack_lod2.glb",
+          "triangles": 564
+        }
+      ],
+      "triangles": 3152,
+      "materialCount": 5,
+      "effects": [
+        {
+          "name": "smoke_0",
+          "socket": "socket_emitter_smoke_0",
+          "atlas": "fx_smoke",
+          "blend": "alpha",
+          "frameRate": 6,
+          "frameMode": "random-start",
+          "rate": 4,
+          "burst": 0,
+          "lifetime": [
+            3,
+            5
+          ],
+          "speed": [
+            0.003771428571428571,
+            0.007542857142857142
+          ],
+          "spread": 0.2,
+          "gravity": 0.0009428571428571427,
+          "drag": 0.3,
+          "size": [
+            0.003771428571428571,
+            0.018857142857142857
+          ],
+          "rotation": [
+            -3.1,
+            3.1
+          ],
+          "colour": [
+            [
+              0.05925352111727415,
+              0.05087608817155679,
+              0.04696420068912289,
+              0.4
+            ],
+            [
+              0.17064493581555268,
+              0.15487248594976835,
+              0.147318999244498,
+              0
+            ]
+          ],
+          "emissive": 0,
+          "wind": 0.7,
+          "when": {
+            "always": true
+          }
+        }
+      ]
+    },
+    "prop_smokestack_twin": {
+      "file": "prop_smokestack_twin.glb",
+      "category": "prop",
+      "tags": [
+        "smokestack"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.014142858,
+            -0.007857143
+          ],
+          [
+            0.014142858,
+            -0.007857143
+          ],
+          [
+            0.014142858,
+            0.007857143
+          ],
+          [
+            -0.014142858,
+            0.007857143
+          ]
+        ],
+        "radius": 0.016178849199242222,
+        "swept": null
+      },
+      "height": 0.05939999967813492,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_emitter_smoke_0",
+          "kind": "emitter_smoke",
+          "position": [
+            -0.00691428586414882,
+            0.05091428811209542,
+            0
+          ],
+          "forward": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "name": "socket_emitter_smoke_1",
+          "kind": "emitter_smoke",
+          "position": [
+            0.00691428586414882,
+            0.06034285954066685,
+            0
+          ],
+          "forward": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "dark_panel": "structure",
+        "light_warm": "light",
+        "metal_panels_ffffff": "structure",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "prop_smokestack_twin.glb",
+          "triangles": 1868
+        },
+        {
+          "file": "prop_smokestack_twin_lod1.glb",
+          "triangles": 924
+        },
+        {
+          "file": "prop_smokestack_twin_lod2.glb",
+          "triangles": 300
+        }
+      ],
+      "triangles": 1868,
+      "materialCount": 7,
+      "effects": [
+        {
+          "name": "smoke_0",
+          "socket": "socket_emitter_smoke_0",
+          "atlas": "fx_smoke",
+          "blend": "alpha",
+          "frameRate": 6,
+          "frameMode": "random-start",
+          "rate": 4,
+          "burst": 0,
+          "lifetime": [
+            3,
+            5
+          ],
+          "speed": [
+            0.003771428571428571,
+            0.007542857142857142
+          ],
+          "spread": 0.2,
+          "gravity": 0.0009428571428571427,
+          "drag": 0.3,
+          "size": [
+            0.003771428571428571,
+            0.018857142857142857
+          ],
+          "rotation": [
+            -3.1,
+            3.1
+          ],
+          "colour": [
+            [
+              0.05925352111727415,
+              0.05087608817155679,
+              0.04696420068912289,
+              0.4
+            ],
+            [
+              0.17064493581555268,
+              0.15487248594976835,
+              0.147318999244498,
+              0
+            ]
+          ],
+          "emissive": 0,
+          "wind": 0.7,
+          "when": {
+            "always": true
+          }
+        },
+        {
+          "name": "smoke_1",
+          "socket": "socket_emitter_smoke_1",
+          "atlas": "fx_smoke",
+          "blend": "alpha",
+          "frameRate": 6,
+          "frameMode": "random-start",
+          "rate": 4,
+          "burst": 0,
+          "lifetime": [
+            3,
+            5
+          ],
+          "speed": [
+            0.003771428571428571,
+            0.007542857142857142
+          ],
+          "spread": 0.2,
+          "gravity": 0.0009428571428571427,
+          "drag": 0.3,
+          "size": [
+            0.003771428571428571,
+            0.018857142857142857
+          ],
+          "rotation": [
+            -3.1,
+            3.1
+          ],
+          "colour": [
+            [
+              0.05925352111727415,
+              0.05087608817155679,
+              0.04696420068912289,
+              0.4
+            ],
+            [
+              0.17064493581555268,
+              0.15487248594976835,
+              0.147318999244498,
+              0
+            ]
+          ],
+          "emissive": 0,
+          "wind": 0.7,
+          "when": {
+            "always": true
+          }
+        }
+      ]
+    },
     "roof_3x3_crown": {
       "file": "roof_3x3_crown.glb",
       "category": "part",
