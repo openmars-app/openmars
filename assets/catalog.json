@@ -5647,6 +5647,36 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/research-dish-array",
+      "source": "models/kit/research_dish_array.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-dish-array-lod1",
+      "source": "models/kit/research_dish_array_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-dish-array-lod2",
+      "source": "models/kit/research_dish_array_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-dish-large",
+      "source": "models/kit/research_dish_large.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-dish-large-lod1",
+      "source": "models/kit/research_dish_large_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/research-dish-large-lod2",
+      "source": "models/kit/research_dish_large_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/roof-3x3-crown",
       "source": "models/kit/roof_3x3_crown.glb",
       "profile": "kit-model"
