@@ -266,6 +266,53 @@ fn explicit_assembled_buildings_scale_parts_and_stack_offsets_together() {
 }
 
 #[test]
+fn port_growth_preserves_existing_berths() {
+    use openmars_scene::spaceport::{MARS_PORT_SCALE, SpaceportLayout};
+    let catalog: AssetCatalog =
+        serde_json::from_str(include_str!("../../../assets/original/catalog/kit.json")).unwrap();
+    let original = [(0, "a:0".into()), (2, "a:1".into())];
+    let short = SpaceportLayout::new(&catalog, &original, MARS_PORT_SCALE).unwrap();
+    // A home pad must read as board architecture at playing zoom.
+    let pad = &short.instances[short.berths[0].module];
+    let radius = catalog.assets[&pad.asset].footprint.radius * pad.scale[0];
+    let hex_radius = openmars_scene::geometry::HEX_SIZE * openmars_scene::geometry::BOARD_SCALE;
+    assert!((0.4 * hex_radius..hex_radius).contains(&radius));
+    assert!(short.inward_extent(&catalog) > -pad.position[2]);
+
+    let mut keys = original.to_vec();
+    keys.push((1, "b:0".into()));
+    let grown = SpaceportLayout::new(&catalog, &keys, MARS_PORT_SCALE).unwrap();
+    for berth in &short.berths {
+        let other = grown.berths.iter().find(|b| b.key == berth.key).unwrap();
+        assert_eq!(short.instances[berth.module], grown.instances[other.module]);
+    }
+    let pads: Vec<_> = grown
+        .berths
+        .iter()
+        .map(|b| &grown.instances[b.module])
+        .collect();
+    assert_eq!(pads.len(), 3);
+    assert!(pads[0].position[2] * pads[2].position[2] < 0.);
+    assert_eq!(pads[0].rotation, pads[1].rotation);
+    assert!(
+        SpaceportLayout::new(
+            &catalog,
+            &[(0, "a".into()), (0, "b".into())],
+            MARS_PORT_SCALE
+        )
+        .is_err()
+    );
+    assert!(
+        SpaceportLayout::new(
+            &catalog,
+            &[(0, "a".into()), (1, "a".into())],
+            MARS_PORT_SCALE
+        )
+        .is_err()
+    );
+}
+
+#[test]
 fn plans_change_placement_without_changing_seeded_assets() {
     let catalog = AssetCatalog {
         atlases: Default::default(),
@@ -335,6 +382,41 @@ fn paths_avoid_props_without_entries_and_ignore_enclosure_shells() {
     let mut blocked = houses;
     blocked.push(instance("tank", 0.));
     assert!(paths(&catalog, &blocked).is_empty());
+}
+
+#[test]
+fn outpost_including_parked_ship_fits_five_percent_of_the_smallest_host() {
+    use openmars_scene::spaceport::{COLONY_PORT_SCALE, SpaceportLayout};
+    let catalog: AssetCatalog =
+        serde_json::from_str(include_str!("../../../assets/original/catalog/kit.json")).unwrap();
+    let port = SpaceportLayout::new(&catalog, &[(0, "visitor".into())], COLONY_PORT_SCALE).unwrap();
+    assert_eq!(port.berths.len(), 1);
+    assert_eq!(port.instances.len(), 3);
+    let mut points = Vec::new();
+    for module in &port.instances {
+        let (s, c) = module.rotation.sin_cos();
+        for [x, z] in &catalog.assets[&module.asset].footprint.polygon {
+            points.push([
+                module.position[0] + (c * x + s * z) * COLONY_PORT_SCALE,
+                module.position[2] + (-s * x + c * z) * COLONY_PORT_SCALE,
+            ]);
+        }
+    }
+    let berth = &port.berths[0];
+    let pad = &port.instances[berth.module];
+    let hull = &catalog.assets["trade_ship"].footprint;
+    assert_eq!(berth.stand.forward, [0., 0., 1.]);
+    for [x, z] in hull.polygon.iter().chain(hull.swept.iter().flatten()) {
+        points.push([
+            pad.position[0] + (berth.stand.position[0] - x) * COLONY_PORT_SCALE,
+            pad.position[2] + (berth.stand.position[2] - z) * COLONY_PORT_SCALE,
+        ]);
+    }
+    for a in &points {
+        for b in &points {
+            assert!((a[0] - b[0]).hypot(a[1] - b[1]) <= 0.30 * 0.05);
+        }
+    }
 }
 
 #[test]

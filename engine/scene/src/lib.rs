@@ -8,6 +8,7 @@ pub mod asset_placement;
 pub mod asset_perimeter;
 pub mod asset_connections;
 pub mod tile_layout;
+pub mod spaceport;
 pub mod assets;
 pub mod atmosphere;
 pub mod climate;
