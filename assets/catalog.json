@@ -5812,6 +5812,51 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/rock-outcrop",
+      "source": "models/kit/rock_outcrop.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-outcrop-lod1",
+      "source": "models/kit/rock_outcrop_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-outcrop-lod2",
+      "source": "models/kit/rock_outcrop_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-slab",
+      "source": "models/kit/rock_slab.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-slab-lod1",
+      "source": "models/kit/rock_slab_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-slab-lod2",
+      "source": "models/kit/rock_slab_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-spire",
+      "source": "models/kit/rock_spire.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-spire-lod1",
+      "source": "models/kit/rock_spire_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/rock-spire-lod2",
+      "source": "models/kit/rock_spire_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/roof-3x3-crown",
       "source": "models/kit/roof_3x3_crown.glb",
       "profile": "kit-model"
