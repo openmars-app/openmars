@@ -7,6 +7,7 @@ import { PlayerChip } from "../ui/display/BotChips.tsx";
 import BackButton from "../ui/buttons/BackButton.tsx";
 import { MainMenuDrawerButton } from "../ui/buttons/MainMenuHamburger.tsx";
 import { useLayoutMode } from "@/hooks/useLayoutMode.ts";
+import { useEscapeBack } from "@/hooks/useEscapeBack.ts";
 import { Z_INDEX, getZIndex } from "@/constants/zIndex.ts";
 import EnterCodePopover from "../ui/popover/EnterCodePopover.tsx";
 import SpectatePopover from "../ui/popover/SpectatePopover.tsx";
@@ -93,6 +94,7 @@ const JoinGamePage: React.FC = () => {
   const handleBackToHome = () => {
     navigate("/");
   };
+  useEscapeBack(handleBackToHome);
 
   const handleGameValidated = (game: GameDto) => {
     setShowEnterCodePopover(false);

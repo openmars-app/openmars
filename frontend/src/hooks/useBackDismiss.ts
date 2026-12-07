@@ -90,6 +90,11 @@ if (typeof window !== "undefined") {
   window.addEventListener("keydown", handleKeyDown);
 }
 
+/** True while a sheet, drawer or modal registered here is open and owns Escape. */
+export function hasBackDismissLayers(): boolean {
+  return stack.length > 0;
+}
+
 export function useBackDismiss(onDismiss: () => void) {
   const isolated = useIsolatedOverlay();
   const eventTarget = useOverlayEventTarget();
