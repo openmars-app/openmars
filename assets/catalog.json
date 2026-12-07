@@ -6197,6 +6197,51 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/volcano",
+      "source": "models/kit/volcano.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-dormant",
+      "source": "models/kit/volcano_dormant.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-dormant-lod1",
+      "source": "models/kit/volcano_dormant_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-dormant-lod2",
+      "source": "models/kit/volcano_dormant_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-erupting",
+      "source": "models/kit/volcano_erupting.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-erupting-lod1",
+      "source": "models/kit/volcano_erupting_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-erupting-lod2",
+      "source": "models/kit/volcano_erupting_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-lod1",
+      "source": "models/kit/volcano_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/volcano-lod2",
+      "source": "models/kit/volcano_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/wall-armour-corner",
       "source": "models/kit/wall_armour_corner.glb",
       "profile": "kit-model"
