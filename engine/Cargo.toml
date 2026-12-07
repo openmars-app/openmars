@@ -23,15 +23,18 @@ openmars-scene = { path = "scene" }
 serde_json = "1"
 serde = { version = "1", features = ["derive"] }
 bevy = { version = "=0.20.1", default-features = false, features = [
-    "std", "async_executor", "bevy_asset", "bevy_color", "bevy_core_pipeline",
+    "std", "web", "async_executor", "bevy_asset", "bevy_color", "bevy_core_pipeline",
     "bevy_anti_alias", "bevy_render", "bevy_image", "bevy_camera", "bevy_mesh", "bevy_shader",
     "bevy_text", "bevy_ui", "bevy_ui_render", "bevy_window", "default_font",
-    "bevy_pbr", "bevy_light", "bevy_scene", "bevy_world_serialization", "bevy_gltf", "bevy_animation", "gltf_animation",
+    "bevy_pbr", "bevy_post_process", "bevy_light", "bevy_scene", "bevy_world_serialization", "bevy_gltf", "bevy_animation", "gltf_animation",
     "png", "jpeg", "webp", "ktx2", "zlib",
     "reflect_auto_register", "debug",
 ] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
+# Use Bevy's dirty-subtree transform traversal. The browser task pool still
+# runs on one thread. The serial traversal visits every static model each frame.
+bevy_transform = { version = "=0.20.1", default-features = false, features = ["multi_threaded"] }
 wasm-bindgen = "=0.2.129"
 wasm-bindgen-futures = "=0.4.79"
 web-sys = { version = "=0.3.106", features = ["HtmlCanvasElement", "console"] }
@@ -46,7 +49,9 @@ opt-level = 2
 opt-level = 3
 lto = "thin"
 codegen-units = 1
-strip = true
+# Keep target_features until wasm-bindgen selects native JS references and
+# multi-value returns. It strips the remaining metadata from published WASM.
+strip = "debuginfo"
 
 [profile.profiling]
 inherits = "release"

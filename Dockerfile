@@ -32,10 +32,10 @@ FROM engine-tools AS engine
 RUN cargo install --locked --version 0.2.129 wasm-bindgen-cli && \
     for backend in webgpu webgl2; do \
       cargo build --locked --release --target wasm32-unknown-unknown --target-dir "target/$backend" --no-default-features --features "$backend" && \
-      wasm-bindgen --target web --out-dir "pkg/$backend" --out-name openmars_engine "target/$backend/wasm32-unknown-unknown/release/openmars_engine.wasm" || exit 1; \
+      wasm-bindgen --target web --remove-name-section --out-dir "pkg/$backend" --out-name openmars_engine "target/$backend/wasm32-unknown-unknown/release/openmars_engine.wasm" || exit 1; \
     done && \
     cargo build --locked --release -p openmars-terrain-worker --target wasm32-unknown-unknown --target-dir target/preparation && \
-    wasm-bindgen --target web --out-dir pkg/preparation --out-name terrain_worker target/preparation/wasm32-unknown-unknown/release/openmars_terrain_worker.wasm
+    wasm-bindgen --target web --remove-name-section --out-dir pkg/preparation --out-name terrain_worker target/preparation/wasm32-unknown-unknown/release/openmars_terrain_worker.wasm
 
 FROM deps AS web
 ARG BUILD_VERSION="localbuild"

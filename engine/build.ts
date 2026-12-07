@@ -67,7 +67,7 @@ for (const backend of ["webgpu", "webgl2"]) {
     output,
     "--out-name",
     "openmars_engine",
-    ...(engineProfile === "profiling" ? ["--keep-debug"] : []),
+    ...(engineProfile === "profiling" ? ["--keep-debug"] : ["--remove-name-section"]),
     `target/${backend}/wasm32-unknown-unknown/${engineProfile}/openmars_engine.wasm`,
   ]);
 }
@@ -92,5 +92,6 @@ await run(bindgen, [
   path.join(root, "pkg/preparation"),
   "--out-name",
   "terrain_worker",
+  ...(engineProfile === "profiling" ? ["--keep-debug"] : ["--remove-name-section"]),
   `target/preparation/wasm32-unknown-unknown/${engineProfile}/openmars_terrain_worker.wasm`,
 ]);
