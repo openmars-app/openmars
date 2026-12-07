@@ -6347,6 +6347,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/tree-fir",
+      "source": "models/kit/tree_fir.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-fir-lod1",
+      "source": "models/kit/tree_fir_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-fir-lod2",
+      "source": "models/kit/tree_fir_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/tree-poplar",
       "source": "models/kit/tree_poplar.glb",
       "profile": "kit-model"
@@ -6359,6 +6374,21 @@
     {
       "id": "models/kit/tree-poplar-lod2",
       "source": "models/kit/tree_poplar_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-spruce",
+      "source": "models/kit/tree_spruce.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-spruce-lod1",
+      "source": "models/kit/tree_spruce_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/tree-spruce-lod2",
+      "source": "models/kit/tree_spruce_lod2.glb",
       "profile": "kit-model"
     },
     {

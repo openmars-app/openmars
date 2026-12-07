@@ -20482,6 +20482,110 @@
       "triangles": 1470,
       "materialCount": 3
     },
+    "tree_fir": {
+      "file": "tree_fir.glb",
+      "category": "vegetation",
+      "tags": [
+        "tree"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.01250823,
+            0.001134229
+          ],
+          [
+            -0.009069547,
+            -0.008279902
+          ],
+          [
+            -0.004783325,
+            -0.010418417
+          ],
+          [
+            -0.003870636,
+            -0.010831184
+          ],
+          [
+            0.000919024,
+            -0.011306642
+          ],
+          [
+            0.001489147,
+            -0.011306642
+          ],
+          [
+            0.00676633,
+            -0.009407871
+          ],
+          [
+            0.010920471,
+            -0.00207101
+          ],
+          [
+            0.010920471,
+            -0.001954929
+          ],
+          [
+            0.010459118,
+            0.003691956
+          ],
+          [
+            0.006626978,
+            0.00841238
+          ],
+          [
+            0.005589688,
+            0.009220974
+          ],
+          [
+            0.000466447,
+            0.011528521
+          ],
+          [
+            -0.004931198,
+            0.009503977
+          ],
+          [
+            -0.010654462,
+            0.006263622
+          ],
+          [
+            -0.01250823,
+            0.001222952
+          ]
+        ],
+        "radius": 0.012567873916412979,
+        "swept": null
+      },
+      "height": 0.06474286317825317,
+      "depth": 0.0000027697326459019678,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "nature_bark_rough_77685c": "bark",
+        "nature_bough_card_cut_478552": "foliage",
+        "nature_needles_3f7a4a": "foliage"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "tree_fir.glb",
+          "triangles": 2433
+        },
+        {
+          "file": "tree_fir_lod1.glb",
+          "triangles": 1469
+        },
+        {
+          "file": "tree_fir_lod2.glb",
+          "triangles": 940
+        }
+      ],
+      "triangles": 2433,
+      "materialCount": 3
+    },
     "tree_poplar": {
       "file": "tree_poplar.glb",
       "category": "vegetation",
@@ -20590,6 +20694,106 @@
       ],
       "triangles": 2880,
       "materialCount": 4
+    },
+    "tree_spruce": {
+      "file": "tree_spruce.glb",
+      "category": "vegetation",
+      "tags": [
+        "tree"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.011974019,
+            -0.006459885
+          ],
+          [
+            -0.007336404,
+            -0.0118894
+          ],
+          [
+            -0.001128184,
+            -0.01385883
+          ],
+          [
+            -0.000573526,
+            -0.01385883
+          ],
+          [
+            0.007165437,
+            -0.012732073
+          ],
+          [
+            0.011500519,
+            -0.004193092
+          ],
+          [
+            0.011704581,
+            0.003084855
+          ],
+          [
+            0.011704581,
+            0.003495801
+          ],
+          [
+            0.009455255,
+            0.013502864
+          ],
+          [
+            0.00213298,
+            0.015963433
+          ],
+          [
+            0.001462415,
+            0.015963433
+          ],
+          [
+            -0.002030142,
+            0.015735112
+          ],
+          [
+            -0.008447914,
+            0.012967658
+          ],
+          [
+            -0.01181926,
+            0.003454849
+          ],
+          [
+            -0.011974019,
+            -0.005478859
+          ]
+        ],
+        "radius": 0.01648421113761288,
+        "swept": null
+      },
+      "height": 0.052171431481838226,
+      "depth": 0.000246864598011598,
+      "grid": null,
+      "sockets": [],
+      "cutout": null,
+      "materials": {
+        "nature_bark_rough_6a5548": "bark",
+        "nature_bough_card_cut_5a9a6c": "foliage",
+        "nature_needles_4f8a62": "foliage"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "tree_spruce.glb",
+          "triangles": 1663
+        },
+        {
+          "file": "tree_spruce_lod1.glb",
+          "triangles": 1005
+        },
+        {
+          "file": "tree_spruce_lod2.glb",
+          "triangles": 612
+        }
+      ],
+      "triangles": 1663,
+      "materialCount": 3
     },
     "underground_city": {
       "file": "underground_city.glb",
