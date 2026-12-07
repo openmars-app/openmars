@@ -7667,6 +7667,312 @@
       "triangles": 38,
       "materialCount": 5
     },
+    "podium_4x2_commercial": {
+      "file": "podium_4x2_commercial.glb",
+      "category": "part",
+      "tags": [
+        "podium",
+        "commercial"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.019485714,
+            -0.010057143
+          ],
+          [
+            0.019485714,
+            -0.010057143
+          ],
+          [
+            0.019485714,
+            0.010057143
+          ],
+          [
+            0.009428572,
+            0.010842858
+          ],
+          [
+            -0.009428572,
+            0.010842858
+          ],
+          [
+            -0.019485714,
+            0.010057143
+          ]
+        ],
+        "radius": 0.021928046429858163,
+        "swept": null
+      },
+      "height": 0.011314285919070244,
+      "depth": 0,
+      "grid": {
+        "bay": 0.009428571428571429,
+        "floor": 0.011314285714285714,
+        "baysX": 4,
+        "baysZ": 2,
+        "floors": 1
+      },
+      "sockets": [
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0,
+            0,
+            0.010685714585440499
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "socket_stack_top_0",
+          "kind": "stack_top",
+          "position": [
+            0,
+            0.0113142854145595,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "dark_panel": "structure",
+        "district_shopfront_ffffff": "facade",
+        "district_sign_ffffff": "sign",
+        "light_cool": "light"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "podium_4x2_commercial.glb",
+          "triangles": 34
+        },
+        {
+          "file": "podium_4x2_commercial_lod1.glb",
+          "triangles": 28
+        },
+        {
+          "file": "podium_4x2_commercial_lod2.glb",
+          "triangles": 22
+        }
+      ],
+      "triangles": 34,
+      "materialCount": 4
+    },
+    "podium_4x2_habitat": {
+      "file": "podium_4x2_habitat.glb",
+      "category": "part",
+      "tags": [
+        "podium",
+        "habitat"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.019485714,
+            -0.010057143
+          ],
+          [
+            0.019485714,
+            -0.010057143
+          ],
+          [
+            0.019485714,
+            0.010057143
+          ],
+          [
+            0.005185714,
+            0.013828572
+          ],
+          [
+            -0.005185714,
+            0.013828572
+          ],
+          [
+            -0.019485714,
+            0.010057143
+          ]
+        ],
+        "radius": 0.021928046429858163,
+        "swept": null
+      },
+      "height": 0.011314285919070244,
+      "depth": 0,
+      "grid": {
+        "bay": 0.009428571428571429,
+        "floor": 0.011314285714285714,
+        "baysX": 4,
+        "baysZ": 2,
+        "floors": 1
+      },
+      "sockets": [
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0,
+            0,
+            0.01382857172829764
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "socket_stack_top_0",
+          "kind": "stack_top",
+          "position": [
+            0,
+            0.0113142854145595,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "dark_panel": "structure",
+        "facade_h_e6eaed": "facade",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "light_warm": "light",
+        "metal_panels_ffffff": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "podium_4x2_habitat.glb",
+          "triangles": 38
+        },
+        {
+          "file": "podium_4x2_habitat_lod1.glb",
+          "triangles": 34
+        },
+        {
+          "file": "podium_4x2_habitat_lod2.glb",
+          "triangles": 30
+        }
+      ],
+      "triangles": 38,
+      "materialCount": 6
+    },
+    "podium_4x2_industrial": {
+      "file": "podium_4x2_industrial.glb",
+      "category": "part",
+      "tags": [
+        "podium",
+        "industrial"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.019485714,
+            -0.010057143
+          ],
+          [
+            0.019485714,
+            -0.010057143
+          ],
+          [
+            0.019485714,
+            0.010057143
+          ],
+          [
+            -0.001885714,
+            0.010842858
+          ],
+          [
+            -0.01697143,
+            0.010842858
+          ],
+          [
+            -0.019485714,
+            0.010057143
+          ]
+        ],
+        "radius": 0.021928046429858163,
+        "swept": null
+      },
+      "height": 0.011471428908407688,
+      "depth": 0,
+      "grid": {
+        "bay": 0.009428571428571429,
+        "floor": 0.011314285714285714,
+        "baysX": 4,
+        "baysZ": 2,
+        "floors": 1
+      },
+      "sockets": [
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            -0.009428571428571429,
+            0,
+            0.010685714585440499
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "socket_stack_top_0",
+          "kind": "stack_top",
+          "position": [
+            0,
+            0.0113142854145595,
+            0
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "corrugated_56646d": "structure",
+        "corrugated_9db5c4": "structure",
+        "dark_panel": "structure",
+        "hazard_ffffff": "structure",
+        "light_warm": "light"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "podium_4x2_industrial.glb",
+          "triangles": 44
+        },
+        {
+          "file": "podium_4x2_industrial_lod1.glb",
+          "triangles": 36
+        },
+        {
+          "file": "podium_4x2_industrial_lod2.glb",
+          "triangles": 30
+        }
+      ],
+      "triangles": 44,
+      "materialCount": 5
+    },
     "port_landing_pad": {
       "file": "port_landing_pad.glb",
       "category": "port",

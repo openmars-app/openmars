@@ -5017,6 +5017,51 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/podium-4x2-commercial",
+      "source": "models/kit/podium_4x2_commercial.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x2-commercial-lod1",
+      "source": "models/kit/podium_4x2_commercial_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x2-commercial-lod2",
+      "source": "models/kit/podium_4x2_commercial_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x2-habitat",
+      "source": "models/kit/podium_4x2_habitat.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x2-habitat-lod1",
+      "source": "models/kit/podium_4x2_habitat_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x2-habitat-lod2",
+      "source": "models/kit/podium_4x2_habitat_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x2-industrial",
+      "source": "models/kit/podium_4x2_industrial.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x2-industrial-lod1",
+      "source": "models/kit/podium_4x2_industrial_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/podium-4x2-industrial-lod2",
+      "source": "models/kit/podium_4x2_industrial_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/port-landing-pad",
       "source": "models/kit/port_landing_pad.glb",
       "profile": "kit-model"
