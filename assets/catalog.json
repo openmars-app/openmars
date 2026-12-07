@@ -5417,6 +5417,16 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/prop-globe",
+      "source": "models/kit/prop_globe.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/prop-globe-lod1",
+      "source": "models/kit/prop_globe_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/prop-light-bollards",
       "source": "models/kit/prop_light_bollards.glb",
       "profile": "kit-model"
