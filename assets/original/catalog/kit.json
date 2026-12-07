@@ -3615,6 +3615,187 @@
       "triangles": 324,
       "materialCount": 11
     },
+    "industrial_hall_process": {
+      "file": "industrial_hall_process.glb",
+      "category": "building",
+      "tags": [
+        "industrial",
+        "hall"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.04274286,
+            -0.022942858
+          ],
+          [
+            -0.042585716,
+            -0.023414286
+          ],
+          [
+            -0.025142858,
+            -0.0264
+          ],
+          [
+            0.01697143,
+            -0.0264
+          ],
+          [
+            0.034414288,
+            -0.023414286
+          ],
+          [
+            0.041800003,
+            -0.014142858
+          ],
+          [
+            0.041800003,
+            -0.004714286
+          ],
+          [
+            0.034571428,
+            0.022942858
+          ],
+          [
+            0.034414288,
+            0.023414286
+          ],
+          [
+            0.011,
+            0.0275
+          ],
+          [
+            -0.000314286,
+            0.0275
+          ],
+          [
+            -0.042585716,
+            0.023414286
+          ],
+          [
+            -0.04274286,
+            0.022942858
+          ]
+        ],
+        "radius": 0.04859806681383663,
+        "swept": null
+      },
+      "height": 0.055314287543296814,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_emitter_smoke_0",
+          "kind": "emitter_smoke",
+          "position": [
+            0.03708571488516671,
+            0.05531428691319056,
+            -0.009428571428571429
+          ],
+          "forward": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0.005342857292720249,
+            0,
+            0.023257143156869067
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "concrete_ffffff": "structure",
+        "copper": "structure",
+        "corrugated_56646d": "structure",
+        "corrugated_a9c0ce": "structure",
+        "dark_panel": "structure",
+        "hazard_ffffff": "structure",
+        "light_cool": "light",
+        "light_dim": "light",
+        "light_warm": "light",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "industrial_hall_process.glb",
+          "triangles": 392
+        },
+        {
+          "file": "industrial_hall_process_lod1.glb",
+          "triangles": 260
+        },
+        {
+          "file": "industrial_hall_process_lod2.glb",
+          "triangles": 196
+        }
+      ],
+      "triangles": 392,
+      "materialCount": 12,
+      "effects": [
+        {
+          "name": "smoke_0",
+          "socket": "socket_emitter_smoke_0",
+          "atlas": "fx_smoke",
+          "blend": "alpha",
+          "frameRate": 6,
+          "frameMode": "random-start",
+          "rate": 4,
+          "burst": 0,
+          "lifetime": [
+            3,
+            5
+          ],
+          "speed": [
+            0.003771428571428571,
+            0.007542857142857142
+          ],
+          "spread": 0.2,
+          "gravity": 0.0009428571428571427,
+          "drag": 0.3,
+          "size": [
+            0.003771428571428571,
+            0.018857142857142857
+          ],
+          "rotation": [
+            -3.1,
+            3.1
+          ],
+          "colour": [
+            [
+              0.05925352111727415,
+              0.05087608817155679,
+              0.04696420068912289,
+              0.4
+            ],
+            [
+              0.17064493581555268,
+              0.15487248594976835,
+              0.147318999244498,
+              0
+            ]
+          ],
+          "emissive": 0,
+          "wind": 0.7,
+          "when": {
+            "always": true
+          }
+        }
+      ]
+    },
     "port_landing_pad": {
       "file": "port_landing_pad.glb",
       "category": "port",
