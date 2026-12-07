@@ -5622,6 +5622,81 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/wall-armour-corner",
+      "source": "models/kit/wall_armour_corner.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-corner-lod1",
+      "source": "models/kit/wall_armour_corner_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-corner-lod2",
+      "source": "models/kit/wall_armour_corner_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-end",
+      "source": "models/kit/wall_armour_end.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-end-lod1",
+      "source": "models/kit/wall_armour_end_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-end-lod2",
+      "source": "models/kit/wall_armour_end_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-gate",
+      "source": "models/kit/wall_armour_gate.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-gate-lod1",
+      "source": "models/kit/wall_armour_gate_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-gate-lod2",
+      "source": "models/kit/wall_armour_gate_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-straight",
+      "source": "models/kit/wall_armour_straight.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-straight-lod1",
+      "source": "models/kit/wall_armour_straight_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-straight-lod2",
+      "source": "models/kit/wall_armour_straight_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-tower",
+      "source": "models/kit/wall_armour_tower.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-tower-lod1",
+      "source": "models/kit/wall_armour_tower_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/wall-armour-tower-lod2",
+      "source": "models/kit/wall_armour_tower_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/phobos",
       "source": "models/phobos.glb",
       "profile": "model-detail"
