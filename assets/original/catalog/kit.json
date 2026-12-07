@@ -4284,6 +4284,107 @@
         }
       ]
     },
+    "industrial_service_control": {
+      "file": "industrial_service_control.glb",
+      "category": "building",
+      "tags": [
+        "industrial",
+        "service"
+      ],
+      "footprint": {
+        "polygon": [
+          [
+            -0.015085715,
+            -0.015085715
+          ],
+          [
+            0.015085715,
+            -0.015085715
+          ],
+          [
+            0.015085715,
+            0.015085715
+          ],
+          [
+            0.010057143,
+            0.018542858
+          ],
+          [
+            0.0088,
+            0.018857144
+          ],
+          [
+            0.005657143,
+            0.019642858
+          ],
+          [
+            -0.005657143,
+            0.019642858
+          ],
+          [
+            -0.0088,
+            0.018857144
+          ],
+          [
+            -0.010057143,
+            0.018542858
+          ],
+          [
+            -0.015085715,
+            0.015085715
+          ]
+        ],
+        "radius": 0.021334423772429657,
+        "swept": null
+      },
+      "height": 0.04242857173085213,
+      "depth": 0,
+      "grid": null,
+      "sockets": [
+        {
+          "name": "socket_entry_0",
+          "kind": "entry",
+          "position": [
+            0,
+            0,
+            0.015400000299726213
+          ],
+          "forward": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "cutout": null,
+      "materials": {
+        "beacon": "beacon",
+        "dark_panel": "structure",
+        "facade_a_a9c0ce": "facade",
+        "light_cool": "light",
+        "light_warm": "light",
+        "metal_panels_d5dadd": "structure",
+        "roof_ffffff": "roof",
+        "steel": "structure"
+      },
+      "clips": [],
+      "lods": [
+        {
+          "file": "industrial_service_control.glb",
+          "triangles": 128
+        },
+        {
+          "file": "industrial_service_control_lod1.glb",
+          "triangles": 104
+        },
+        {
+          "file": "industrial_service_control_lod2.glb",
+          "triangles": 76
+        }
+      ],
+      "triangles": 128,
+      "materialCount": 8
+    },
     "port_landing_pad": {
       "file": "port_landing_pad.glb",
       "category": "port",

@@ -4552,6 +4552,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/industrial-service-control",
+      "source": "models/kit/industrial_service_control.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-control-lod1",
+      "source": "models/kit/industrial_service_control_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/industrial-service-control-lod2",
+      "source": "models/kit/industrial_service_control_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/port-landing-pad",
       "source": "models/kit/port_landing_pad.glb",
       "profile": "kit-model"
