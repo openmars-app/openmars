@@ -4417,6 +4417,21 @@
       "profile": "kit-model"
     },
     {
+      "id": "models/kit/enclosed-9",
+      "source": "models/kit/enclosed_9.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-9-lod1",
+      "source": "models/kit/enclosed_9_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/enclosed-9-lod2",
+      "source": "models/kit/enclosed_9_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
       "id": "models/kit/fabrication-plant",
       "source": "models/kit/fabrication_plant.glb",
       "profile": "kit-model"
@@ -5409,6 +5424,21 @@
     {
       "id": "models/kit/skybridge-6-lod2",
       "source": "models/kit/skybridge_6_lod2.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-9",
+      "source": "models/kit/skybridge_9.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-9-lod1",
+      "source": "models/kit/skybridge_9_lod1.glb",
+      "profile": "kit-model"
+    },
+    {
+      "id": "models/kit/skybridge-9-lod2",
+      "source": "models/kit/skybridge_9_lod2.glb",
       "profile": "kit-model"
     },
     {
