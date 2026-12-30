@@ -76,6 +76,7 @@ export default function EngineCanvas({
         }
       },
       (overlay) => useEngineStore.getState().setOverlay(overlay),
+      useEngineStore.getState().setBoardProgress,
     );
     instance.setMenu(currentMenu.current);
     instance.setScene(currentScene.current, "snapshot");

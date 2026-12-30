@@ -5238,3 +5238,69 @@ for (const [layout, profile] of [
     }
   });
 }
+
+test("shows the board game notice once and remembers Dismiss", async ({ page }) => {
+  test.skip(!test.info().project.name.startsWith("engine"));
+  test.setTimeout(120_000);
+  await page.routeWebSocket("**/ws", () => {});
+  await page.goto("/tests/fixtures/engine.html");
+  await page.evaluate(() => localStorage.removeItem("openmars.boardGameNotice.dismissed"));
+  await page.goto(`/?renderer=${backend()}`);
+  const notice = page.getByRole("dialog", { name: "The game behind Open Mars" });
+  await expect(notice).toBeVisible({ timeout: 60_000 });
+  await expect(notice).toBeFocused();
+  await expect(notice.getByRole("button")).toHaveCount(1);
+  await notice.getByRole("img").evaluate((image: HTMLImageElement) => image.decode());
+  const credit = notice.getByRole("link", { name: "Image from FryxGames" });
+  await expect(credit).toHaveAttribute("href", "https://fryxgames.se/product/terraforming-mars/");
+  const dismiss = notice.getByRole("button", { name: "Dismiss" });
+  await page.keyboard.press("Tab");
+  await expect(credit).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dismiss).toBeFocused();
+  await dismiss.click();
+  await expect(notice).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Report issue" })).toBeVisible({ timeout: 60_000 });
+  await expect(notice).toBeHidden();
+  await page.getByRole("link", { name: "New game", exact: true }).click({ trial: true });
+});
+
+test("reports an issue from the menu without attaching a game", async ({ page }) => {
+  test.skip(!test.info().project.name.startsWith("engine"));
+  test.setTimeout(90_000);
+  await page.routeWebSocket("**/ws", () => {});
+  await page.route("**/api/v1/bugs/status", (route) =>
+    route.fulfill({ json: { available: true } }),
+  );
+  let submitted: unknown;
+  await page.route("**/api/v1/bugs", (route) => {
+    submitted = route.request().postDataJSON();
+    return route.fulfill({ json: { report: { id: "local", status: "processing" } } });
+  });
+  await page.route("**/api/v1/bugs/local", (route) =>
+    route.fulfill({
+      json: { report: { id: "local", status: "completed", statusMessage: "Report submitted" } },
+    }),
+  );
+  await page.goto(`/?renderer=${backend()}`);
+  await page.getByRole("button", { name: "Report issue" }).click({ timeout: 60_000 });
+  const submit = page.getByRole("button", { name: "Submit report" });
+  await expect(submit).toBeDisabled();
+  const title = page.getByLabel("Title", { exact: true });
+  await expect(title).toHaveJSProperty("validationMessage", "");
+  await title.press("Enter");
+  expect(submitted).toBeUndefined();
+  await page.getByRole("button", { name: "Bug", exact: true }).click();
+  await title.fill(" Missing card ");
+  await page.getByLabel("Description").fill("After opening the card browser");
+  await submit.click();
+  await expect(page.getByText("Report submitted")).toBeVisible();
+  expect(submitted).toEqual({
+    title: "Missing card",
+    description: "After opening the card browser",
+    tags: ["bug"],
+  });
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("Report submitted")).toBeHidden();
+});

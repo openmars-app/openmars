@@ -57,9 +57,17 @@ export default function CreateGamePage() {
       });
     return () => controller.abort();
   }, [attempt]);
+  const playerLimit =
+    options?.gameModes.find((mode) => mode.id === setup?.gameModeId)?.maxPlayers ?? 5;
+  const canSubmit =
+    setup !== null &&
+    playerName.trim().length >= 2 &&
+    Number.isInteger(setup.maxPlayers) &&
+    setup.maxPlayers >= 1 &&
+    setup.maxPlayers <= playerLimit;
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!setup || submitting.current || playerName.trim().length < 2) {
+    if (!canSubmit || submitting.current) {
       return;
     }
     submitting.current = true;
@@ -90,7 +98,7 @@ export default function CreateGamePage() {
       form={formId}
       size={isCompact ? "sm" : "lg"}
       loading={busy}
-      disabled={!setup || playerName.trim().length < 2}
+      disabled={!canSubmit}
       className={isCompact ? "shrink-0 min-h-11 whitespace-nowrap" : "self-end"}
     >
       {created && !busy ? "Join lobby" : "Create lobby"}
@@ -118,6 +126,7 @@ export default function CreateGamePage() {
       ) : (
         <form
           id={formId}
+          noValidate
           onSubmit={(event) => void submit(event)}
           className={isCompact ? "" : "game-panel p-6 sm:p-10 menu-grid"}
         >
@@ -130,8 +139,7 @@ export default function CreateGamePage() {
               onChange={(e) => setPlayerName(e.target.value)}
               disabled={busy || !!created}
               autoFocus={!isCompact}
-              required
-              minLength={2}
+              aria-required="true"
               maxLength={MAX_PLAYER_NAME_LENGTH}
               autoComplete="nickname"
             />
@@ -157,10 +165,7 @@ export default function CreateGamePage() {
                     className="game-input w-20"
                     type="number"
                     min={1}
-                    max={
-                      options.gameModes.find((mode) => mode.id === setup.gameModeId)?.maxPlayers ??
-                      5
-                    }
+                    max={playerLimit}
                     value={setup.maxPlayers}
                     onChange={(e) => setSetup({ ...setup, maxPlayers: Number(e.target.value) })}
                   />

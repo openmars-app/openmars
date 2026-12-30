@@ -179,6 +179,11 @@
       "profile": "copy"
     },
     {
+      "id": "branding/terraforming-mars",
+      "source": "branding/terraforming-mars.png",
+      "profile": "branding"
+    },
+    {
       "id": "cards/001",
       "source": "cards/001.webp",
       "profile": "card"

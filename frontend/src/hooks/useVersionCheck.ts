@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { APP_VERSION } from "@/config.ts";
 import { apiService } from "@/services/apiService.ts";
 import { globalWebSocketManager } from "@/services/globalWebSocketManager.ts";
@@ -32,6 +32,7 @@ function writeLastSeen(version: string) {
  */
 export function useVersionCheck(inMenuRoute: boolean) {
   const whatsNewHandled = useRef(false);
+  const [releaseCheckDone, setReleaseCheckDone] = useState(isLocalBuild(APP_VERSION));
 
   useEffect(() => {
     if (isLocalBuild(APP_VERSION)) {
@@ -73,15 +74,21 @@ export function useVersionCheck(inMenuRoute: boolean) {
     const lastSeen = readLastSeen();
     writeLastSeen(APP_VERSION);
     if (lastSeen === null || lastSeen === APP_VERSION) {
+      setReleaseCheckDone(true);
       return;
     }
-    apiService.getChangelog().then(
-      (changelog) => {
-        if (changelog.entries.some((entry) => entry.version === APP_VERSION)) {
-          useVersionStore.getState().openChangelog(APP_VERSION);
-        }
-      },
-      () => undefined,
-    );
+    void apiService
+      .getChangelog()
+      .then(
+        (changelog) => {
+          if (changelog.entries.some((entry) => entry.version === APP_VERSION)) {
+            useVersionStore.getState().openChangelog(APP_VERSION);
+          }
+        },
+        () => undefined,
+      )
+      .finally(() => setReleaseCheckDone(true));
   }, [inMenuRoute]);
+
+  return releaseCheckDone;
 }

@@ -5,6 +5,7 @@ import { isGameSceneReady } from "./status";
 import { useEngineStore } from "@/stores/engineStore";
 import { Z_INDEX } from "@/constants/zIndex";
 import GameButton from "@/components/ui/buttons/GameButton";
+import { GameStatusLobby } from "@/types/generated/api-types";
 import { useGameStore } from "@/stores/gameStore";
 import { gameIdOf, isInitializing, needsGameScene, useAppPhaseStore } from "@/stores/appPhaseStore";
 import { sendTileSelection, usePlacementSelectionStore } from "@/stores/placementSelectionStore";
@@ -60,7 +61,9 @@ export default function EngineBackground({
   const phase = useAppPhaseStore((s) => s.phase);
   const selected = usePlacementSelectionStore((s) => s.selectedHex);
   // Reconnecting needs the authoritative world before it can leave initialization.
-  const prepareGame = needsGameScene(phase) || (isInitializing(phase) && connected);
+  const prepareGame =
+    needsGameScene(phase) ||
+    (isInitializing(phase) && connected && game?.status !== GameStatusLobby);
   const activeGame = prepareGame && gameIdOf(phase) === game?.id ? game : null;
   let menuPlacement: MenuPlacement | null = null;
   if (menu) {

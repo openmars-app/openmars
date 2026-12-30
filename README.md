@@ -15,9 +15,13 @@ Original music by [Lucas](mailto:lucas.gussua@gmail.com). Thanks for the soundtr
 
 </div>
 
-> Open Mars is a fan-made, open-source project, unaffiliated with FryxGames,
-> Asmodee Digital, or Steam. If you enjoy playing, please support the creators
-> and [buy the physical board game](https://www.fryxgames.se/terraforming-mars/).
+> Open Mars is an unofficial, community-driven open-source project inspired by
+> **Terraforming Mars**, the board game by FryxGames. If you enjoy playing Open Mars,
+> please consider [buying the physical board game](https://fryxgames.se/product/terraforming-mars/)
+> to support its creators.
+>
+> Open Mars is independent of FryxGames, Asmodee Digital, and Steam. We claim no
+> ownership of the original game's artwork or trademarks.
 
 <p align="center">
   <img src="docs/img/hero.png" alt="A multiplayer game on the 3D Mars board, with cities, forests and oceans" width="1000" />

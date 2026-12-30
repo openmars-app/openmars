@@ -1342,6 +1342,9 @@ code {
     width: 450px;
     max-width: calc(100vw - 32px);
   }
+  .menu-modal-notice {
+    width: 560px;
+  }
   .menu-modal-lobby {
     width: 1100px;
   }

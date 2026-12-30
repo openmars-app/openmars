@@ -1,5 +1,6 @@
 import { LayoutPreparation } from "./layoutPreparation";
-import { loadKitAssets } from "./kitAssets";
+import { downloadBoard, previousBoardCache } from "./boardDownloads";
+import { kitFiles, loadKitAssets } from "./kitAssets";
 import { TerrainPreparation } from "./terrainPreparation";
 import { backendPreference, type BackendPreference, type EngineBackend } from "./backend";
 import { readHudInsets, subscribeHudInsets } from "../hooks/useHudInsets";
@@ -16,7 +17,7 @@ import type {
   SceneEvent,
   SceneSnapshot,
 } from "./scene.generated";
-import { invalidateWorldAssets, loadWorldAssets } from "./worldAssets";
+import { invalidateWorldAssets, loadWorldAssets, worldFiles } from "./worldAssets";
 import { EngineMeter, type EnginePerformance } from "./performance";
 import { CameraMotion, wheelZoom } from "./cameraMotion";
 import { useCameraSettingsStore } from "../stores/cameraSettingsStore";
@@ -131,6 +132,7 @@ export function startEngine(
   onEvent: (event: SceneEvent) => void = () => {},
   onSound: (event: SceneSound) => void = () => {},
   onOverlay: (frame: OverlayFrame | null) => void = () => {},
+  onBoardProgress: (progress: number | null) => void = () => {},
 ) {
   let disposed = false;
   let graphics = useGraphicsSettingsStore.getState().settings;
@@ -282,6 +284,7 @@ export function startEngine(
       readPerformance = undefined;
       activatePerformance = undefined;
       onOverlay(null);
+      onBoardProgress(null);
       applyScene = undefined;
       applyMenu = undefined;
       applyEntry = undefined;
@@ -400,11 +403,19 @@ export function startEngine(
     } finally {
       endCreation();
     }
-    await loadKitAssets(signal, (id, filename, bytes) => {
-      engine!.install_kit_asset(id, filename, bytes);
-      startupProgress();
-    });
-    engine.finish_kit_assets();
+    const menuAssets = new Set<string>();
+    let background: Promise<Cache | undefined> | undefined;
+    let staged: Cache | undefined;
+    let installingKit = false;
+    let kitReady = false;
+    const preloadBoard = () => {
+      if (!engine || background || kitReady || sceneSnapshot || menuJSON === "null") return;
+      const world = worldFiles(engine.max_texture_dimension_2d());
+      const files = [...kitFiles(), ...world.filter(({ id }) => !menuAssets.has(id))];
+      background = downloadBoard(files, signal, onBoardProgress).finally(() => {
+        if (!signal.aborted) onBoardProgress(null);
+      });
+    };
     const profilingEngine = engine;
     engine.set_graphics(JSON.stringify(graphics));
     applyGraphics = (settings) => engine?.set_graphics(JSON.stringify(settings));
@@ -577,8 +588,6 @@ export function startEngine(
       if (cpuScheduled && data === cpuToken) prepareCpu();
     });
     cpuChannel.port1.start();
-    terrainPreparation = new TerrainPreparation(engine, () => prepareCpu(), fail);
-    layoutPreparation = new LayoutPreparation(engine, () => prepareCpu(), fail);
     const sceneProgress = () => {
       window.clearTimeout(sceneTimer);
       sceneTimer = window.setTimeout(
@@ -592,6 +601,9 @@ export function startEngine(
         throw new Error("Unknown scene delivery outcome");
       }
       const demand: AssetDemand = JSON.parse(engine.asset_demand());
+      if (!appliedScene) {
+        for (const asset of demand.assets) menuAssets.add(asset.id);
+      }
       const changed = demand.request !== assetRequest;
       if (outcome === "live" && !changed) return;
       const wasReady = ready;
@@ -630,7 +642,7 @@ export function startEngine(
         download.signal,
         engine.max_texture_dimension_2d(),
         (message, loaded, total) => {
-          if (!download.signal.aborted && assetRequest === demand.request) {
+          if (!staged && !download.signal.aborted && assetRequest === demand.request) {
             emit({ phase: "loading", backend, message, loaded, total });
           }
         },
@@ -650,6 +662,7 @@ export function startEngine(
             }
           }
         },
+        staged,
       )
         .then(() => {
           endAssets();
@@ -686,6 +699,7 @@ export function startEngine(
           if (!controller.signal.aborted)
             engine?.install_asset(demand.request, id, filename, bytes);
         },
+        staged,
       ).catch((error: unknown) => {
         if (!controller.signal.aborted) {
           console.warn("Colony surface detail unavailable", error);
@@ -693,7 +707,45 @@ export function startEngine(
         }
       });
     };
+    // Keep the menu interactive until a game actually needs the kit. Scene
+    // updates during this wait are coalesced into the latest full snapshot.
+    const prepareKit = async () => {
+      installingKit = true;
+      window.clearTimeout(timer);
+      window.clearTimeout(sceneTimer);
+      try {
+        staged = await (background ?? previousBoardCache());
+        if (signal.aborted || !engine || !sceneSnapshot) return;
+        sceneProgress();
+        await loadKitAssets(
+          signal,
+          (id, filename, bytes) => {
+            engine!.install_kit_asset(id, filename, bytes);
+            if (sceneSnapshot) sceneProgress();
+          },
+          staged,
+        );
+        signal.throwIfAborted();
+        engine.finish_kit_assets();
+        terrainPreparation = new TerrainPreparation(engine, prepareCpu, fail);
+        layoutPreparation = new LayoutPreparation(engine, prepareCpu, fail);
+        kitReady = true;
+        if (sceneSnapshot) applyScene?.(sceneJSON, "snapshot");
+      } finally {
+        installingKit = false;
+      }
+    };
     applyScene = (json, delivery) => {
+      if (sceneSnapshot && !kitReady) {
+        ready = false;
+        emit({ phase: "preparing", backend, message: "Preparing game assets" });
+        if (!installingKit) {
+          void prepareKit().catch((error) => {
+            if (!signal.aborted) fail(error);
+          });
+        }
+        return;
+      }
       try {
         const endScene = engineProfiler.span("scene.apply", { delivery }, "scene.cpu");
         try {
@@ -725,7 +777,7 @@ export function startEngine(
     applyFocus = (json) => {
       try {
         cameraMotion.clear();
-        if (engine && sceneGameId !== null) {
+        if (engine && kitReady && sceneGameId !== null) {
           applyDelivery(engine.set_focus(json));
           refreshDetail();
         }
@@ -973,7 +1025,7 @@ export function startEngine(
     );
     const draw = (timestamp: number) => {
       if (disposed || signal.aborted) return;
-      if (ready && !limiter.due(timestamp, graphics.frameLimit)) {
+      if ((sceneSnapshot && !kitReady) || (ready && !limiter.due(timestamp, graphics.frameLimit))) {
         frame = requestAnimationFrame(draw);
         return;
       }
@@ -1114,6 +1166,7 @@ export function startEngine(
                 },
               });
               resolveReady();
+              preloadBoard();
             }
           } else {
             lastFrameTime = undefined;

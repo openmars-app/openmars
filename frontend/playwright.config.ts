@@ -25,6 +25,7 @@ export default defineConfig({
               name: "openmars.sound",
               value: JSON.stringify({ enabled: false, musicEnabled: false }),
             },
+            { name: "openmars.boardGameNotice.dismissed", value: "true" },
           ],
         },
       ],

@@ -40,6 +40,7 @@ export interface Entry {
 }
 export interface Variant {
   url: string;
+  bytes: number;
   width: number;
   height: number;
 }
@@ -394,7 +395,7 @@ export async function buildAssets(root = repoRoot, verifyOnly = false) {
           await atomicWrite(target, data);
         }
         outputs[relative] = hash(data);
-        variants.push({ url: "/" + relative, width, height });
+        variants.push({ url: "/" + relative, width, height, bytes: data.byteLength });
       };
       if (profile.textureArray) {
         const { srgb } = profile.textureArray;
@@ -435,7 +436,11 @@ export async function buildAssets(root = repoRoot, verifyOnly = false) {
             );
             await atomicWrite(safePath(publicDir, relative), resource.bytes);
             outputs[relative] = hash(resource.bytes);
-            resources[resource.id] = { variants: [{ url: "/" + relative, width: 0, height: 0 }] };
+            resources[resource.id] = {
+              variants: [
+                { url: "/" + relative, width: 0, height: 0, bytes: resource.bytes.byteLength },
+              ],
+            };
           }
           Object.assign(registry, resources);
           await publish(prepared.bytes, 0, 0, ".glb", 0, false);
@@ -539,7 +544,7 @@ export async function buildAssets(root = repoRoot, verifyOnly = false) {
       .map((id) => JSON.stringify(id))
       .join(
         " | ",
-      )};\nexport interface AssetVariant { url: string; width: number; height: number }\nexport interface Asset { variants: AssetVariant[] }\nexport const assets: Record<AssetId, Asset> = ${JSON.stringify(sorted, null, 2)};\nexport const corporations: Record<string, { id: AssetId; key: string; name: string; color: string }> = ${JSON.stringify(corporations, null, 2)};\n`;
+      )};\nexport interface AssetVariant { url: string; bytes: number; width: number; height: number }\nexport interface Asset { variants: AssetVariant[] }\nexport const assets: Record<AssetId, Asset> = ${JSON.stringify(sorted, null, 2)};\nexport const corporations: Record<string, { id: AssetId; key: string; name: string; color: string }> = ${JSON.stringify(corporations, null, 2)};\n`;
     const css =
       entries
         .filter((e) => e.font)

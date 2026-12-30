@@ -6,6 +6,8 @@ import type { PerformanceSource } from "@/engine/performance";
 
 export const useEngineStore = create<{
   status: EngineStatus;
+  boardProgress: number | null;
+  setBoardProgress: (progress: number | null) => void;
   focus: FocusTarget;
   setFocus: (focus: FocusTarget) => void;
   overlay: OverlayFrame | null;
@@ -19,6 +21,8 @@ export const useEngineStore = create<{
   setStatus: (status: EngineStatus) => void;
 }>((set) => ({
   status: INITIAL_ENGINE_STATUS,
+  boardProgress: null,
+  setBoardProgress: (boardProgress) => set({ boardProgress }),
   focus: { type: "body", body: "mars" },
   setFocus: (focus) => set({ focus }),
   overlay: null,

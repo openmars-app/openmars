@@ -18,6 +18,7 @@ import NotificationContainer from "./components/ui/notifications/NotificationCon
 import { audioService } from "./services/audioService.ts";
 import MainMenuHamburger from "./components/ui/buttons/MainMenuHamburger.tsx";
 import { useLayoutMode } from "./hooks/useLayoutMode.ts";
+import BoardDownloadProgress from "./components/game/view/BoardDownloadProgress.tsx";
 import LoadingOverlay from "./components/game/view/LoadingOverlay.tsx";
 import {
   useAppPhaseStore,
@@ -25,8 +26,7 @@ import {
   showsMenuBackground,
   showsMenuChrome,
 } from "./stores/appPhaseStore.ts";
-import FeedbackWindow from "./components/ui/debug/FeedbackWindow.tsx";
-import { WindowManagerProvider } from "./components/ui/debug/WindowManager.tsx";
+import MenuReport from "./components/ui/overlay/MenuReport.tsx";
 import { useUIOverlayStore } from "./stores/uiOverlayStore.ts";
 import { isRenderPaused, useRenderPause, useRenderPauseStore } from "./stores/renderPauseStore.ts";
 import { Z_INDEX } from "./constants/zIndex.ts";
@@ -44,6 +44,7 @@ import ServerDownDialog from "./components/ui/overlay/ServerDownDialog.tsx";
 import ServerSelectorScreen from "./components/ui/servers/ServerSelectorScreen.tsx";
 import UpdatePill from "./components/ui/UpdatePill.tsx";
 import ChangelogModal from "./components/ui/overlay/ChangelogModal.tsx";
+import BoardGameNotice from "./components/ui/overlay/BoardGameNotice.tsx";
 import { useVersionCheck } from "./hooks/useVersionCheck.ts";
 import "./App.css";
 
@@ -126,7 +127,7 @@ function AppWithBackground({ connectionReady }) {
     ["/", "/create", "/join", "/cards", "/reconnecting", "/load"].includes(location.pathname) ||
     location.pathname.startsWith("/resume/");
   const isCardsPage = location.pathname === "/cards";
-  useVersionCheck(inMenuRoute);
+  const releaseCheckDone = useVersionCheck(inMenuRoute);
   const { isCompact } = useLayoutMode();
   const ownsMenuChrome =
     isCompact &&
@@ -168,6 +169,7 @@ function AppWithBackground({ connectionReady }) {
   }, [inMenuRoute, showMenuBackgroundLayer, engineReady]);
 
   useEffect(() => {
+    if (isLoaded) audioService.preloadGameSounds();
     if (showMenuBackgroundLayer && isLoaded) {
       audioService.playAmbient();
     }
@@ -193,6 +195,9 @@ function AppWithBackground({ connectionReady }) {
         />
       )}
       {showMenuChromeNow && <MainMenuHamburger />}
+      {inMenuRoute && <MenuReport />}
+      {((showMenuChromeNow && phase.route === "landing") ||
+        (phase.kind === "lobby" && !isCompact)) && <BoardDownloadProgress />}
       {showMenuChromeNow && <MenuFooter visible={!isCardsPage} />}
       <InstallAppBar active={showMenuChromeNow} />
       <InstallHowToSheet />
@@ -200,6 +205,11 @@ function AppWithBackground({ connectionReady }) {
       <ServerSelectorScreen />
       <UpdatePill inMenuRoute={inMenuRoute} />
       <ChangelogModal />
+      <BoardGameNotice
+        active={
+          releaseCheckDone && connectionReady && showMenuChromeNow && phase.route === "landing"
+        }
+      />
       <ConnectionGate ready={connectionReady}>
         <Routes>
           <Route path="/" element={<GameLandingPage />} />
@@ -219,18 +229,11 @@ function AppWithBackground({ connectionReady }) {
 }
 
 function MenuFooter({ visible = true }) {
-  const [showFeedbackWindow, setShowFeedbackWindow] = useState(false);
   const [showServers, setShowServers] = useState(false);
   const changeServerRef = useRef(null);
   const closeServers = useCallback(() => setShowServers(false), []);
   // Older gateways hand over no server list; their picker page does the job
   const openServers = gatewayServer?.servers ? () => setShowServers((open) => !open) : changeServer;
-
-  useEffect(() => {
-    const handleToggleFeedback = () => setShowFeedbackWindow((prev) => !prev);
-    window.addEventListener("toggle-feedback-window", handleToggleFeedback);
-    return () => window.removeEventListener("toggle-feedback-window", handleToggleFeedback);
-  }, []);
 
   return (
     <>
@@ -247,9 +250,9 @@ function MenuFooter({ visible = true }) {
               </>
             )}
             {APP_VERSION}
-            <span className="mx-1">|</span>
             {gatewayServer && (
               <>
+                <span className="mx-1">|</span>
                 <GameButton
                   ref={changeServerRef}
                   emphasis="quiet"
@@ -259,17 +262,8 @@ function MenuFooter({ visible = true }) {
                 >
                   Change server
                 </GameButton>
-                <span className="mx-1">|</span>
               </>
             )}
-            <GameButton
-              emphasis="quiet"
-              size="xs"
-              className="!p-0 !min-h-0 compact:!min-h-11 hover:text-white/70 transition-colors cursor-pointer"
-              onClick={() => window.dispatchEvent(new CustomEvent("toggle-feedback-window"))}
-            >
-              Feedback
-            </GameButton>
           </span>
           <GameButton
             as="link"
@@ -289,13 +283,6 @@ function MenuFooter({ visible = true }) {
           anchorRef={changeServerRef}
         />
       )}
-      <WindowManagerProvider>
-        <FeedbackWindow
-          isVisible={showFeedbackWindow}
-          onClose={() => setShowFeedbackWindow(false)}
-          gameState={null}
-        />
-      </WindowManagerProvider>
     </>
   );
 }
