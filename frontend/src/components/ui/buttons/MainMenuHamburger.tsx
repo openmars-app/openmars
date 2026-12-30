@@ -181,7 +181,11 @@ export const MainMenuItems: React.FC<MainMenuProps & { onClose: () => void }> = 
       <MenuPopoverDivider />
       <MenuPopoverItem icon={<ChangelogIcon />} label="Changelog" onClick={handleChangelog} />
       <MenuPopoverDivider />
-      <MenuPopoverItem icon={<FeedbackIcon />} label="Feedback" onClick={handleFeedback} />
+      <MenuPopoverItem
+        icon={<FeedbackIcon />}
+        label={gameId ? "Feedback" : "Report issue"}
+        onClick={handleFeedback}
+      />
       {onLeaveGame && (
         <>
           <MenuPopoverDivider />
@@ -243,13 +247,32 @@ export const CurrentGameMenuButton: React.FC = () => {
   );
 };
 
+function ReportIssueButton() {
+  return (
+    <GameButton
+      size="sm"
+      accent="#c58b3d"
+      className="compact:!min-h-11 !text-[#ffdb9d]"
+      onClick={() => window.dispatchEvent(new CustomEvent("toggle-feedback-window"))}
+    >
+      <FeedbackIcon />
+      Report issue
+    </GameButton>
+  );
+}
+
 const MainMenuPopover: React.FC<MainMenuProps> = (props) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const close = useCallback(() => setMenuOpen(false), []);
 
   return (
-    <div className="menu-chrome-top-right" data-overlay-layer style={{ zIndex: Z_INDEX.POPOVER }}>
+    <div
+      className="menu-chrome-top-right flex gap-3"
+      data-overlay-layer
+      style={{ zIndex: Z_INDEX.POPOVER }}
+    >
+      {!props.gameId && <ReportIssueButton />}
       <GameButton
         ref={buttonRef}
         aria-label="Menu"
@@ -282,9 +305,16 @@ const MainMenuHamburger: React.FC<MainMenuProps> = (props) => {
   const { isCompact } = useLayoutMode();
   if (isCompact) {
     return (
-      <div className="menu-chrome-top-left" style={{ zIndex: Z_INDEX.POPOVER }}>
-        <MainMenuDrawerButton {...props} />
-      </div>
+      <>
+        {!props.gameId && (
+          <div className="menu-chrome-top-right" style={{ zIndex: Z_INDEX.POPOVER }}>
+            <ReportIssueButton />
+          </div>
+        )}
+        <div className="menu-chrome-top-left" style={{ zIndex: Z_INDEX.POPOVER }}>
+          <MainMenuDrawerButton {...props} />
+        </div>
+      </>
     );
   }
   return <MainMenuPopover {...props} />;

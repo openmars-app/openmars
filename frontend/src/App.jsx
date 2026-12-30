@@ -26,8 +26,7 @@ import {
   showsMenuBackground,
   showsMenuChrome,
 } from "./stores/appPhaseStore.ts";
-import FeedbackWindow from "./components/ui/debug/FeedbackWindow.tsx";
-import { WindowManagerProvider } from "./components/ui/debug/WindowManager.tsx";
+import MenuReport from "./components/ui/overlay/MenuReport.tsx";
 import { useUIOverlayStore } from "./stores/uiOverlayStore.ts";
 import { isRenderPaused, useRenderPause, useRenderPauseStore } from "./stores/renderPauseStore.ts";
 import { Z_INDEX } from "./constants/zIndex.ts";
@@ -195,6 +194,7 @@ function AppWithBackground({ connectionReady }) {
         />
       )}
       {showMenuChromeNow && <MainMenuHamburger />}
+      {inMenuRoute && <MenuReport />}
       {((showMenuChromeNow && phase.route === "landing") ||
         (phase.kind === "lobby" && !isCompact)) && <BoardDownloadProgress />}
       {showMenuChromeNow && <MenuFooter visible={!isCardsPage} />}
@@ -223,18 +223,11 @@ function AppWithBackground({ connectionReady }) {
 }
 
 function MenuFooter({ visible = true }) {
-  const [showFeedbackWindow, setShowFeedbackWindow] = useState(false);
   const [showServers, setShowServers] = useState(false);
   const changeServerRef = useRef(null);
   const closeServers = useCallback(() => setShowServers(false), []);
   // Older gateways hand over no server list; their picker page does the job
   const openServers = gatewayServer?.servers ? () => setShowServers((open) => !open) : changeServer;
-
-  useEffect(() => {
-    const handleToggleFeedback = () => setShowFeedbackWindow((prev) => !prev);
-    window.addEventListener("toggle-feedback-window", handleToggleFeedback);
-    return () => window.removeEventListener("toggle-feedback-window", handleToggleFeedback);
-  }, []);
 
   return (
     <>
@@ -251,9 +244,9 @@ function MenuFooter({ visible = true }) {
               </>
             )}
             {APP_VERSION}
-            <span className="mx-1">|</span>
             {gatewayServer && (
               <>
+                <span className="mx-1">|</span>
                 <GameButton
                   ref={changeServerRef}
                   emphasis="quiet"
@@ -263,17 +256,8 @@ function MenuFooter({ visible = true }) {
                 >
                   Change server
                 </GameButton>
-                <span className="mx-1">|</span>
               </>
             )}
-            <GameButton
-              emphasis="quiet"
-              size="xs"
-              className="!p-0 !min-h-0 compact:!min-h-11 hover:text-white/70 transition-colors cursor-pointer"
-              onClick={() => window.dispatchEvent(new CustomEvent("toggle-feedback-window"))}
-            >
-              Feedback
-            </GameButton>
           </span>
           <GameButton
             as="link"
@@ -293,13 +277,6 @@ function MenuFooter({ visible = true }) {
           anchorRef={changeServerRef}
         />
       )}
-      <WindowManagerProvider>
-        <FeedbackWindow
-          isVisible={showFeedbackWindow}
-          onClose={() => setShowFeedbackWindow(false)}
-          gameState={null}
-        />
-      </WindowManagerProvider>
     </>
   );
 }

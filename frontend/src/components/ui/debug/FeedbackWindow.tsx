@@ -1,7 +1,8 @@
 import FloatingWindow from "./FloatingWindow.tsx";
 import GameButton from "@/components/ui/buttons/GameButton.tsx";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useWindowDrag, useWindowManager } from "./WindowManager.tsx";
+import { useLayoutMode } from "@/hooks/useLayoutMode";
 import { apiService } from "@/services/apiService.ts";
 import { FeedbackDto, GameDto } from "@/types/generated/api-types.ts";
 
@@ -25,16 +26,6 @@ type ServiceStatus =
   | { state: "unavailable"; reason: string };
 
 const FeedbackWindow: React.FC<FeedbackWindowProps> = ({ isVisible, onClose, gameState }) => {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [author, setAuthor] = useState("");
-  const [tags, setTags] = useState<FeedbackTag[]>([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [report, setReport] = useState<FeedbackDto | null>(null);
-  const [status, setStatus] = useState<ServiceStatus>({ state: "loading" });
-  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
   const { position, handleMouseDown } = useWindowDrag({
     windowId: WINDOW_ID,
     width: WINDOW_WIDTH,
@@ -49,27 +40,36 @@ const FeedbackWindow: React.FC<FeedbackWindowProps> = ({ isVisible, onClose, gam
 
   const { getZIndex } = useWindowManager();
 
-  const stopPolling = useCallback(() => {
-    if (pollRef.current) {
-      clearInterval(pollRef.current);
-      pollRef.current = null;
-    }
-  }, []);
+  if (!isVisible) return null;
+  return (
+    <FloatingWindow
+      title="Feedback"
+      onClose={onClose}
+      onMouseDown={handleMouseDown}
+      style={{
+        top: position.y,
+        left: position.x,
+        width: WINDOW_WIDTH,
+        maxHeight: "calc(100dvh - 100px)",
+        zIndex: getZIndex(WINDOW_ID),
+      }}
+    >
+      <FeedbackForm gameState={gameState} />
+    </FloatingWindow>
+  );
+};
 
+export function FeedbackForm({ gameState }: { gameState: GameDto | null }) {
+  const { isCompact } = useLayoutMode();
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [author, setAuthor] = useState("");
+  const [tags, setTags] = useState<FeedbackTag[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [report, setReport] = useState<FeedbackDto | null>(null);
+  const [status, setStatus] = useState<ServiceStatus>({ state: "loading" });
   useEffect(() => {
-    if (!isVisible) {
-      stopPolling();
-      return;
-    }
-
-    setStatus({ state: "loading" });
-    setReport(null);
-    setErrorMessage(null);
-    setTitle("");
-    setDescription("");
-    setAuthor("");
-    setTags([]);
-
     apiService
       .getBugReportStatus()
       .then((res) => {
@@ -82,35 +82,25 @@ const FeedbackWindow: React.FC<FeedbackWindowProps> = ({ isVisible, onClose, gam
       .catch(() => {
         setStatus({ state: "unavailable", reason: "Could not reach server" });
       });
+  }, []);
 
-    return stopPolling;
-  }, [isVisible, stopPolling]);
+  useEffect(() => {
+    if (report?.status !== "processing") return;
+    const timer = setTimeout(() => {
+      void apiService
+        .getBugReport(report.id)
+        .then(setReport)
+        .catch(() => {
+          setReport(null);
+          setErrorMessage("Lost connection while processing feedback");
+        });
+    }, POLL_INTERVAL_MS);
+    return () => clearTimeout(timer);
+  }, [report]);
 
   const toggleTag = (tag: FeedbackTag) => {
     setTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]));
   };
-
-  const startPolling = useCallback(
-    (reportId: string) => {
-      stopPolling();
-      pollRef.current = setInterval(() => {
-        apiService
-          .getBugReport(reportId)
-          .then((r) => {
-            setReport(r);
-            if (r.status === "completed" || r.status === "failed") {
-              stopPolling();
-            }
-          })
-          .catch(() => {
-            stopPolling();
-            setReport(null);
-            setErrorMessage("Lost connection while processing feedback");
-          });
-      }, POLL_INTERVAL_MS);
-    },
-    [stopPolling],
-  );
 
   const handleSubmit = async () => {
     if (title.trim().length === 0 || status.state !== "available") {
@@ -131,17 +121,12 @@ const FeedbackWindow: React.FC<FeedbackWindowProps> = ({ isVisible, onClose, gam
       });
 
       setReport(result);
-      startPolling(result.id);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : "Failed to submit feedback");
     } finally {
       setIsSubmitting(false);
     }
   };
-
-  if (!isVisible) {
-    return null;
-  }
 
   const isProcessing = report !== null && report.status === "processing";
   const isCompleted = report !== null && report.status === "completed";
@@ -150,119 +135,108 @@ const FeedbackWindow: React.FC<FeedbackWindowProps> = ({ isVisible, onClose, gam
   const canSubmit = showForm && title.trim().length > 0;
 
   return (
-    <FloatingWindow
-      title="Feedback"
-      onClose={onClose}
-      onMouseDown={handleMouseDown}
+    <div
+      className="feedback-content-area"
       style={{
-        top: position.y,
-        left: position.x,
-        width: WINDOW_WIDTH,
-        maxHeight: "calc(100dvh - 100px)",
-        zIndex: getZIndex(WINDOW_ID),
+        flex: 1,
+        display: "flex",
+        flexDirection: "column",
+        gap: "10px",
       }}
     >
-      <div
-        className="feedback-content-area"
-        style={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          gap: "10px",
-        }}
-      >
-        {status.state === "loading" && <CenteredMessage text="Checking availability..." />}
+      {status.state === "loading" && <CenteredMessage text="Checking availability..." />}
 
-        {status.state === "unavailable" && (
-          <CenteredMessage text={`Feedback is not available: ${status.reason}`} />
-        )}
+      {status.state === "unavailable" && (
+        <CenteredMessage text={`Feedback is not available: ${status.reason}`} />
+      )}
 
-        {(isSubmitting || isProcessing) && (
-          <div
+      {(isSubmitting || isProcessing) && (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            minHeight: "160px",
+            gap: "16px",
+          }}
+        >
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <circle
+              cx="24"
+              cy="24"
+              r="22"
+              stroke="rgba(255, 255, 255, 0.15)"
+              strokeWidth="2.5"
+              fill="none"
+            />
+            <circle
+              cx="24"
+              cy="24"
+              r="22"
+              stroke={ACCENT}
+              strokeWidth="2.5"
+              fill="none"
+              strokeLinecap="round"
+              strokeDasharray="100 38"
+            >
+              <animateTransform
+                attributeName="transform"
+                type="rotate"
+                from="0 24 24"
+                to="360 24 24"
+                dur="1s"
+                repeatCount="indefinite"
+              />
+            </circle>
+          </svg>
+
+          <span
             style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              minHeight: "160px",
-              gap: "16px",
+              color: "rgba(255, 255, 255, 0.6)",
+              fontSize: "13px",
+              textAlign: "center",
             }}
           >
-            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-              <circle
-                cx="24"
-                cy="24"
-                r="22"
-                stroke="rgba(255, 255, 255, 0.15)"
-                strokeWidth="2.5"
-                fill="none"
-              />
-              <circle
-                cx="24"
-                cy="24"
-                r="22"
-                stroke={ACCENT}
-                strokeWidth="2.5"
-                fill="none"
-                strokeLinecap="round"
-                strokeDasharray="100 38"
-              >
-                <animateTransform
-                  attributeName="transform"
-                  type="rotate"
-                  from="0 24 24"
-                  to="360 24 24"
-                  dur="1s"
-                  repeatCount="indefinite"
-                />
-              </circle>
-            </svg>
+            {report?.statusMessage || "Submitting..."}
+          </span>
+        </div>
+      )}
 
-            <span
-              style={{
-                color: "rgba(255, 255, 255, 0.6)",
-                fontSize: "13px",
-                textAlign: "center",
-              }}
-            >
-              {report?.statusMessage || "Submitting..."}
-            </span>
-          </div>
-        )}
-
-        {isCompleted && report.issueUrl && (
-          <div
+      {isCompleted && (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            minHeight: "160px",
+            gap: "16px",
+          }}
+        >
+          <span
             style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              minHeight: "160px",
-              gap: "16px",
+              color: "rgba(255, 255, 255, 0.8)",
+              fontSize: "14px",
             }}
+            className="font-orbitron"
           >
-            <span
-              style={{
-                color: "rgba(255, 255, 255, 0.8)",
-                fontSize: "14px",
-              }}
-              className="font-orbitron"
-            >
-              {report.statusMessage}
-            </span>
+            {report.statusMessage || "Report submitted"}
+          </span>
 
-            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-              <circle cx="24" cy="24" r="22" stroke="#4ade80" strokeWidth="2.5" fill="none" />
-              <path
-                d="M14 24.5L21 31.5L34 18.5"
-                stroke="#4ade80"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-              />
-            </svg>
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="22" stroke="#4ade80" strokeWidth="2.5" fill="none" />
+            <path
+              d="M14 24.5L21 31.5L34 18.5"
+              stroke="#4ade80"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
+          </svg>
 
+          {report.issueUrl && (
             <a
               href={report.issueUrl}
               target="_blank"
@@ -275,124 +249,128 @@ const FeedbackWindow: React.FC<FeedbackWindowProps> = ({ isVisible, onClose, gam
             >
               {report.issueUrl}
             </a>
-          </div>
-        )}
+          )}
+        </div>
+      )}
 
-        {isFailed && (
-          <div
+      {isFailed && (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            minHeight: "160px",
+            gap: "16px",
+          }}
+        >
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="22" stroke="#f87171" strokeWidth="2.5" fill="none" />
+            <path
+              d="M16 16L32 32M32 16L16 32"
+              stroke="#f87171"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </svg>
+
+          <span
             style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              minHeight: "160px",
-              gap: "16px",
+              color: "#f87171",
+              fontSize: "13px",
+              textAlign: "center",
             }}
           >
-            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-              <circle cx="24" cy="24" r="22" stroke="#f87171" strokeWidth="2.5" fill="none" />
-              <path
-                d="M16 16L32 32M32 16L16 32"
-                stroke="#f87171"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                fill="none"
-              />
-            </svg>
+            {report.statusMessage}
+          </span>
+        </div>
+      )}
 
-            <span
-              style={{
-                color: "#f87171",
-                fontSize: "13px",
-                textAlign: "center",
-              }}
-            >
-              {report.statusMessage}
-            </span>
+      {showForm && (
+        <form
+          noValidate
+          className="flex flex-col gap-2.5 compact:gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleSubmit();
+          }}
+        >
+          <div className="flex gap-2">
+            <TagChip
+              label="Bug"
+              selected={tags.includes("bug")}
+              onClick={() => toggleTag("bug")}
+              color="#f87171"
+            />
+            <TagChip
+              label="Feature Request"
+              selected={tags.includes("feature-request")}
+              onClick={() => toggleTag("feature-request")}
+              color="#60a5fa"
+            />
           </div>
-        )}
 
-        {showForm && (
-          <>
-            <div style={{ display: "flex", gap: "8px" }}>
-              <TagChip
-                label="Bug"
-                selected={tags.includes("bug")}
-                onClick={() => toggleTag("bug")}
-                color="#f87171"
-              />
-              <TagChip
-                label="Feature Request"
-                selected={tags.includes("feature-request")}
-                onClick={() => toggleTag("feature-request")}
-                color="#60a5fa"
-              />
-            </div>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            aria-label="Title"
+            aria-required="true"
+            autoFocus={!gameState && !isCompact}
+            placeholder="Title"
+            spellCheck={true}
+            autoCorrect="off"
+            autoComplete="off"
+            maxLength={200}
+            className="game-input w-full text-sm compact:!text-base compact:!py-2 compact:min-h-11"
+          />
 
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Title"
-              spellCheck={true}
-              autoCorrect="off"
-              autoComplete="off"
-              maxLength={200}
-              className="game-input w-full text-sm"
-            />
+          <textarea
+            className="game-input w-full resize-y min-h-[100px] text-sm compact:!text-base compact:!py-2 compact:min-h-20"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            aria-label="Description"
+            placeholder="What happened? What did you expect?"
+            spellCheck={true}
+            autoCorrect="off"
+            autoComplete="off"
+            maxLength={30000}
+          />
 
-            <textarea
-              className="game-input w-full text-sm"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Add details..."
-              spellCheck={true}
-              autoCorrect="off"
-              autoComplete="off"
-              maxLength={30000}
-              style={{
-                minHeight: "100px",
-                resize: "vertical",
-              }}
-            />
-
+          <div className="flex flex-col gap-2.5 compact:flex-row compact:gap-2">
             <input
               type="text"
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
-              placeholder={`Your name${gameState?.currentPlayer?.name ? ` (default: ${gameState.currentPlayer.name})` : ""}`}
+              aria-label="Your name"
+              placeholder={`Your name${gameState?.currentPlayer?.name ? ` (default: ${gameState.currentPlayer.name})` : " (optional)"}`}
               spellCheck={false}
               autoCorrect="off"
               autoComplete="off"
               maxLength={100}
-              className="game-input w-full text-sm"
+              className="game-input w-full text-sm compact:!text-base compact:!py-2 compact:min-h-11"
             />
 
             <GameButton
-              onClick={() => void handleSubmit()}
+              type="submit"
               disabled={!canSubmit}
-              className="w-full"
+              className="w-full compact:w-auto compact:shrink-0 compact:!min-h-11"
             >
-              Submit
+              {gameState ? "Submit" : "Submit report"}
             </GameButton>
+          </div>
 
-            {errorMessage && (
-              <div
-                style={{
-                  fontSize: "12px",
-                  color: "#f87171",
-                  wordBreak: "break-word",
-                }}
-              >
-                {errorMessage}
-              </div>
-            )}
-          </>
-        )}
-      </div>
-    </FloatingWindow>
+          {errorMessage && (
+            <div role="alert" className="text-xs text-red-300 break-words">
+              {errorMessage}
+            </div>
+          )}
+        </form>
+      )}
+    </div>
   );
-};
+}
 
 const TagChip: React.FC<{
   label: string;
@@ -401,8 +379,9 @@ const TagChip: React.FC<{
   color: string;
 }> = ({ label, selected, onClick, color }) => (
   <GameButton
-    emphasis="secondary"
+    emphasis={selected ? "primary" : "secondary"}
     size="sm"
+    className="compact:!min-h-11"
     selected={selected}
     aria-pressed={selected}
     accent={color}
@@ -419,7 +398,7 @@ const CenteredMessage: React.FC<{ text: string }> = ({ text }) => (
       alignItems: "center",
       justifyContent: "center",
       minHeight: "160px",
-      color: "rgba(255, 255, 255, 0.4)",
+      color: "rgba(255, 255, 255, 0.75)",
       fontSize: "13px",
       textAlign: "center",
       padding: "0 20px",
