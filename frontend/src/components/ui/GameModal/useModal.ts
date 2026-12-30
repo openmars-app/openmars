@@ -6,6 +6,7 @@ interface UseModalOptions {
   isVisible: boolean;
   onClose: () => void;
   closeOnEscape?: boolean;
+  focusContainer?: boolean;
   lockScroll?: boolean;
   preventClose?: boolean;
   onPreventedClose?: () => void;
@@ -16,6 +17,7 @@ export function useModal({
   isVisible,
   onClose,
   closeOnEscape = true,
+  focusContainer = false,
   lockScroll = true,
   preventClose = false,
   onPreventedClose,
@@ -34,7 +36,7 @@ export function useModal({
           'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]',
         ) ?? [],
       ).filter((element) => element.getClientRects().length > 0);
-    (focusable()[0] ?? modal)?.focus();
+    (focusContainer ? modal : (focusable()[0] ?? modal))?.focus();
     const handleEscape = (e: KeyboardEvent) => {
       if (eventTarget === document && isPreviewEvent(e)) return;
       // A nested portal owns keyboard input until it is dismissed.
@@ -84,5 +86,5 @@ export function useModal({
         document.body.style.overflow = previousOverflow;
       }
     };
-  }, [eventTarget, isVisible, modalRef, closeOnEscape, lockScroll, preventClose]);
+  }, [eventTarget, isVisible, modalRef, closeOnEscape, focusContainer, lockScroll, preventClose]);
 }

@@ -6,7 +6,8 @@ import BackButton from "../buttons/BackButton.tsx";
 import { Z_INDEX } from "@/constants/zIndex.ts";
 
 interface GameMenuModalProps {
-  layout?: "dialog" | "lobby" | "wide";
+  ref?: React.Ref<HTMLDivElement>;
+  layout?: "dialog" | "notice" | "lobby" | "wide";
   title: string;
   subtitle?: string;
   children: React.ReactNode;
@@ -24,6 +25,7 @@ interface GameMenuModalProps {
 }
 
 const GameMenuModal: React.FC<GameMenuModalProps> = ({
+  ref,
   layout = "dialog",
   title,
   subtitle,
@@ -111,8 +113,13 @@ const GameMenuModal: React.FC<GameMenuModalProps> = ({
         </div>
       )}
       <div
+        ref={ref}
+        tabIndex={ref ? -1 : undefined}
         data-overlay-layer={showBackdrop || undefined}
-        className={`menu-modal-frame ${layoutClass} ${animationClass}`}
+        role={showBackdrop ? "dialog" : undefined}
+        aria-modal={showBackdrop || undefined}
+        aria-label={showBackdrop ? title : undefined}
+        className={`menu-modal-frame outline-none ${layoutClass} ${animationClass}`}
         style={{ zIndex }}
         onAnimationEnd={handleAnimationEnd}
       >

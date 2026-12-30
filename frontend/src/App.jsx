@@ -44,6 +44,7 @@ import ServerDownDialog from "./components/ui/overlay/ServerDownDialog.tsx";
 import ServerSelectorScreen from "./components/ui/servers/ServerSelectorScreen.tsx";
 import UpdatePill from "./components/ui/UpdatePill.tsx";
 import ChangelogModal from "./components/ui/overlay/ChangelogModal.tsx";
+import BoardGameNotice from "./components/ui/overlay/BoardGameNotice.tsx";
 import { useVersionCheck } from "./hooks/useVersionCheck.ts";
 import "./App.css";
 
@@ -126,7 +127,7 @@ function AppWithBackground({ connectionReady }) {
     ["/", "/create", "/join", "/cards", "/reconnecting", "/load"].includes(location.pathname) ||
     location.pathname.startsWith("/resume/");
   const isCardsPage = location.pathname === "/cards";
-  useVersionCheck(inMenuRoute);
+  const releaseCheckDone = useVersionCheck(inMenuRoute);
   const { isCompact } = useLayoutMode();
   const ownsMenuChrome =
     isCompact &&
@@ -204,6 +205,11 @@ function AppWithBackground({ connectionReady }) {
       <ServerSelectorScreen />
       <UpdatePill inMenuRoute={inMenuRoute} />
       <ChangelogModal />
+      <BoardGameNotice
+        active={
+          releaseCheckDone && connectionReady && showMenuChromeNow && phase.route === "landing"
+        }
+      />
       <ConnectionGate ready={connectionReady}>
         <Routes>
           <Route path="/" element={<GameLandingPage />} />

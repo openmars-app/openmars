@@ -5239,6 +5239,33 @@ for (const [layout, profile] of [
   });
 }
 
+test("shows the board game notice once and remembers Dismiss", async ({ page }) => {
+  test.skip(!test.info().project.name.startsWith("engine"));
+  test.setTimeout(120_000);
+  await page.routeWebSocket("**/ws", () => {});
+  await page.goto("/tests/fixtures/engine.html");
+  await page.evaluate(() => localStorage.removeItem("openmars.boardGameNotice.dismissed"));
+  await page.goto(`/?renderer=${backend()}`);
+  const notice = page.getByRole("dialog", { name: "The game behind Open Mars" });
+  await expect(notice).toBeVisible({ timeout: 60_000 });
+  await expect(notice).toBeFocused();
+  await expect(notice.getByRole("button")).toHaveCount(1);
+  await notice.getByRole("img").evaluate((image: HTMLImageElement) => image.decode());
+  const credit = notice.getByRole("link", { name: "Image from FryxGames" });
+  await expect(credit).toHaveAttribute("href", "https://fryxgames.se/product/terraforming-mars/");
+  const dismiss = notice.getByRole("button", { name: "Dismiss" });
+  await page.keyboard.press("Tab");
+  await expect(credit).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dismiss).toBeFocused();
+  await dismiss.click();
+  await expect(notice).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Report issue" })).toBeVisible({ timeout: 60_000 });
+  await expect(notice).toBeHidden();
+  await page.getByRole("link", { name: "New game", exact: true }).click({ trial: true });
+});
+
 test("reports an issue from the menu without attaching a game", async ({ page }) => {
   test.skip(!test.info().project.name.startsWith("engine"));
   test.setTimeout(90_000);
