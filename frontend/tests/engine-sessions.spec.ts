@@ -525,3 +525,49 @@ for (const [layout, viewport] of [
     }
   });
 }
+
+test("starts a game on the same board download that began in the menu", async ({ page }) => {
+  test.setTimeout(150_000);
+  const backend = test.info().project.name === "engine-webgl2" ? "webgl2" : "webgpu";
+  const urls: string[] = [];
+  let release!: () => void;
+  const paused = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/\/assets\/(models|textures|catalog|materials)\/kit[./-]/, async (route) => {
+    urls.push(route.request().url());
+    // Hold back models so a nonzero amount has already been saved.
+    if (route.request().url().includes("/models/kit/")) await paused;
+    await route.continue();
+  });
+  try {
+    await page.goto(`/?renderer=${backend}`);
+    const bar = page.getByRole("progressbar", { name: "Downloading game assets" });
+    await expect(bar).toBeVisible({ timeout: 60_000 });
+    await expect
+      .poll(() => urls.filter((url) => url.includes("/models/kit/")).length, { timeout: 30_000 })
+      .toBeGreaterThan(1);
+    const progress = Number(await bar.getAttribute("aria-valuenow"));
+    expect(progress).toBeGreaterThan(0);
+    expect(progress).toBeLessThan(100);
+    await page.getByRole("link", { name: "New game", exact: true }).click();
+    await page.getByLabel("Your name", { exact: true }).fill("Menu test");
+    await page.getByRole("button", { name: "Game options", exact: true }).click();
+    await page.getByLabel("Players", { exact: true }).fill("1");
+    await page.getByRole("button", { name: "Create lobby" }).click();
+    await page.getByRole("button", { name: "Start game", exact: true }).click();
+    const screen = page.getByRole("status").filter({ hasText: "Downloading game assets" });
+    await expect(screen).toBeVisible();
+    expect(
+      Number(await screen.getByRole("progressbar").getAttribute("aria-valuenow")),
+    ).toBeGreaterThanOrEqual(progress);
+    release();
+    await expect
+      .poll(async () => (await state(page)).scene?.boardReady, { timeout: 80_000 })
+      .toBe(true);
+    await expect(screen).toBeHidden();
+    expect(new Set(urls).size).toBe(urls.length);
+  } finally {
+    release();
+  }
+});

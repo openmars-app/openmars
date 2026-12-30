@@ -137,8 +137,11 @@ class AudioService {
 
     audioFiles.forEach(({ key, path, volumeMultiplier }) => {
       try {
-        const audio = new Audio(path);
-        audio.preload = "auto";
+        const audio = new Audio();
+        audio.preload = ["button-click", "button-hover", "card-hover"].includes(key)
+          ? "auto"
+          : "none";
+        audio.src = path;
         audio.volume = this.volume * volumeMultiplier;
 
         audio.addEventListener("error", (e) => {
@@ -151,6 +154,12 @@ class AudioService {
         console.warn(`Error creating audio element for ${key}:`, error);
       }
     });
+  }
+
+  public preloadGameSounds() {
+    for (const audio of this.audioCache.values()) {
+      if (audio.preload === "none") audio.preload = "auto";
+    }
   }
 
   public async playSound(soundKey: string): Promise<void> {

@@ -18,6 +18,7 @@ import NotificationContainer from "./components/ui/notifications/NotificationCon
 import { audioService } from "./services/audioService.ts";
 import MainMenuHamburger from "./components/ui/buttons/MainMenuHamburger.tsx";
 import { useLayoutMode } from "./hooks/useLayoutMode.ts";
+import BoardDownloadProgress from "./components/game/view/BoardDownloadProgress.tsx";
 import LoadingOverlay from "./components/game/view/LoadingOverlay.tsx";
 import {
   useAppPhaseStore,
@@ -168,6 +169,7 @@ function AppWithBackground({ connectionReady }) {
   }, [inMenuRoute, showMenuBackgroundLayer, engineReady]);
 
   useEffect(() => {
+    if (isLoaded) audioService.preloadGameSounds();
     if (showMenuBackgroundLayer && isLoaded) {
       audioService.playAmbient();
     }
@@ -193,6 +195,8 @@ function AppWithBackground({ connectionReady }) {
         />
       )}
       {showMenuChromeNow && <MainMenuHamburger />}
+      {((showMenuChromeNow && phase.route === "landing") ||
+        (phase.kind === "lobby" && !isCompact)) && <BoardDownloadProgress />}
       {showMenuChromeNow && <MenuFooter visible={!isCardsPage} />}
       <InstallAppBar active={showMenuChromeNow} />
       <InstallHowToSheet />

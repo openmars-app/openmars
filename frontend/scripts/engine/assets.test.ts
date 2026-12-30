@@ -11,9 +11,13 @@ test("per-asset limits apply to headers, streamed bytes and cached entries", asy
       async () =>
         new Response(bytes, declared ? { headers: { "content-length": "5" } } : undefined),
     );
-    await expect(cache.load("sky", signal, true, () => {}, 4)).rejects.toThrow("download limit");
-    expect(await cache.load("sky", signal, true, () => {}, 6)).toEqual(bytes);
-    await expect(cache.load("sky", signal, true, () => {}, 4)).rejects.toThrow("download limit");
+    await expect(cache.load("sky", signal, true, () => {}, { limit: 4 })).rejects.toThrow(
+      "download limit",
+    );
+    expect(await cache.load("sky", signal, true, () => {}, { limit: 6 })).toEqual(bytes);
+    await expect(cache.load("sky", signal, true, () => {}, { limit: 4 })).rejects.toThrow(
+      "download limit",
+    );
   }
 });
 
@@ -25,7 +29,7 @@ test("gateway downloads compare the decoded body with its asset size", async () 
     return Object.defineProperty(new Response(bytes, { headers }), "type", { value: "cors" });
   });
   const signal = new AbortController().signal;
-  const load = (limit = 697) => cache.load("material", signal, false, () => {}, limit);
+  const load = (limit = 697) => cache.load("material", signal, false, () => {}, { limit });
   expect(await load()).toEqual(bytes);
   await expect(load(696)).rejects.toThrow("download limit");
   headers.set("x-asset-size", "697");
@@ -144,4 +148,54 @@ test("renderer declarations match every generated asset format", async () => {
     for (const variant of asset.variants)
       expect(variant.url.endsWith(requirement.extension)).toBe(true);
   }
+});
+
+test("the renderer consumes staged bytes and retries missing or truncated entries", async () => {
+  const requests: string[] = [];
+  const removed: string[] = [];
+  const signal = new AbortController().signal;
+  const staged = {
+    match: async (url: string) => {
+      if (url === "missing") return undefined;
+      return new Response(new Uint8Array(url === "bad" ? [1] : [1, 2]));
+    },
+    delete: async (url: string) => removed.push(url),
+  } as unknown as Cache;
+  const cache = new AssetByteCache(0, async (url) => {
+    requests.push(url);
+    return new Response(new Uint8Array([3, 4]));
+  });
+  const load = (url: string) =>
+    cache.load(url, signal, false, () => {}, { limit: 8, staged, expectedBytes: 2 });
+  expect(await load("good")).toEqual(new Uint8Array([1, 2]));
+  expect(await load("missing")).toEqual(new Uint8Array([3, 4]));
+  expect(await load("bad")).toEqual(new Uint8Array([3, 4]));
+  expect(requests).toEqual(["missing", "bad"]);
+  expect(removed).toEqual(["bad"]);
+});
+
+test("kit reads overlap while installation keeps catalog order and bounds buffered bytes", async () => {
+  const { installBatches } = await import("../../src/engine/boardDownloads");
+  const sizes = [4, 4, 4, 1, 18, 1, 1, 1, 1, 1, 1, 1];
+  const files = sizes.map((size, id) => ({ url: String(id), bytes: size * 1024 * 1024 }));
+  const installed: string[] = [];
+  let outstanding = 0;
+  let buffered = 0;
+  let peak = 0;
+  await installBatches(
+    files,
+    async ({ bytes }) => {
+      peak = Math.max(peak, ++outstanding);
+      buffered += bytes;
+      expect(buffered).toBeLessThanOrEqual(Math.max(12 * 1024 * 1024, bytes));
+      return new Uint8Array();
+    },
+    ({ url, bytes }) => {
+      buffered -= bytes;
+      outstanding--;
+      installed.push(url);
+    },
+  );
+  expect(peak).toBe(6);
+  expect(installed).toEqual(files.map((file) => file.url));
 });

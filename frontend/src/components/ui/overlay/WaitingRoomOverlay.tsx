@@ -1,3 +1,4 @@
+import BoardDownloadProgress from "@/components/game/view/BoardDownloadProgress";
 import { GamePopover } from "../GamePopover";
 import { Z_INDEX } from "@/constants/zIndex.ts";
 import React, { useRef, useState, useEffect, useCallback } from "react";
@@ -836,6 +837,7 @@ export function WaitingRoomOverlayView({
         </div>
       </header>
       <div className="flex-1 min-h-0 p-3">{compactPane}</div>
+      <BoardDownloadProgress inline />
     </div>
   );
 

@@ -39,8 +39,9 @@ export class AssetByteCache {
     signal: AbortSignal,
     retain: boolean,
     progress: (loaded: number, total: number | null) => void,
-    limit = MAX_ASSET_FILE_BYTES,
+    options: { limit?: number; staged?: Cache; expectedBytes?: number } = {},
   ): Promise<Uint8Array> {
+    const { limit = MAX_ASSET_FILE_BYTES, staged, expectedBytes } = options;
     signal.throwIfAborted();
     const cached = this.entries.get(url);
     if (cached) {
@@ -52,60 +53,22 @@ export class AssetByteCache {
       progress(cached.length, cached.length);
       return cached;
     }
-    const response = await this.fetcher(url, { signal });
-    if (!response.ok) {
-      await response.body?.cancel();
-      throw new Error(`World asset download failed (${response.status})`);
-    }
-    let size = response.headers.get("x-asset-size");
-    // A cached CORS response can hide Content-Encoding while exposing the
-    // compressed Content-Length. The reader always yields decoded bytes.
-    if (size === null && response.type !== "cors" && !response.headers.has("content-encoding")) {
-      size = response.headers.get("content-length");
-    }
-    const length = Number(size);
-    const total = Number.isSafeInteger(length) && length > 0 ? length : null;
-    if (total && total > limit) {
-      await response.body?.cancel();
-      throw new Error("World asset exceeds the download limit");
-    }
-    if (!response.body) {
-      throw new Error("World asset response has no body");
-    }
-    const reader = response.body.getReader();
-    const chunks: Uint8Array[] = [];
-    let loaded = 0;
-    progress(0, total);
-    try {
-      while (true) {
+    const stored = await staged?.match(url).catch(() => undefined);
+    signal.throwIfAborted();
+    let bytes: Uint8Array | undefined;
+    if (stored) {
+      try {
+        bytes = await readAsset(stored, signal, progress, limit, expectedBytes);
+      } catch {
         signal.throwIfAborted();
-        const chunk = await reader.read();
-        if (chunk.done) {
-          break;
-        }
-        loaded += chunk.value.length;
-        if (loaded > limit) {
-          throw new Error("World asset exceeds the download limit");
-        }
-        chunks.push(chunk.value);
-        progress(loaded, total);
+        await staged?.delete(url).catch(() => {});
       }
-      signal.throwIfAborted();
-    } catch (error) {
-      await reader.cancel().catch(() => {});
-      throw error;
-    } finally {
-      reader.releaseLock();
     }
-    if (loaded === 0 || (total !== null && loaded !== total)) {
-      throw new Error("World asset download was incomplete");
+    if (!bytes) {
+      const response = await this.fetcher(url, { signal });
+      bytes = await readAsset(response, signal, progress, limit, expectedBytes);
     }
-    const bytes = new Uint8Array(loaded);
-    let offset = 0;
-    for (const chunk of chunks) {
-      bytes.set(chunk, offset);
-      offset += chunk.length;
-    }
+    signal.throwIfAborted();
     if (retain && bytes.length <= this.capacity) {
       const previous = this.entries.get(url);
       if (previous) {
@@ -116,7 +79,83 @@ export class AssetByteCache {
       this.entries.set(url, bytes);
       this.bytes += bytes.length;
     }
-    progress(loaded, loaded);
+    progress(bytes.length, bytes.length);
     return bytes;
   }
+}
+
+async function readAsset(
+  response: Response,
+  signal: AbortSignal,
+  progress: (loaded: number, total: number | null) => void,
+  limit: number,
+  expectedBytes?: number,
+) {
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error(`World asset download failed (${response.status})`);
+  }
+  let size = response.headers.get("x-asset-size");
+  // A cached CORS response can hide Content-Encoding while exposing the
+  // compressed Content-Length. The reader always yields decoded bytes.
+  if (size === null && response.type !== "cors" && !response.headers.has("content-encoding")) {
+    size = response.headers.get("content-length");
+  }
+  const length = Number(size);
+  const declared = Number.isSafeInteger(length) && length > 0 ? length : null;
+  const total = expectedBytes ?? declared;
+  if (total && total > limit) {
+    await response.body?.cancel();
+    throw new Error("World asset exceeds the download limit");
+  }
+  if (declared && total !== declared) {
+    await response.body?.cancel();
+    throw new Error("World asset download was incomplete");
+  }
+  if (!response.body) {
+    throw new Error("World asset response has no body");
+  }
+  const reader = response.body.getReader();
+  // The prepared size lets large skyboxes stream into one allocation.
+  const buffer = total ? new Uint8Array(total) : undefined;
+  const chunks: Uint8Array[] = [];
+  let loaded = 0;
+  progress(0, total);
+  try {
+    while (true) {
+      signal.throwIfAborted();
+      const chunk = await reader.read();
+      if (chunk.done) {
+        break;
+      }
+      loaded += chunk.value.length;
+      if (loaded > limit) {
+        throw new Error("World asset exceeds the download limit");
+      }
+      if (buffer) {
+        if (loaded > buffer.length) throw new Error("World asset download was incomplete");
+        buffer.set(chunk.value, loaded - chunk.value.length);
+      } else {
+        chunks.push(chunk.value);
+      }
+      progress(loaded, total);
+    }
+    signal.throwIfAborted();
+  } catch (error) {
+    await reader.cancel().catch(() => {});
+    throw error;
+  } finally {
+    reader.releaseLock();
+  }
+  if (loaded === 0 || (total !== null && loaded !== total)) {
+    throw new Error("World asset download was incomplete");
+  }
+  if (buffer) return buffer;
+  const bytes = new Uint8Array(loaded);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return bytes;
 }

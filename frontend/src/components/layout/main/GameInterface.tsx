@@ -545,8 +545,13 @@ export default function GameInterface() {
   );
 
   // --- Loading message ---
+  const enteringGame = phase.kind === "loading" || (isConnected && game && !isLobbyPhase);
+  const boardProgress = useEngineStore((s) => (enteringGame ? s.boardProgress : null));
   const loadingMessage = isEngineReady ? "Connecting to game" : engineStatus.message;
-  const loadingSubtitle = "";
+  const rendererProgress =
+    engineStatus.phase === "loading" && engineStatus.total
+      ? engineStatus.loaded / engineStatus.total
+      : undefined;
 
   // --- Loading state ---
   const isFullyLoaded = (() => {
@@ -1533,17 +1538,12 @@ export default function GameInterface() {
         <LoadingOverlay
           isLoaded={isFullyLoaded}
           fadeDurationMs={1500}
-          message={loadingMessage}
-          subtitle={loadingSubtitle}
+          message={boardProgress !== null ? "Downloading game assets" : loadingMessage}
           onTransitionEnd={handleLoadingTransitionEnd}
           showDelayMs={loadingShowDelayMs}
           minDurationMs={200}
           showProgress
-          progress={
-            engineStatus.phase === "loading" && engineStatus.total
-              ? engineStatus.loaded / engineStatus.total
-              : undefined
-          }
+          progress={boardProgress ?? rendererProgress}
         />
       </VPCountingProvider>
     </>

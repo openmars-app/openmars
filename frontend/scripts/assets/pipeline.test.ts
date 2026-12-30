@@ -95,6 +95,7 @@ test("graphics tiers publish smaller cube and array variants with real memory re
     const memory = [];
     for (const variant of variants) {
       const bytes = await fs.readFile(path.join(root, "frontend/public", variant.url));
+      expect(variant.bytes).toBe(bytes.byteLength);
       expect(bytes.readUInt32LE(20)).toBe(variant.width);
       expect(bytes.readUInt32LE(40)).toBe(Math.log2(variant.width) + 1);
       memory.push(Number(bytes.readBigUInt64LE(96)));
@@ -569,6 +570,13 @@ test("shared model resources survive warm builds and retire only after their fin
     variants: Variant[];
   }>;
   expect(resources).toHaveLength(2);
+  for (const {
+    variants: [variant],
+  } of resources) {
+    expect(variant.bytes).toBe(
+      (await fs.stat(path.join(root, "frontend/public", variant.url))).size,
+    );
+  }
   expect((await buildAssets(root)).built).toBe(0);
   await buildAssets(root, true);
   await catalog(["models/second"]);
