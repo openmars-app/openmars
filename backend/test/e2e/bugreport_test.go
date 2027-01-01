@@ -141,14 +141,30 @@ func TestHTTP_IssueReports(t *testing.T) {
 		testutil.AssertNoError(t, json.NewDecoder(resp.Body).Decode(&reply), "parse response")
 		return resp.StatusCode, reply.Report.ID
 	}
-	nextIssue := func(labels ...string) string {
+	awaitStatus := func(id, want string) {
 		t.Helper()
+		deadline := time.Now().Add(harness.Timeout())
+		for time.Now().Before(deadline) {
+			var result struct{ Report struct{ Status string } }
+			code := srv.Request(t, http.MethodGet, "/api/v1/bugs/"+id, nil, &result)
+			testutil.AssertEqual(t, http.StatusOK, code, "get report")
+			if result.Report.Status != "processing" {
+				testutil.AssertEqual(t, want, result.Report.Status, "final report status")
+				return
+			}
+		}
+		t.Fatal("report never completed")
+	}
+	nextIssue := func(id string, labels ...string) string {
+		t.Helper()
+		// The transport captures the request while the upload slot is still in use.
+		awaitStatus(id, "completed")
 		select {
 		case issue := <-issues:
 			testutil.AssertEqual(t, "Test", issue.Title, "keep the player's title unchanged")
 			testutil.AssertTrue(t, slices.Equal(issue.Labels, labels), fmt.Sprintf("expected labels %v, got %v", labels, issue.Labels))
 			return issue.Body
-		case <-time.After(harness.Timeout()):
+		default:
 			t.Fatal("no issue request")
 			return ""
 		}
@@ -169,14 +185,14 @@ func TestHTTP_IssueReports(t *testing.T) {
 		code, _ := send(req, nil)
 		testutil.AssertEqual(t, http.StatusBadRequest, code, "required fields")
 	}
-	code, _ := send(report, nil)
+	code, id := send(report, nil)
 	testutil.AssertEqual(t, http.StatusAccepted, code, "text only")
-	body := nextIssue("player-report")
+	body := nextIssue(id, "player-report")
 	testutil.AssertEqual(t, "| Open Mars version | Server |\n| --- | --- |\n| test | test |\n\n### User description\n\nThe menu flickers.\n", body, "anonymous menu report")
 	testutil.AssertEqual(t, 0, len(tr.uploads), "no files")
-	code, _ = send(`{"title":"Test","description":"Show a preview.","tags":["feature-request"]}`, nil)
+	code, id = send(`{"title":"Test","description":"Show a preview.","tags":["feature-request"]}`, nil)
 	testutil.AssertEqual(t, http.StatusAccepted, code, "feature request")
-	nextIssue("player-report", "enhancement")
+	nextIssue(id, "player-report", "enhancement")
 
 	for _, bad := range [][]byte{[]byte("bad"), compress("[]"), compress(`{"id":"test","isSpectator":true}`)} {
 		code, _ = send(report, bad)
@@ -193,9 +209,9 @@ func TestHTTP_IssueReports(t *testing.T) {
 
 	tr.stale.Store(true) // The other server commits a report first.
 	state := compress(`{"id":"game-1","generation":4,"currentPhase":"action","currentPlayer":{"name":"Alex","cards":[{"name":"Private card"}]},"chatMessages":[{"message":"Private chat"}]}`)
-	code, id := send(`{"title":"Test","description":"The board froze.","author":" Alex ","tags":["bug"]}`, state, shot)
+	code, id = send(`{"title":"Test","description":"The board froze.","author":" Alex ","tags":["bug"]}`, state, shot)
 	testutil.AssertEqual(t, http.StatusAccepted, code, "submit with files")
-	body = nextIssue("player-report", "bug")
+	body = nextIssue(id, "player-report", "bug")
 	testutil.AssertTrue(t, strings.HasPrefix(body, "| Open Mars version | Server | Reported by |"), "version first")
 	testutil.AssertTrue(t, strings.Contains(body, "\n\n### User description\n\nThe board froze.\n\n### Private attachments"), "description before links")
 	for _, want := range []string{"Reported by", "Alex", "Game details", "Generation", "action", "### Private attachments", "https://github.com/openmars-app/reports/blob/saved/" + id + "/screenshot-1.png", "game-state.json.gz"} {
@@ -217,18 +233,7 @@ func TestHTTP_IssueReports(t *testing.T) {
 	tr.public.Store(true)
 	code, id = send(report, nil, shot)
 	testutil.AssertEqual(t, http.StatusAccepted, code, "process attachment")
-	deadline := time.Now().Add(harness.Timeout())
-	for {
-		var result struct{ Report struct{ Status string } }
-		srv.Request(t, http.MethodGet, "/api/v1/bugs/"+id, nil, &result)
-		if result.Report.Status != "processing" {
-			testutil.AssertEqual(t, "failed", result.Report.Status, "reject public repo")
-			break
-		}
-		if time.Now().After(deadline) {
-			t.Fatal("report never completed")
-		}
-	}
+	awaitStatus(id, "failed")
 	testutil.AssertEqual(t, 0, len(tr.uploads), "no uploads to public repo")
 	testutil.AssertEqual(t, 0, len(issues), "no partial issue")
 }
