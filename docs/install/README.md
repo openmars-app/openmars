@@ -10,6 +10,7 @@ Two services, one origin:
 `ghcr.io/openmars-app/openmars/api` is the Go game server on port 3001. `ghcr.io/openmars-app/openmars/web` serves the React app on port 3000 and proxies `/api` and `/ws` to the API over its Docker network. Both images are exposed through the web service on one origin.
 
 The images are built from the repo root with `backend/Dockerfile` and `frontend/Dockerfile`.
+The production Compose definition is versioned at `deploy/docker-compose.yml`.
 
 ## Reverse proxy
 
