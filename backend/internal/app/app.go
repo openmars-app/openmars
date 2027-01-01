@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"time"
 
 	admin "openmars/internal/action/admin"
 	awardAction "openmars/internal/action/award"
@@ -51,6 +52,7 @@ import (
 
 // Config holds everything the server needs from its environment.
 type Config struct {
+	ActivityClock func() time.Time
 	// AssetsDir holds cards.json, maps.json and the other game data files.
 	AssetsDir string
 	// WebDir holds the built frontend. It is not served when the directory does not exist.
@@ -67,6 +69,9 @@ type Config struct {
 type App struct {
 	hub     *core.Hub
 	ds      *datastore.DataStore
+	games   *game.MemDBGameRepository
+	bots    bot.BotGameStopper
+	log     *slog.Logger
 	handler http.Handler
 	cancel  context.CancelFunc
 	hubDone chan struct{}
@@ -149,6 +154,10 @@ func New(cfg Config) (*App, error) {
 		return nil, fmt.Errorf("create datastore: %w", err)
 	}
 	gameRepo := game.NewMemDBGameRepository(ds, datastore.NewRuntimeManager())
+	gameRepo.Activity, err = game.NewActivityMonitor(cfg.ActivityClock, os.Getenv)
+	if err != nil {
+		return nil, fmt.Errorf("configure game activity: %w", err)
+	}
 	hub := core.NewHub()
 	ctx, cancel := context.WithCancel(context.Background())
 
@@ -169,6 +178,10 @@ func New(cfg Config) (*App, error) {
 	bugReportService := bugreport.NewService(log, cfg.Meta)
 
 	broadcaster := wsHandler.NewBroadcaster(gameRepo, stateRepo, hub, cardRegistry, colonyRegistry, pfRegistry, stdProjRegistry, awardRegistry, milestoneRegistry, dto.MapPreviews(mapRegistry))
+	gameRepo.OnDelete = func(id string) {
+		stateRepo.DeleteLog(id)
+		broadcaster.ForgetGame(id)
+	}
 
 	createGameAction := gameAction.NewCreateGameAction(gameRepo, cardRegistry, mapRegistry, log)
 	updateGameSettingsAction := gameAction.NewUpdateGameSettingsAction(gameRepo, cardRegistry, mapRegistry, log)
@@ -354,7 +367,7 @@ func New(cfg Config) (*App, error) {
 		query.NewGetGameAction(gameRepo, log),
 		query.NewGetGameLogsAction(stateRepo, log),
 		query.NewGetGameHistoryAction(ds, log),
-		query.NewListGamesAction(gameRepo, log),
+		query.NewListGamesAction(gameRepo, hub.Do),
 		query.NewListCardsAction(cardRegistry, log),
 		query.NewGetPlayerAction(gameRepo, log),
 		cardRegistry,
@@ -384,13 +397,22 @@ func New(cfg Config) (*App, error) {
 		log.Info("Frontend not served: no web directory", slog.String("dir", cfg.WebDir))
 	}
 
-	hubDone := make(chan struct{})
+	a := &App{
+		hub: hub, ds: ds, games: gameRepo, bots: botController, log: log,
+		handler: router, cancel: cancel, hubDone: make(chan struct{}),
+	}
+	maintenanceDone := make(chan struct{})
 	go func() {
-		defer close(hubDone)
+		defer close(maintenanceDone)
+		a.runMaintenance(ctx)
+	}()
+	go func() {
+		defer close(a.hubDone)
 		hub.Run(ctx)
+		<-maintenanceDone
 	}()
 
-	return &App{hub: hub, ds: ds, handler: router, cancel: cancel, hubDone: hubDone}, nil
+	return a, nil
 }
 
 // Handler serves the API, the WebSocket endpoint and the frontend.
@@ -414,4 +436,75 @@ func (a *App) Close() {
 	a.cancel()
 	<-a.hubDone
 	a.ds.WaitForPendingEnrichments()
+}
+
+// Sampling and expiry run even when nobody is browsing games.
+func (a *App) runMaintenance(ctx context.Context) {
+	ticker := time.NewTicker(5 * time.Minute)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			if err := a.MaintainGames(ctx); err != nil && ctx.Err() == nil {
+				a.log.Error("Game maintenance failed", slog.Any("error", err))
+			}
+		}
+	}
+}
+
+// MaintainGames checks eligibility and removes games in the same hub job, so
+// a move or a reconnect cannot race a decision made on an earlier snapshot.
+func (a *App) MaintainGames(ctx context.Context) error {
+	var counts [4]game.ActivityCounts
+	var removed []string
+	var listErr error
+	err := a.hub.Do(ctx, func() {
+		games, err := a.games.List(ctx, nil)
+		if err != nil {
+			listErr = err
+			return
+		}
+		counts = a.games.Activity.Sample(games)
+		for _, g := range games {
+			if !g.Expired() {
+				continue
+			}
+			id, status := g.ID(), g.Status()
+			if status == shared.GameStatusActive && len(a.hub.Manager().GameConnections(id)) > 0 {
+				continue
+			}
+			if err := a.games.Delete(ctx, id); err != nil {
+				a.log.Error("Failed to remove expired game", slog.String("game_id", id), slog.Any("error", err))
+				continue
+			}
+			removed = append(removed, id)
+			if status == shared.GameStatusCompleted {
+				a.hub.DisconnectGame(id, dto.WebSocketMessage{
+					Type: dto.MessageTypeGameEnded, GameID: id,
+					Payload: map[string]any{"reason": "The completed game has expired"},
+				})
+			}
+		}
+	})
+	if err != nil {
+		return err
+	}
+	if listErr != nil {
+		return listErr
+	}
+	// Bot shutdown waits for sessions which may themselves be waiting on the hub.
+	for _, id := range removed {
+		a.bots.StopAllBotsForGame(id)
+	}
+	if len(removed) > 0 {
+		a.log.Info("Removed expired games", slog.Int("count", len(removed)))
+	}
+	for _, count := range counts {
+		if count.Reached > 0 || count.Resumed > 0 {
+			a.log.Info("Game inactivity totals", slog.String("after", count.After.String()), slog.Int("reached", count.Reached), slog.Int("resumed", count.Resumed))
+		}
+	}
+	return nil
 }

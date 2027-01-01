@@ -38,6 +38,7 @@ export default defineConfig({
       testMatch: [
         /engine(?:-sessions|-refinements|-endgame|-pacing|-profiling|-feedback|-graphics|-lod)?\.spec\.ts/,
         /mobile-lobby\.spec\.ts/,
+        /browse-games\.spec\.ts/,
       ],
       use: {
         browserName: "chromium" as const,

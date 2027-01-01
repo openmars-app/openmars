@@ -2465,7 +2465,37 @@ export interface GetGameResponse {
  * ListGamesResponse represents the response for listing games
  */
 export interface ListGamesResponse {
-  games: GameDto[];
+  games: GameSummaryDto[];
+}
+export interface GameSummaryDto {
+  id: string;
+  status: GameStatus;
+  hostPlayerId: string;
+  players: GameSummaryPlayerDto[];
+  settings: GameSummarySettingsDto;
+  generation: number /* int */;
+  humanCount: number /* int */;
+  onlineCount: number /* int */;
+  botCount: number /* int */;
+  resumeLobby?: ResumeSummaryDto;
+  activity?: "live" | "recent" | "idle" | "stalled" | "inactive" | "dormant";
+  stallReason?: "offline" | "waiting";
+  lastActivityAt?: number /* int64 */; // Unix milliseconds
+}
+export interface GameSummaryPlayerDto {
+  id: string;
+  name: string;
+}
+export interface GameSummarySettingsDto {
+  mapId: string;
+  gameModeId: string;
+  gameModeParameters: { [key: string]: number /* int */ };
+  features: string[];
+  maxPlayers: number /* int */;
+}
+export interface ResumeSummaryDto {
+  ready: number /* int */;
+  required: number /* int */;
 }
 /**
  * GetPlayerResponse represents the response for getting a player

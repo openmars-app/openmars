@@ -756,7 +756,8 @@ func TestSaveBrowseMetadata(t *testing.T) {
 	testutil.AssertNoError(t, err, "validate")
 	restored, err := importSave(t, a, doc, "bob", "Lobby owner")
 	testutil.AssertNoError(t, err, "import")
-	handler := httpdelivery.NewGameHandler(nil, nil, nil, nil, query.NewListGamesAction(repo, testutil.TestLogger()), nil, testutil.GetCardDB(), nil, nil)
+	testutil.AssertNoError(t, a.ClaimSeat(t.Context(), restored.ID(), "bob", "bob", "Lobby owner"), "connect owner")
+	handler := httpdelivery.NewGameHandler(nil, nil, nil, nil, query.NewListGamesAction(repo, func(_ context.Context, run func()) error { run(); return nil }), nil, testutil.GetCardDB(), nil, nil)
 	out := httptest.NewRecorder()
 	handler.ListGames(out, httptest.NewRequest(http.MethodGet, "/games", nil))
 	testutil.AssertEqual(t, http.StatusOK, out.Code, "browse response")
@@ -771,9 +772,9 @@ func TestSaveBrowseMetadata(t *testing.T) {
 		}
 		testutil.AssertEqual(t, "bob", view.HostPlayerID, "owner identity")
 		ownerFound := false
-		for _, seat := range view.ResumeLobby.Seats {
+		for _, seat := range view.Players {
 			if seat.ID == view.HostPlayerID {
-				ownerFound = seat.Name == "Lobby owner" && seat.Claimed
+				ownerFound = seat.Name == "Lobby owner"
 			}
 		}
 		if !ownerFound {
@@ -783,7 +784,7 @@ func TestSaveBrowseMetadata(t *testing.T) {
 		if restored.Settings().GameModeID != view.Settings.GameModeID || !reflect.DeepEqual(restored.Settings().Features, view.Settings.Features) || !reflect.DeepEqual(restored.Settings().GameModeParameters, view.Settings.GameModeParameters) {
 			t.Fatal("missing game mode metadata")
 		}
-		if view.CurrentPlayer.ID != "" || len(view.OtherPlayers) > 0 || len(view.Board.Tiles) > 0 {
+		if view.ResumeLobby.Ready != 1 || view.ResumeLobby.Required != 2 || view.Activity != "" || view.LastActivityAt != 0 {
 			t.Fatal("resume listing exposes gameplay")
 		}
 		return

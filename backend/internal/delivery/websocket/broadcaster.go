@@ -81,6 +81,22 @@ func (b *Broadcaster) SetBotNotifier(notifier BotNotifier) {
 	b.botNotifier = notifier
 }
 
+// ForgetGame releases the log cursor when a game is deleted.
+func (b *Broadcaster) ForgetGame(gameID string) {
+	b.lastBroadcastedLock.Lock()
+	defer b.lastBroadcastedLock.Unlock()
+	delete(b.lastBroadcastedSeq, gameID)
+}
+
+// GameplayCommitted finishes a successful player move. Other state broadcasts
+// (connections, receipts, admin operations) leave both activity clocks alone.
+func (b *Broadcaster) GameplayCommitted(gameID string) {
+	if g, err := b.gameRepo.Get(context.Background(), gameID); err == nil {
+		g.RecordMove(true)
+	}
+	b.BroadcastGameState(gameID, nil)
+}
+
 // BroadcastGameState broadcasts game state to specified players (nil = all players)
 // Called explicitly by WebSocket handlers after action execution completes
 // Also broadcasts any new log entries since the last broadcast

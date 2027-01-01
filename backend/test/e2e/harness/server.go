@@ -42,11 +42,17 @@ type Server struct {
 }
 
 type options struct {
-	botRunner bot.Runner
+	activityClock func() time.Time
+	botRunner     bot.Runner
 }
 
 // Option changes how the server is built.
 type Option func(*options)
+
+// WithActivityClock controls activity and game expiry without changing transport timeouts.
+func WithActivityClock(now func() time.Time) Option {
+	return func(o *options) { o.activityClock = now }
+}
 
 // WithBotRunner replaces the model runner bots use.
 func WithBotRunner(r bot.Runner) Option {
@@ -63,12 +69,13 @@ func Start(t testing.TB, opts ...Option) *Server {
 	}
 
 	a, err := app.New(app.Config{
-		AssetsDir:    assetsDir(),
-		WebDir:       filepath.Join(t.TempDir(), "no-web"),
-		ChangelogDir: filepath.Join(t.TempDir(), "no-changelog"),
-		Meta:         dto.MetaResponse{Alias: "test", Name: "test", Version: "test"},
-		BotRunner:    o.botRunner,
-		Logger:       testutil.TestLogger(),
+		ActivityClock: o.activityClock,
+		AssetsDir:     assetsDir(),
+		WebDir:        filepath.Join(t.TempDir(), "no-web"),
+		ChangelogDir:  filepath.Join(t.TempDir(), "no-changelog"),
+		Meta:          dto.MetaResponse{Alias: "test", Name: "test", Version: "test"},
+		BotRunner:     o.botRunner,
+		Logger:        testutil.TestLogger(),
 	})
 	if err != nil {
 		t.Fatalf("build server: %v", err)
@@ -82,6 +89,16 @@ func Start(t testing.TB, opts ...Option) *Server {
 // MessageTypes lists every message type clients can send.
 func (s *Server) MessageTypes() []dto.MessageType {
 	return s.app.MessageTypes()
+}
+
+// MaintainGames runs one scheduled pass synchronously with the test clock.
+func (s *Server) MaintainGames(t testing.TB) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), Timeout())
+	defer cancel()
+	if err := s.app.MaintainGames(ctx); err != nil {
+		t.Fatalf("maintain games: %v", err)
+	}
 }
 
 // CloseAndWait closes a client and waits until the server has finished handling the

@@ -63,7 +63,7 @@ func (h *ConfirmAwardFundHandler) HandleMessage(ctx context.Context, connection 
 				connection.SendError(message.Type, err.Error())
 				return
 			}
-			h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+			h.broadcaster.GameplayCommitted(connection.GameID())
 			return
 		}
 	}
@@ -84,6 +84,6 @@ func (h *ConfirmAwardFundHandler) HandleMessage(ctx context.Context, connection 
 
 	log.Debug("Award fund confirmed")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 
 }

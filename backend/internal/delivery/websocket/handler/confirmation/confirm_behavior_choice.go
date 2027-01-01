@@ -64,7 +64,7 @@ func (h *ConfirmBehaviorChoiceHandler) HandleMessage(ctx context.Context, connec
 			connection.SendErrorPayload(dto.ErrorPayload{Message: err.Error(), RequestType: message.Type, ResolutionID: resolutionID})
 			return
 		}
-		h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+		h.broadcaster.GameplayCommitted(connection.GameID())
 		return
 	}
 
@@ -97,7 +97,7 @@ func (h *ConfirmBehaviorChoiceHandler) HandleMessage(ctx context.Context, connec
 
 	log.Debug("Behavior choice confirmed")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 	log.Debug("Broadcasted game state to all players")
 
 }

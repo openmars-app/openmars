@@ -90,6 +90,6 @@ func (h *BuildColonyHandler) HandleMessage(ctx context.Context, connection *core
 
 	log.Debug("Colony built", slog.String("colony_id", payload.ColonyID))
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 
 }

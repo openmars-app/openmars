@@ -9,6 +9,7 @@ import {
   FeedbackResponse,
   CreateGameResponse,
   GameDto,
+  GameSummaryDto,
   GetGameResponse,
   GetGameHistoryResponse,
   GameHistoryEntryDto,
@@ -209,26 +210,13 @@ export class ApiService {
     }
   }
 
-  async listGames(status?: string): Promise<GameDto[]> {
-    try {
-      const url = new URL(`${this.baseUrl}/games`, window.location.origin);
-      if (status) {
-        url.searchParams.set("status", status);
-      }
-
-      const response = await fetch(url.toString());
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
-      }
-
-      const data: ListGamesResponse = await response.json();
-      return data.games || [];
-    } catch (error) {
-      console.error("Failed to list games:", error);
-      throw error;
+  async listGames(signal?: AbortSignal): Promise<GameSummaryDto[]> {
+    const response = await fetch(`${this.baseUrl}/games`, { signal, cache: "no-store" });
+    if (!response.ok) {
+      throw new Error("Failed to list games");
     }
+    const data: ListGamesResponse = await response.json();
+    return data.games;
   }
 
   async listCards(

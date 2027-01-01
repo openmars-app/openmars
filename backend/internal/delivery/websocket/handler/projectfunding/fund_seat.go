@@ -13,7 +13,7 @@ import (
 
 // Broadcaster is the interface for broadcasting game state
 type Broadcaster interface {
-	BroadcastGameState(gameID string, playerIDs []string)
+	GameplayCommitted(gameID string)
 }
 
 // FundSeatPayload represents the expected payload for buying a project seat
@@ -90,6 +90,6 @@ func (h *FundSeatHandler) HandleMessage(ctx context.Context, connection *core.Co
 
 	log.Debug("Project seat purchased", slog.String("project_id", payload.ProjectID))
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 
 }

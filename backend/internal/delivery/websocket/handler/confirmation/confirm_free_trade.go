@@ -60,7 +60,7 @@ func (h *ConfirmFreeTradeHandler) HandleMessage(ctx context.Context, connection 
 			connection.SendError(message.Type, err.Error())
 			return
 		}
-		h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+		h.broadcaster.GameplayCommitted(connection.GameID())
 		return
 	}
 	colonyID := payload.ColonyID
@@ -82,6 +82,6 @@ func (h *ConfirmFreeTradeHandler) HandleMessage(ctx context.Context, connection 
 
 	log.Debug("Free trade confirmed")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 
 }

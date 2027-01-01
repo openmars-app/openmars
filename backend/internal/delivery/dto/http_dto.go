@@ -62,7 +62,41 @@ type GetGameResponse struct {
 
 // ListGamesResponse represents the response for listing games
 type ListGamesResponse struct {
-	Games []GameDto `json:"games"`
+	Games []GameSummaryDto `json:"games"`
+}
+
+type GameSummaryDto struct {
+	ID             string                 `json:"id"`
+	Status         GameStatus             `json:"status"`
+	HostPlayerID   string                 `json:"hostPlayerId"`
+	Players        []GameSummaryPlayerDto `json:"players"`
+	Settings       GameSummarySettingsDto `json:"settings"`
+	Generation     int                    `json:"generation"`
+	HumanCount     int                    `json:"humanCount"`
+	OnlineCount    int                    `json:"onlineCount"`
+	BotCount       int                    `json:"botCount"`
+	ResumeLobby    *ResumeSummaryDto      `json:"resumeLobby,omitempty"`
+	Activity       string                 `json:"activity,omitempty" tstype:"'live' | 'recent' | 'idle' | 'stalled' | 'inactive' | 'dormant'"`
+	StallReason    string                 `json:"stallReason,omitempty" tstype:"'offline' | 'waiting'"`
+	LastActivityAt int64                  `json:"lastActivityAt,omitempty"` // Unix milliseconds
+}
+
+type GameSummaryPlayerDto struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+type GameSummarySettingsDto struct {
+	MapID              string         `json:"mapId"`
+	GameModeID         string         `json:"gameModeId"`
+	GameModeParameters map[string]int `json:"gameModeParameters"`
+	Features           []string       `json:"features"`
+	MaxPlayers         int            `json:"maxPlayers"`
+}
+
+type ResumeSummaryDto struct {
+	Ready    int `json:"ready"`
+	Required int `json:"required"`
 }
 
 // GetPlayerResponse represents the response for getting a player

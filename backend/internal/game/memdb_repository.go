@@ -12,10 +12,12 @@ import (
 // MemDBGameRepository implements GameRepository using go-memdb for storage
 // and a local cache for returning the same *Game pointers with runtime state.
 type MemDBGameRepository struct {
-	ds    *datastore.DataStore
-	rm    *datastore.RuntimeManager
-	mu    sync.RWMutex
-	cache map[string]*Game
+	Activity *ActivityMonitor
+	OnDelete func(gameID string)
+	ds       *datastore.DataStore
+	rm       *datastore.RuntimeManager
+	mu       sync.RWMutex
+	cache    map[string]*Game
 }
 
 func NewMemDBGameRepository(ds *datastore.DataStore, rm *datastore.RuntimeManager) *MemDBGameRepository {
@@ -55,6 +57,7 @@ func (r *MemDBGameRepository) Create(ctx context.Context, g *Game) error {
 		return fmt.Errorf("game cannot be nil")
 	}
 
+	g.activity.monitor = r.Activity
 	r.rm.Register(g.ID(), g.EventBus())
 
 	r.mu.Lock()
@@ -69,19 +72,18 @@ func (r *MemDBGameRepository) Delete(ctx context.Context, gameID string) error {
 		return err
 	}
 
-	txn := r.ds.BeginTxn()
-	defer txn.Abort()
-
-	if err := txn.DeleteGame(gameID); err != nil {
+	if err := r.ds.DeleteGame(gameID); err != nil {
 		return err
 	}
-	txn.Commit()
 
 	r.rm.Delete(gameID)
 
 	r.mu.Lock()
 	delete(r.cache, gameID)
 	r.mu.Unlock()
+	if r.OnDelete != nil {
+		r.OnDelete(gameID)
+	}
 
 	return nil
 }

@@ -14,7 +14,7 @@ import (
 
 // Broadcaster defines the interface for broadcasting game state
 type Broadcaster interface {
-	BroadcastGameState(gameID string, playerIDs []string)
+	GameplayCommitted(gameID string)
 }
 
 // TradeHandler handles colony trade requests
@@ -99,6 +99,6 @@ func (h *TradeHandler) HandleMessage(ctx context.Context, connection *core.Conne
 
 	log.Debug("Colony traded", slog.String("colony_id", payload.ColonyID))
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 
 }

@@ -472,7 +472,7 @@ func (r *InMemoryGameStateRepository) RestoreLog(gameID string, entries []StateD
 	r.snapshots[gameID] = baseline
 }
 
-// DeleteLog discards log state when an import is rolled back.
+// DeleteLog discards log state when a game is removed.
 func (r *InMemoryGameStateRepository) DeleteLog(gameID string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()

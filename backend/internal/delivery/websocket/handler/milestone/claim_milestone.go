@@ -14,7 +14,7 @@ import (
 
 // Broadcaster defines the interface for broadcasting game state
 type Broadcaster interface {
-	BroadcastGameState(gameID string, playerIDs []string)
+	GameplayCommitted(gameID string)
 }
 
 // ClaimMilestoneHandler handles claim milestone requests
@@ -96,7 +96,7 @@ func (h *ClaimMilestoneHandler) HandleMessage(ctx context.Context, connection *c
 	log.Debug("Milestone claimed",
 		slog.String("milestone_type", payload.MilestoneType))
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 	log.Debug("Broadcasted game state to all players")
 
 }

@@ -76,7 +76,7 @@ func (h *ConfirmCardDiscardHandler) HandleMessage(ctx context.Context, connectio
 
 	log.Debug("Card discard confirmed")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 	log.Debug("Broadcasted game state to all players")
 
 }

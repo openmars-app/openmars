@@ -20,7 +20,7 @@ type ConvertHeatHandler struct {
 
 // Broadcaster interface for explicit broadcasting
 type Broadcaster interface {
-	BroadcastGameState(gameID string, playerIDs []string)
+	GameplayCommitted(gameID string)
 }
 
 // NewConvertHeatHandler creates a new convert heat handler
@@ -65,7 +65,7 @@ func (h *ConvertHeatHandler) HandleMessage(ctx context.Context, connection *core
 
 	log.Debug("Heat conversion completed")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 	log.Debug("Broadcasted game state to all players")
 
 }

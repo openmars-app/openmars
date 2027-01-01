@@ -3,7 +3,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { apiService } from "../../services/apiService";
 import { GameDto } from "../../types/generated/api-types.ts";
 import GameButton from "../ui/buttons/GameButton.tsx";
-import { PlayerChip } from "../ui/display/BotChips.tsx";
+import { BrowseGameList } from "./BrowseGameList.tsx";
+import { useBrowseGames } from "@/hooks/useBrowseGames.ts";
 import BackButton from "../ui/buttons/BackButton.tsx";
 import { MainMenuDrawerButton } from "../ui/buttons/MainMenuHamburger.tsx";
 import { useLayoutMode } from "@/hooks/useLayoutMode.ts";
@@ -14,9 +15,6 @@ import SpectatePopover from "../ui/popover/SpectatePopover.tsx";
 import JoinGamePopover from "../ui/popover/JoinGamePopover.tsx";
 import { useNotifications } from "../../contexts/NotificationContext.tsx";
 
-const displayName = (id: string) =>
-  id.replace(/[-_]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
-
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const JoinGamePage: React.FC = () => {
@@ -24,48 +22,24 @@ const JoinGamePage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { showNotification } = useNotifications();
-  const [availableGames, setAvailableGames] = useState<GameDto[]>([]);
+  const { games, failed, refreshing, refresh } = useBrowseGames();
   const [mapNames, setMapNames] = useState<Record<string, string>>({});
-  const [isLoadingGames, setIsLoadingGames] = useState(false);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [modeNames, setModeNames] = useState<Record<string, string>>({});
   const [initialCode, setInitialCode] = useState<string | undefined>(undefined);
   const [isFadedIn, setIsFadedIn] = useState(false);
 
   const [showEnterCodePopover, setShowEnterCodePopover] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [loadError, setLoadError] = useState("");
   const [spectateGameId, setSpectateGameId] = useState<string | null>(null);
   const [joinGame, setJoinGame] = useState<GameDto | null>(null);
   const enterCodeButtonRef = useRef<HTMLButtonElement>(null);
-  const spectateButtonRefs = useRef<Map<string, HTMLButtonElement | null>>(new Map());
-  const joinButtonRefs = useRef<Map<string, HTMLButtonElement | null>>(new Map());
+  const spectateAnchor = useRef<HTMLButtonElement | null>(null);
+  const joinAnchor = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     setTimeout(() => {
       setIsFadedIn(true);
     }, 10);
-  }, []);
-
-  const fetchGames = async () => {
-    setIsLoadingGames(true);
-    setLoadError("");
-    try {
-      const games = await apiService.listGames();
-      const lobbyGames = games.filter((g) => g.resumeLobby || g.status === "lobby");
-      const activeGames = games.filter((g) => !g.resumeLobby && g.status === "active");
-      setAvailableGames([...lobbyGames, ...activeGames]);
-
-      setIsInitialLoad(false);
-    } catch {
-      setLoadError("Could not load games. Try refreshing.");
-    } finally {
-      setIsInitialLoad(false);
-      setIsLoadingGames(false);
-    }
-  };
-
-  useEffect(() => {
-    void fetchGames();
   }, []);
 
   useEffect(() => {
@@ -74,6 +48,7 @@ const JoinGamePage: React.FC = () => {
       .getGameOptions(controller.signal)
       .then((options) => {
         if (!controller.signal.aborted) {
+          setModeNames(Object.fromEntries(options.gameModes.map((mode) => [mode.id, mode.name])));
           setMapNames(Object.fromEntries(options.availableMaps.map((map) => [map.id, map.name])));
         }
       })
@@ -102,40 +77,34 @@ const JoinGamePage: React.FC = () => {
       navigate(`/resume/${game.id}`);
       return;
     }
+    joinAnchor.current = enterCodeButtonRef.current;
     setJoinGame(game);
   };
 
-  const handleJoinGame = async (game: GameDto) => {
-    const existingGame = await apiService.getGame(game.id);
-    if (!existingGame) {
-      showNotification({ message: "Game no longer exists", type: "info" });
-      void fetchGames();
-      return;
+  const handleJoinGame = async (id: string, anchor: HTMLButtonElement) => {
+    try {
+      const existingGame = await apiService.getGame(id);
+      if (!existingGame || existingGame.status === "completed") {
+        showNotification({ message: "Game is no longer available", type: "info" });
+        void refresh();
+        return;
+      }
+      if (existingGame.resumeLobby) {
+        navigate(`/resume/${existingGame.id}`);
+        return;
+      }
+      if (existingGame.status === "active") {
+        navigate(`/game/${existingGame.id}`);
+        return;
+      }
+      joinAnchor.current = anchor;
+      setJoinGame(existingGame);
+    } catch {
+      showNotification({ message: "Could not load the game. Try again.", type: "error" });
     }
-    if (existingGame.resumeLobby) {
-      navigate(`/resume/${existingGame.id}`);
-      return;
-    }
-    if (existingGame.status === "active") {
-      navigate(`/game/${existingGame.id}`);
-      return;
-    }
-    setJoinGame(existingGame);
   };
 
-  const filteredGames = availableGames.filter((game) => {
-    const names = [
-      game.currentPlayer?.name,
-      ...(game.otherPlayers ?? []).map((player) => player.name),
-      ...(game.resumeLobby?.seats ?? []).map((seat) => seat.name),
-    ];
-    if (!searchQuery.trim()) {
-      return true;
-    }
-    return names.some((name) => name?.toLowerCase().includes(searchQuery.trim().toLowerCase()));
-  });
-
-  const searchField = (availableGames.length > 0 || searchQuery) && (
+  const searchField = (
     <div className="relative flex-1 min-w-[180px] max-[640px]:basis-full">
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -155,10 +124,11 @@ const JoinGamePage: React.FC = () => {
         type="text"
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        placeholder="Search games..."
+        aria-label="Search games"
+        placeholder="Search by player name"
         spellCheck={false}
         autoComplete="off"
-        className="w-full bg-space-black-darker/80 border border-white/20 rounded-none py-2 pl-10 pr-3 text-white text-sm outline-none placeholder:text-white/40 focus:border-white/40 transition-colors backdrop-blur-space"
+        className="w-full bg-space-black-darker/80 border border-white/20 rounded-none py-2 pl-10 pr-3 text-white text-sm compact:text-base compact:min-h-11 outline-none placeholder:text-white/40 focus:border-white/40 transition-colors backdrop-blur-space"
       />
     </div>
   );
@@ -179,93 +149,36 @@ const JoinGamePage: React.FC = () => {
     </svg>
   );
 
-  const gameList = loadError ? (
-    <p role="alert" className="text-red-300 py-8">
-      {loadError}
+  const warning = failed && (
+    <p
+      role="status"
+      className="text-sm text-amber-200/90 pb-3 compact:pb-2 compact:px-3 compact:text-xs"
+    >
+      {games
+        ? "Refresh failed. Showing the last available games."
+        : "Could not load games. Try refreshing."}
     </p>
-  ) : isInitialLoad && isLoadingGames ? (
-    <div className="text-white/50 text-sm text-center py-8">Loading games...</div>
-  ) : availableGames.length === 0 && !isLoadingGames ? (
-    <div className="text-white/50 text-sm text-center py-8">No public games yet.</div>
-  ) : (
-    <div className="flex flex-col gap-3">
-      {filteredGames.length === 0 && <p className="text-white/60 py-8">No matching games.</p>}
-      {filteredGames.map((game) => {
-        const playerCount = (game.currentPlayer?.id ? 1 : 0) + (game.otherPlayers?.length || 0);
-        const maxPlayers = game.settings?.maxPlayers || 10;
-        const resumeSeats = game.resumeLobby?.seats;
-        const players = [game.currentPlayer, ...(game.otherPlayers ?? [])];
-        const hostName =
-          resumeSeats?.find((seat) => seat.id === game.hostPlayerId)?.name ??
-          players.find((player) => player?.id === game.hostPlayerId)?.name ??
-          "Unknown";
-        const required = resumeSeats?.filter((seat) => !seat.exited) ?? [];
-        const ready = required.filter((seat) =>
-          seat.playerType === "bot" ? seat.botStatus === "ready" : seat.claimed && seat.connected,
-        );
-        const playerSummary = resumeSeats
-          ? `${ready.length}/${required.length} ready`
-          : `${playerCount}/${maxPlayers} Players`;
-        const isActive = game.status === "active";
-        return (
-          <div
-            key={game.id}
-            className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 py-5 compact:flex-nowrap compact:gap-3 compact:py-3"
-          >
-            <div className="flex flex-col gap-1 min-w-0 text-left compact:flex-1">
-              <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <span className="text-white text-sm font-medium truncate">{hostName}</span>
-                {resumeSeats && (
-                  <PlayerChip className="!text-[11px] bg-[rgba(60,100,150,0.8)] text-white border border-[rgba(80,130,180,0.7)]">
-                    Resume game
-                  </PlayerChip>
-                )}
-              </div>
-              <span className="text-white/50 text-xs">
-                {playerSummary}
-                {isActive && game.generation != null && (
-                  <span className="ml-2 text-white/35">Gen {game.generation}</span>
-                )}
-              </span>
-              <span className="text-white/50 text-xs">
-                {mapNames[game.settings.mapId] ?? displayName(game.settings.mapId)} ·{" "}
-                {game.settings.availableGameModes.find(
-                  (mode) => mode.id === game.settings.gameModeId,
-                )?.name ?? displayName(game.settings.gameModeId)}
-                {game.settings.features.length > 0 &&
-                  ` · ${game.settings.features.map(displayName).join(", ")}`}
-              </span>
-            </div>
-            <div className="flex gap-2 shrink-0">
-              {!resumeSeats && (
-                <GameButton
-                  ref={(el) => {
-                    spectateButtonRefs.current.set(game.id, el);
-                  }}
-                  emphasis="secondary"
-                  size="sm"
-                  onClick={() => setSpectateGameId(game.id)}
-                >
-                  Spectate
-                </GameButton>
-              )}
-              {(resumeSeats || !isActive) && (
-                <GameButton
-                  ref={(el) => {
-                    joinButtonRefs.current.set(game.id, el);
-                  }}
-                  size="sm"
-                  disabled={!resumeSeats && playerCount >= maxPlayers}
-                  onClick={() => void handleJoinGame(game)}
-                >
-                  Join
-                </GameButton>
-              )}
-            </div>
-          </div>
-        );
-      })}
-    </div>
+  );
+
+  const gameList = (
+    <>
+      {!games && !failed && (
+        <div className="text-white/50 text-sm text-center py-8">Loading games...</div>
+      )}
+      {games && (
+        <BrowseGameList
+          games={games}
+          search={searchQuery}
+          mapNames={mapNames}
+          modeNames={modeNames}
+          onJoin={(id, anchor) => void handleJoinGame(id, anchor)}
+          onSpectate={(id, anchor) => {
+            spectateAnchor.current = anchor;
+            setSpectateGameId(id);
+          }}
+        />
+      )}
+    </>
   );
 
   const desktopView = (
@@ -303,16 +216,19 @@ const JoinGamePage: React.FC = () => {
                 emphasis="secondary"
                 size="sm"
                 aria-label="Refresh games"
-                onClick={() => void fetchGames()}
-                disabled={isLoadingGames}
-                className={`shrink-0 p-2 transition-opacity duration-300 max-[640px]:min-h-11 max-[640px]:min-w-11 compact:min-h-11 compact:min-w-11${isLoadingGames ? " opacity-40" : ""}`}
+                onClick={() => void refresh()}
+                disabled={refreshing}
+                className={`shrink-0 p-2 transition-opacity duration-300 max-[640px]:min-h-11 max-[640px]:min-w-11 compact:min-h-11 compact:min-w-11${refreshing ? " opacity-40" : ""}`}
               >
                 {refreshIcon}
               </GameButton>
             </div>
 
-            <div className="min-h-[240px] max-h-[55dvh] overflow-y-auto max-[640px]:max-h-none max-[640px]:overflow-visible [@media(max-height:500px)]:max-h-none [@media(max-height:500px)]:overflow-visible">
-              {gameList}
+            <div className="flex flex-col h-[clamp(240px,100dvh-24rem,38rem)] max-[640px]:h-auto [@media(max-height:500px)]:h-auto">
+              {warning}
+              <div className="min-h-0 flex-auto overflow-y-auto max-[640px]:overflow-visible [@media(max-height:500px)]:overflow-visible">
+                {gameList}
+              </div>
             </div>
           </div>
         </div>
@@ -341,9 +257,9 @@ const JoinGamePage: React.FC = () => {
           emphasis="secondary"
           size="sm"
           aria-label="Refresh games"
-          onClick={() => void fetchGames()}
-          disabled={isLoadingGames}
-          className={`shrink-0 !p-0 min-h-11 min-w-11 justify-center transition-opacity duration-300${isLoadingGames ? " opacity-40" : ""}`}
+          onClick={() => void refresh()}
+          disabled={refreshing}
+          className={`shrink-0 !p-0 min-h-11 min-w-11 justify-center transition-opacity duration-300${refreshing ? " opacity-40" : ""}`}
         >
           {refreshIcon}
         </GameButton>
@@ -367,17 +283,9 @@ const JoinGamePage: React.FC = () => {
           <span className="hidden portrait:inline">Create</span>
         </GameButton>
       </header>
-      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 pb-3">
-        {searchField && (
-          <div
-            className="sticky top-0 pt-3 pb-2 bg-[rgba(3,3,4,0.98)]"
-            style={{ zIndex: getZIndex("LOCAL", 30) }}
-          >
-            {searchField}
-          </div>
-        )}
-        {gameList}
-      </div>
+      <div className="shrink-0 px-3 pt-3 pb-2">{searchField}</div>
+      {warning}
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 pb-3">{gameList}</div>
     </div>
   );
 
@@ -392,9 +300,7 @@ const JoinGamePage: React.FC = () => {
           isVisible={!!joinGame}
           onClose={() => setJoinGame(null)}
           game={joinGame}
-          anchorRef={{
-            current: joinButtonRefs.current.get(joinGame.id) ?? enterCodeButtonRef.current,
-          }}
+          anchorRef={joinAnchor}
         />
       )}
 
@@ -411,7 +317,7 @@ const JoinGamePage: React.FC = () => {
           isVisible={!!spectateGameId}
           onClose={() => setSpectateGameId(null)}
           gameId={spectateGameId}
-          anchorRef={{ current: spectateButtonRefs.current.get(spectateGameId) ?? null }}
+          anchorRef={spectateAnchor}
         />
       )}
     </div>
