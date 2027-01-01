@@ -1,10 +1,10 @@
 name: Release
 
-# Pushing a vMAJOR.MINOR.PATCH tag (`just release`) builds every image and opens
-# a draft GitHub release whose notes are built from changelog/<tag>/: the player
+# Pushing a vMAJOR.MINOR.PATCH tag (`just release`) builds every image, then
+# publishes a GitHub release whose notes are built from changelog/<tag>/: the player
 # notes (CHANGELOG-USER.md), then the developer notes (CHANGELOG.md) under
 # "Developer details". Nothing is built or released for a tag without both
-# files. Deploys stay manual.
+# files. AUTO_DEPLOY_NODE=true then redeploys the game node.
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
@@ -32,33 +32,6 @@ jobs:
       - name: Check changelog/${{ github.ref_name }}
         working-directory: ./backend
         run: go run ./cmd/changelog check ../changelog "$GITHUB_REF_NAME"
-
-  draft-release:
-    name: Create draft release
-    needs: changelog
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-
-      - name: Set up Go
-        uses: actions/setup-go@v7.0.0
-        with:
-          go-version: ${{ env.GO_VERSION }}
-          cache-dependency-path: backend/go.sum
-
-      - name: Build release notes
-        working-directory: ./backend
-        run: go run ./cmd/changelog release-notes ../changelog "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/release-notes.md"
-
-      - name: Create draft release
-        uses: softprops/action-gh-release@v2
-        with:
-          draft: true
-          name: ${{ github.ref_name }}
-          body_path: ${{ runner.temp }}/release-notes.md
 
   build-and-push:
     name: Build & Push ${{ matrix.name }} image
@@ -107,6 +80,7 @@ jobs:
           tags: |
             type=ref,event=tag
             type=raw,value=latest
+            type=sha,format=long
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4.4.0
@@ -147,3 +121,54 @@ jobs:
           # ref-scoped, so one release tag cannot restore another tag's cache.
           cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ github.repository }}${{ matrix.suffix }}:buildcache
           cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ github.repository }}${{ matrix.suffix }}:buildcache,mode=max
+
+  publish-release:
+    name: Publish release
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@v7.0.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: backend/go.sum
+
+      - name: Build release notes
+        working-directory: ./backend
+        run: go run ./cmd/changelog release-notes ../changelog "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/release-notes.md"
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: false
+          name: ${{ github.ref_name }}
+          body_path: ${{ runner.temp }}/release-notes.md
+
+  notify-dokploy:
+    name: Notify Dokploy
+    if: vars.AUTO_DEPLOY_NODE == 'true'
+    needs: publish-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call webhook
+        env:
+          DOKPLOY_WEBHOOK_URL: ${{ secrets.DOKPLOY_OPENMARS_WEBHOOK_URL }}
+          DOKPLOY_SOURCE_BRANCH: ${{ vars.DOKPLOY_SOURCE_BRANCH }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          : "${DOKPLOY_WEBHOOK_URL:?}" "${DOKPLOY_SOURCE_BRANCH:?}"
+          payload=$(jq -n --arg branch "$DOKPLOY_SOURCE_BRANCH" --arg version "$VERSION" --arg sha "$GITHUB_SHA" \
+            '{ref: "refs/heads/\($branch)", head_commit: {id: $sha, message: $version}, commits: []}')
+          status=$(curl --silent --show-error --retry 3 \
+            --output "$RUNNER_TEMP/dokploy.json" --write-out '%{http_code}' \
+            --header "Content-Type: application/json" \
+            --header "X-GitHub-Event: push" \
+            --data "$payload" \
+            "$DOKPLOY_WEBHOOK_URL")
+          cat "$RUNNER_TEMP/dokploy.json"
+          test "$status" = 200

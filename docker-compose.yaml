@@ -1,0 +1,42 @@
+services:
+  app:
+    image: ${OPENMARS_IMAGE:?}
+    pull_policy: always
+    restart: unless-stopped
+    ports:
+      - "${OPENMARS_PORT:?}:3000"
+    environment:
+      - OPENMARS_LOG_LEVEL
+      - OPENMARS_SERVER_ALIAS
+      - OPENMARS_SERVER_NAME
+      - OPENMARS_ADDR=:3000
+      - GITHUB_APP_ID
+      - GITHUB_INSTALLATION_ID
+      - GITHUB_PRIVATE_KEY_PATH
+      - GITHUB_REPO_OWNER
+      - GITHUB_REPO_NAME
+      - CLAUDE_CODE_OAUTH_TOKEN
+    volumes:
+      - ${GITHUB_PRIVATE_KEY_PATH:?}:${GITHUB_PRIVATE_KEY_PATH:?}:ro
+    networks:
+      openmars-network:
+        aliases:
+          - frontend
+
+  cloudflared:
+    profiles:
+      - cloudflare
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel run
+    environment:
+      - TUNNEL_TOKEN
+    depends_on:
+      - app
+    networks:
+      - openmars-network
+
+networks:
+  openmars-network:
+    driver: bridge
+    name: openmars-network

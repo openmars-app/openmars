@@ -6,7 +6,7 @@ One container, a reverse proxy in front. That's it.
 
 `ghcr.io/openmars-app/openmars` is one Go server on port 3001. It runs the game logic and the bug report API, holds the WebSocket connections, and serves the React app. Everything is on one origin, so there's nothing to point the frontend at.
 
-The image is built from the repo root with the root `Dockerfile`.
+The image is built from the repo root with the root `Dockerfile`. The root `docker-compose.yaml` runs the published image, both locally and on a server; see [Docker](docker/README.md).
 
 ## Reverse proxy
 
