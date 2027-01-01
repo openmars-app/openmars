@@ -198,3 +198,19 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=registry,ref=ghcr.io/${{ github.repository }}-proxy:buildcache
           cache-to: type=registry,ref=ghcr.io/${{ github.repository }}-proxy:buildcache,mode=max
+
+  deploy-node:
+    name: Redeploy game node
+    if: vars.AUTO_DEPLOY_NODE == 'true'
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Dokploy redeploy
+        env:
+          DOKPLOY_WEBHOOK_URL: ${{ secrets.DOKPLOY_OPENMARS_WEBHOOK_URL }}
+        run: |
+          test -n "$DOKPLOY_WEBHOOK_URL"
+          curl --fail-with-body --retry 3 \
+            --header "Content-Type: application/json" \
+            --data '{"source":"github-release"}' \
+            "$DOKPLOY_WEBHOOK_URL"
