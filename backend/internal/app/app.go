@@ -166,7 +166,7 @@ func New(cfg Config) (*App, error) {
 	})
 
 	stateRepo := game.NewInMemoryGameStateRepository()
-	bugReportService := bugreport.NewService(log)
+	bugReportService := bugreport.NewService(log, cfg.Meta)
 
 	broadcaster := wsHandler.NewBroadcaster(gameRepo, stateRepo, hub, cardRegistry, colonyRegistry, pfRegistry, stdProjRegistry, awardRegistry, milestoneRegistry, dto.MapPreviews(mapRegistry))
 

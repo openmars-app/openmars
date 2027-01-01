@@ -2506,14 +2506,13 @@ export interface ListMilestonesAwardsResponse {
   awards: MilestoneAwardItemDto[];
 }
 /**
- * FeedbackRequest represents the request body for submitting feedback
+ * FeedbackRequest is the JSON report field in a multipart feedback submission.
  */
 export interface FeedbackRequest {
   title: string;
   description: string;
   tags: string[];
   author?: string;
-  gameState?: any /* json.RawMessage */;
 }
 /**
  * FeedbackDto represents a feedback submission's current state

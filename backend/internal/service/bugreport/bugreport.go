@@ -2,7 +2,8 @@ package bugreport
 
 import (
 	"context"
-	"encoding/json"
+	"fmt"
+	"html"
 	"log/slog"
 	"net/http"
 	"os"
@@ -10,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"openmars/internal/delivery/dto"
 
 	"github.com/bradleyfalzon/ghinstallation/v2"
 	"github.com/google/go-github/v92/github"
@@ -42,18 +45,22 @@ type Capabilities struct {
 type Service struct {
 	logger       *slog.Logger
 	config       Config
+	meta         dto.MetaResponse
 	ghClient     *github.Client
 	capabilities Capabilities
 
+	uploads chan struct{}
 	mu      sync.Mutex
 	reports map[string]*Report
 }
 
 // NewService creates and initializes a bug report service.
-func NewService(logger *slog.Logger) *Service {
+func NewService(logger *slog.Logger, meta dto.MetaResponse) *Service {
 	s := &Service{
 		logger:  logger,
+		meta:    meta,
 		reports: make(map[string]*Report),
+		uploads: make(chan struct{}, 2),
 	}
 	s.initialize()
 	return s
@@ -149,49 +156,68 @@ func (s *Service) failReport(id, message string) {
 	}
 }
 
-// SubmitBugReport starts async processing of a bug report and returns the report ID.
-func (s *Service) SubmitBugReport(title string, description string, tags []string, author string, gameState json.RawMessage) string {
-	id := uuid.New().String()
-
-	s.mu.Lock()
-	s.reports[id] = &Report{
-		ID:            id,
-		Status:        "processing",
-		StatusMessage: "Submitting feedback...",
+// Reserve before reading multipart data to bound the number of images in memory.
+func (s *Service) TryReserve() bool {
+	select {
+	case s.uploads <- struct{}{}:
+		return true
+	default:
+		return false
 	}
+}
+
+func (s *Service) Release() { <-s.uploads }
+
+// SubmitBugReport takes ownership of the reservation until the upload finishes.
+func (s *Service) SubmitBugReport(sub Submission) string {
+	id := uuid.NewString()
+	s.mu.Lock()
+	s.reports[id] = &Report{ID: id, Status: "processing", StatusMessage: "Submitting feedback..."}
 	s.mu.Unlock()
-
-	go s.processBugReport(id, title, description, tags, author, gameState)
-
+	go s.processBugReport(id, sub)
 	return id
 }
 
-func (s *Service) processBugReport(id string, title string, description string, tags []string, author string, gameState json.RawMessage) {
+func (s *Service) processBugReport(id string, sub Submission) {
+	defer s.Release()
+	defer time.AfterFunc(15*time.Minute, func() {
+		s.mu.Lock()
+		delete(s.reports, id)
+		s.mu.Unlock()
+	})
+	files := sub.files(id)
+	var base string
+	if len(files) > 0 {
+		s.updateReport(id, "processing", "Saving private attachments...")
+		ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+		var err error
+		base, err = s.upload(ctx, id, files)
+		cancel()
+		if err != nil {
+			s.failReport(id, "Could not save private attachments. Your report was not posted. Please try again.")
+			s.logger.Error("Failed to upload issue attachments", slog.String("report_id", id), slog.Any("error", err))
+			return
+		}
+	}
 	s.updateReport(id, "processing", "Creating GitHub issue...")
-
-	body := buildIssueBody(description, author, gameState)
-	labels := buildLabels(tags)
-
+	body := buildIssueBody(s.meta, sub, files, base)
+	labels := buildLabels(sub.Tags)
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-
 	issue, _, err := s.ghClient.Issues.Create(ctx, s.config.GitHubRepoOwner, s.config.GitHubRepoName, github.CreateIssueRequest{
-		Title:  title,
-		Body:   github.Ptr(body),
-		Labels: labels,
+		Title: sub.Title, Body: github.Ptr(body), Labels: labels,
 	})
 	if err != nil {
 		s.failReport(id, "Failed to create GitHub issue")
-		s.logger.Error("Failed to create GitHub issue", slog.Any("error", err))
+		s.logger.Error("Failed to create GitHub issue", slog.String("report_id", id), slog.Any("error", err))
 		return
 	}
-
 	s.completeReport(id, issue.GetHTMLURL())
-	s.logger.Debug("Feedback submitted", slog.String("issue_url", issue.GetHTMLURL()))
+	s.logger.Info("Feedback submitted", slog.String("report_id", id), slog.String("issue_url", issue.GetHTMLURL()), slog.Int("attachments", len(files)))
 }
 
 func buildLabels(tags []string) []string {
-	labels := []string{"in-game"}
+	labels := []string{"player-report"}
 	for _, tag := range tags {
 		switch tag {
 		case "bug":
@@ -233,211 +259,64 @@ func loadConfig() Config {
 	return cfg
 }
 
-func buildIssueBody(description, author string, gameState json.RawMessage) string {
-	var b strings.Builder
-
-	b.WriteString("## Description\n\n")
-	b.WriteString(description)
-	b.WriteString("\n\n")
-
-	b.WriteString("## Submitted by\n\n")
-	if author != "" {
-		b.WriteString(author)
-	} else {
-		b.WriteString("_Unknown_")
-	}
-	b.WriteString("\n\n")
-
-	b.WriteString("## Game Context\n\n")
-	b.WriteString(buildGameMeta(gameState))
-	b.WriteString("\n")
-
-	return b.String()
+// Use only a summary for the public issue. The game ID and player data stay private.
+type gameDetails struct {
+	ID               string `json:"id"`
+	IsSpectator      bool   `json:"isSpectator"`
+	Status           string `json:"status"`
+	CurrentPhase     string `json:"currentPhase"`
+	Generation       int    `json:"generation"`
+	GlobalParameters struct {
+		Temperature int `json:"temperature"`
+		Oxygen      int `json:"oxygen"`
+		Oceans      int `json:"oceans"`
+		MaxOceans   int `json:"maxOceans"`
+		Venus       int `json:"venus"`
+	} `json:"globalParameters"`
+	Settings struct {
+		GameModeID string `json:"gameModeId"`
+	} `json:"settings"`
 }
 
-func buildGameMeta(gameState json.RawMessage) string {
-	if len(gameState) == 0 {
-		return "_No game state available_"
-	}
+func tableCell(text string) string {
+	text = strings.Join(strings.Fields(text), " ")
+	return strings.NewReplacer("|", "&#124;", "[", "&#91;", "]", "&#93;", "\\", "&#92;", "`", "&#96;").Replace(html.EscapeString(text))
+}
 
-	var game struct {
-		ID               string  `json:"id"`
-		Status           string  `json:"status"`
-		CurrentPhase     string  `json:"currentPhase"`
-		Generation       int     `json:"generation"`
-		CurrentTurn      *string `json:"currentTurn"`
-		GlobalParameters struct {
-			Temperature int `json:"temperature"`
-			Oxygen      int `json:"oxygen"`
-			Oceans      int `json:"oceans"`
-			MaxOceans   int `json:"maxOceans"`
-			Venus       int `json:"venus"`
-		} `json:"globalParameters"`
-		Settings struct {
-			MaxPlayers int      `json:"maxPlayers"`
-			GameModeID string   `json:"gameModeId"`
-			Features   []string `json:"features"`
-		} `json:"settings"`
-		CurrentPlayer *struct {
-			ID              string `json:"id"`
-			Name            string `json:"name"`
-			TerraformRating int    `json:"terraformRating"`
-			Corporation     *struct {
-				Name string `json:"name"`
-			} `json:"corporation"`
-			Resources struct {
-				Credits  int `json:"credits"`
-				Steel    int `json:"steel"`
-				Titanium int `json:"titanium"`
-				Plants   int `json:"plants"`
-				Energy   int `json:"energy"`
-				Heat     int `json:"heat"`
-			} `json:"resources"`
-			Production struct {
-				Credits  int `json:"credits"`
-				Steel    int `json:"steel"`
-				Titanium int `json:"titanium"`
-				Plants   int `json:"plants"`
-				Energy   int `json:"energy"`
-				Heat     int `json:"heat"`
-			} `json:"production"`
-			PlayedCards []struct {
-				Name string `json:"name"`
-			} `json:"playedCards"`
-			Cards []struct{} `json:"cards"`
-		} `json:"currentPlayer"`
-		OtherPlayers []struct {
-			ID              string `json:"id"`
-			Name            string `json:"name"`
-			TerraformRating int    `json:"terraformRating"`
-			Corporation     *struct {
-				Name string `json:"name"`
-			} `json:"corporation"`
-			Resources struct {
-				Credits  int `json:"credits"`
-				Steel    int `json:"steel"`
-				Titanium int `json:"titanium"`
-				Plants   int `json:"plants"`
-				Energy   int `json:"energy"`
-				Heat     int `json:"heat"`
-			} `json:"resources"`
-			PlayedCards []struct {
-				Name string `json:"name"`
-			} `json:"playedCards"`
-			HandCardCount int `json:"handCardCount"`
-		} `json:"otherPlayers"`
-		Milestones []struct {
-			Name      string  `json:"name"`
-			ClaimedBy *string `json:"claimedBy"`
-		} `json:"milestones"`
-		Awards []struct {
-			Name     string  `json:"name"`
-			FundedBy *string `json:"fundedBy"`
-		} `json:"awards"`
-	}
-
-	if err := json.Unmarshal(gameState, &game); err != nil {
-		return "_Failed to parse game state_"
-	}
-
+func buildIssueBody(meta dto.MetaResponse, sub Submission, files []attachment, base string) string {
 	var b strings.Builder
-
-	b.WriteString("| Property | Value |\n")
-	b.WriteString("|----------|-------|\n")
-	b.WriteString("| Game ID | `" + game.ID + "` |\n")
-	b.WriteString("| Status | " + game.Status + " |\n")
-	b.WriteString("| Phase | " + game.CurrentPhase + " |\n")
-	b.WriteString("| Generation | " + strconv.Itoa(game.Generation) + " |\n")
-	b.WriteString("| Temperature | " + strconv.Itoa(game.GlobalParameters.Temperature) + "°C |\n")
-	b.WriteString("| Oxygen | " + strconv.Itoa(game.GlobalParameters.Oxygen) + "% |\n")
-	b.WriteString("| Oceans | " + strconv.Itoa(game.GlobalParameters.Oceans) + "/" + strconv.Itoa(game.GlobalParameters.MaxOceans) + " |\n")
-	b.WriteString("| Venus | " + strconv.Itoa(game.GlobalParameters.Venus) + "% |\n")
-
-	if game.Settings.GameModeID != "" {
-		b.WriteString("| Game mode | " + game.Settings.GameModeID + " (" + strings.Join(game.Settings.Features, ", ") + ")" + " |\n")
+	b.WriteString("| Open Mars version | Server |")
+	if sub.Author != "" {
+		b.WriteString(" Reported by |")
 	}
-
-	var claimedMilestones []string
-	for _, m := range game.Milestones {
-		if m.ClaimedBy != nil {
-			claimedMilestones = append(claimedMilestones, m.Name+" ("+*m.ClaimedBy+")")
-		}
+	b.WriteString("\n| --- | --- |")
+	if sub.Author != "" {
+		b.WriteString(" --- |")
 	}
-	if len(claimedMilestones) > 0 {
-		b.WriteString("| Milestones | " + strings.Join(claimedMilestones, ", ") + " |\n")
+	fmt.Fprintf(&b, "\n| %s | %s |", tableCell(meta.Version), tableCell(meta.Name))
+	if sub.Author != "" {
+		fmt.Fprintf(&b, " %s |", tableCell(sub.Author))
 	}
-
-	var fundedAwards []string
-	for _, a := range game.Awards {
-		if a.FundedBy != nil {
-			fundedAwards = append(fundedAwards, a.Name+" ("+*a.FundedBy+")")
-		}
-	}
-	if len(fundedAwards) > 0 {
-		b.WriteString("| Awards | " + strings.Join(fundedAwards, ", ") + " |\n")
-	}
-
-	b.WriteString("\n#### Players\n\n")
-
-	if game.CurrentPlayer != nil {
-		p := game.CurrentPlayer
-		corp := "None"
-		if p.Corporation != nil {
-			corp = p.Corporation.Name
-		}
-		b.WriteString("**" + p.Name + "** (reporting player)\n")
-		b.WriteString("- Corporation: " + corp + "\n")
-		b.WriteString("- TR: " + strconv.Itoa(p.TerraformRating) + "\n")
-		b.WriteString("- Credits: " + strconv.Itoa(p.Resources.Credits) +
-			", Steel: " + strconv.Itoa(p.Resources.Steel) +
-			", Titanium: " + strconv.Itoa(p.Resources.Titanium) +
-			", Plants: " + strconv.Itoa(p.Resources.Plants) +
-			", Energy: " + strconv.Itoa(p.Resources.Energy) +
-			", Heat: " + strconv.Itoa(p.Resources.Heat) + "\n")
-		b.WriteString("- Production: " +
-			strconv.Itoa(p.Production.Credits) + "M€, " +
-			strconv.Itoa(p.Production.Steel) + " steel, " +
-			strconv.Itoa(p.Production.Titanium) + " titanium, " +
-			strconv.Itoa(p.Production.Plants) + " plants, " +
-			strconv.Itoa(p.Production.Energy) + " energy, " +
-			strconv.Itoa(p.Production.Heat) + " heat\n")
-		b.WriteString("- Cards in hand: " + strconv.Itoa(len(p.Cards)) + "\n")
-		b.WriteString("- Cards played: " + strconv.Itoa(len(p.PlayedCards)) + "\n")
-		if len(p.PlayedCards) > 0 {
-			var cardNames []string
-			for _, c := range p.PlayedCards {
-				cardNames = append(cardNames, c.Name)
+	b.WriteString("\n\n### User description\n\n")
+	b.WriteString(sub.Description)
+	b.WriteString("\n")
+	if len(files) > 0 {
+		b.WriteString("\n### Private attachments\n\n")
+		for i, file := range files {
+			label := "Game state (JSON, gzip)"
+			if i < len(sub.Screenshots) {
+				label = "Screenshot " + strconv.Itoa(i+1)
 			}
-			b.WriteString("- Played: " + strings.Join(cardNames, ", ") + "\n")
+			fmt.Fprintf(&b, "- [%s](%s%s)\n", label, base, file.Path)
 		}
-		b.WriteString("\n")
 	}
-
-	for _, p := range game.OtherPlayers {
-		corp := "None"
-		if p.Corporation != nil {
-			corp = p.Corporation.Name
-		}
-		b.WriteString("**" + p.Name + "**\n")
-		b.WriteString("- Corporation: " + corp + "\n")
-		b.WriteString("- TR: " + strconv.Itoa(p.TerraformRating) + "\n")
-		b.WriteString("- Credits: " + strconv.Itoa(p.Resources.Credits) +
-			", Steel: " + strconv.Itoa(p.Resources.Steel) +
-			", Titanium: " + strconv.Itoa(p.Resources.Titanium) +
-			", Plants: " + strconv.Itoa(p.Resources.Plants) +
-			", Energy: " + strconv.Itoa(p.Resources.Energy) +
-			", Heat: " + strconv.Itoa(p.Resources.Heat) + "\n")
-		b.WriteString("- Cards in hand: " + strconv.Itoa(p.HandCardCount) + "\n")
-		b.WriteString("- Cards played: " + strconv.Itoa(len(p.PlayedCards)) + "\n")
-		if len(p.PlayedCards) > 0 {
-			var cardNames []string
-			for _, c := range p.PlayedCards {
-				cardNames = append(cardNames, c.Name)
-			}
-			b.WriteString("- Played: " + strings.Join(cardNames, ", ") + "\n")
-		}
-		b.WriteString("\n")
+	if g := sub.Game; g != nil {
+		b.WriteString("\n<details>\n<summary>Game details</summary>\n\n")
+		b.WriteString("| Generation | Phase | Status | Mode |\n| --- | --- | --- | --- |\n")
+		fmt.Fprintf(&b, "| %d | %s | %s | %s |\n", g.Generation, tableCell(strings.ReplaceAll(g.CurrentPhase, "_", " ")), tableCell(g.Status), tableCell(g.Settings.GameModeID))
+		p := g.GlobalParameters
+		b.WriteString("\n| Temperature | Oxygen | Oceans | Venus |\n| --- | --- | --- | --- |\n")
+		fmt.Fprintf(&b, "| %d°C | %d%% | %d/%d | %d%% |\n\n</details>\n", p.Temperature, p.Oxygen, p.Oceans, p.MaxOceans, p.Venus)
 	}
-
 	return b.String()
 }

@@ -1,7 +1,5 @@
 package dto
 
-import "encoding/json"
-
 // GameSetupDto contains settings selected before creating a lobby.
 type GameSetupDto struct {
 	GameModeID         string         `json:"gameModeId"`
@@ -100,13 +98,12 @@ type ListMilestonesAwardsResponse struct {
 	Awards     []MilestoneAwardItemDto `json:"awards" ts:"MilestoneAwardItemDto[]"`
 }
 
-// FeedbackRequest represents the request body for submitting feedback
+// FeedbackRequest is the JSON report field in a multipart feedback submission.
 type FeedbackRequest struct {
-	Title       string          `json:"title"`
-	Description string          `json:"description"`
-	Tags        []string        `json:"tags"`
-	Author      string          `json:"author,omitempty"`
-	GameState   json.RawMessage `json:"gameState,omitempty"`
+	Title       string   `json:"title"`
+	Description string   `json:"description"`
+	Tags        []string `json:"tags"`
+	Author      string   `json:"author,omitempty"`
 }
 
 // FeedbackDto represents a feedback submission's current state

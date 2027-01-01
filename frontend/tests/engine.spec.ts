@@ -8,6 +8,7 @@ import {
   type BrowserContextOptions,
 } from "@playwright/test";
 import path from "node:path";
+import { gunzipSync } from "node:zlib";
 import sharp from "sharp";
 import { mkdir, writeFile } from "node:fs/promises";
 import type { SceneDiagnostics, CraterDiagnostics } from "../src/engine/diagnostics";
@@ -5273,9 +5274,12 @@ test("reports an issue from the menu without attaching a game", async ({ page })
   await page.route("**/api/v1/bugs/status", (route) =>
     route.fulfill({ json: { available: true } }),
   );
-  let submitted: unknown;
-  await page.route("**/api/v1/bugs", (route) => {
-    submitted = route.request().postDataJSON();
+  let submitted: FormData | undefined;
+  await page.route("**/api/v1/bugs", async (route) => {
+    const req = route.request();
+    submitted = await new Response(new Uint8Array(req.postDataBuffer() ?? []), {
+      headers: { "content-type": req.headers()["content-type"] },
+    }).formData();
     return route.fulfill({ json: { report: { id: "local", status: "processing" } } });
   });
   await page.route("**/api/v1/bugs/local", (route) =>
@@ -5286,21 +5290,95 @@ test("reports an issue from the menu without attaching a game", async ({ page })
   await page.goto(`/?renderer=${backend()}`);
   await page.getByRole("button", { name: "Report issue" }).click({ timeout: 60_000 });
   const submit = page.getByRole("button", { name: "Submit report" });
-  await expect(submit).toBeDisabled();
   const title = page.getByLabel("Title", { exact: true });
+  const description = page.getByLabel("Description");
   await expect(title).toHaveJSProperty("validationMessage", "");
+  await expect(description).toHaveAttribute("aria-required", "true");
   await title.press("Enter");
-  expect(submitted).toBeUndefined();
+  await expect(title).toHaveAttribute("aria-invalid", "true");
+  await expect(description).toHaveAttribute("aria-invalid", "true");
   await page.getByRole("button", { name: "Bug", exact: true }).click();
   await title.fill(" Missing card ");
-  await page.getByLabel("Description").fill("After opening the card browser");
+  await expect(title).toHaveAttribute("aria-invalid", "false");
+  await description.fill("  ");
+  const position = await submit.boundingBox();
   await submit.click();
+  await expect(description).toBeFocused();
+  await expect(description).toHaveCSS("border-color", "rgb(248, 113, 113)");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  expect(await submit.boundingBox()).toEqual(position);
+  expect(submitted).toBeUndefined();
+  await description.fill("After opening the card browser");
+  await expect(description).toHaveAttribute("aria-invalid", "false");
+  const files = page.getByLabel("Choose screenshots");
+  const png = await page.screenshot();
+  const screenshot = { name: "board.png", mimeType: "image/png", buffer: png };
+  await files.setInputFiles({ ...screenshot, buffer: Buffer.alloc(3 * 1024 * 1024 + 1) });
+  await expect(page.getByRole("alert")).toContainText("3 MiB");
+  await files.setInputFiles([screenshot, screenshot, screenshot, screenshot]);
+  await expect(page.getByRole("alert")).toContainText("3 screenshots");
+  await files.setInputFiles(screenshot);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await page.getByRole("button", { name: "Remove screenshot 1" }).click();
+  await expect(page.getByAltText("Screenshot 1")).toHaveCount(0);
+  await description.evaluate((input, base64) => {
+    const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+    const clipboardData = new DataTransfer();
+    clipboardData.items.add(new File([bytes], "pasted.png", { type: "image/png" }));
+    input.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, clipboardData }));
+  }, png.toString("base64"));
+  await expect(page.getByAltText("Screenshot 1")).toBeVisible();
+  await submit.click();
+  await expect(submit).toHaveAttribute("aria-busy", "true");
+  await expect(description).toHaveValue("After opening the card browser");
   await expect(page.getByText("Report submitted")).toBeVisible();
-  expect(submitted).toEqual({
+  expect(submitted?.has("gameState")).toBe(false);
+  const image = submitted?.get("screenshot") as File;
+  expect(Buffer.from(await image.arrayBuffer())).toEqual(png);
+  expect(JSON.parse(String(submitted?.get("report")))).toEqual({
     title: "Missing card",
     description: "After opening the card browser",
     tags: ["bug"],
   });
   await page.keyboard.press("Escape");
   await expect(page.getByText("Report submitted")).toBeHidden();
+});
+
+test("attaches a gzipped player view to an in-game issue", async ({ page }) => {
+  test.skip(!process.env.E2E_BACKEND || !test.info().project.name.startsWith("engine"));
+  test.setTimeout(120_000);
+  await page.route("**/api/v1/bugs/status", (route) =>
+    route.fulfill({ json: { available: true } }),
+  );
+  await page.route("**/api/v1/bugs", (route) =>
+    route.fulfill({
+      json: { report: { id: "local", status: "completed", statusMessage: "Report submitted" } },
+    }),
+  );
+  await page.goto(`/create?renderer=${backend()}`);
+  await page.getByLabel("Your name", { exact: true }).fill("Alex");
+  await page.getByRole("button", { name: "Game options", exact: true }).click();
+  await page.getByLabel("Players", { exact: true }).fill("1");
+  await page.getByRole("button", { name: "Create lobby" }).click();
+  const start = page.getByRole("button", { name: "Start game", exact: true });
+  await start.click();
+  await expect(start).toBeHidden();
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("toggle-feedback-window")));
+  const form = page.getByRole("dialog", { name: "Feedback", exact: true });
+  await expect(form.getByRole("checkbox", { name: /Include game state/ })).toBeChecked();
+  await form.getByLabel("Title", { exact: true }).fill("Missing card");
+  await form.getByLabel("Description").fill("My starting hand is empty");
+  const sent = page.waitForRequest("**/api/v1/bugs", { timeout: 80_000 });
+  await form.getByRole("button", { name: "Submit", exact: true }).click({ timeout: 80_000 });
+  const req = await sent;
+  const data = await new Response(new Uint8Array(req.postDataBuffer() ?? []), {
+    headers: { "content-type": req.headers()["content-type"] },
+  }).formData();
+  const state = data.get("gameState") as File;
+  expect(state.name).toBe("game-state.json.gz");
+  const view = JSON.parse(gunzipSync(new Uint8Array(await state.arrayBuffer())).toString());
+  expect(view.currentPlayer.name).toBe("Alex");
+  expect(view.board).toBeDefined();
+  expect(view.chatMessages).toBeUndefined();
+  expect(data.has("screenshot")).toBe(false);
 });

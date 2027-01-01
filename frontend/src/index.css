@@ -1266,6 +1266,9 @@ code {
   .game-input:focus {
     border-color: #8aa7ed;
   }
+  .game-input[aria-invalid="true"] {
+    border-color: #f87171;
+  }
   :root {
     --menu-edge: 30px;
     --menu-footer-edge: 16px;
@@ -1355,6 +1358,9 @@ code {
     display: flex;
     flex-direction: column;
     max-height: calc(100dvh - 100px);
+  }
+  .menu-modal-panel:has(.feedback-content-area) {
+    max-height: calc(100dvh - 32px);
   }
   :root[data-layout="compact"] .lobby-player-list .player-chip {
     font-size: 11px;

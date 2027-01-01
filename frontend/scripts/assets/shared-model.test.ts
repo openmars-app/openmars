@@ -1,8 +1,15 @@
-import { expect, test } from "bun:test";
+import { beforeAll, expect, test } from "bun:test";
 import { Document, NodeIO } from "@gltf-transform/core";
 import { KHRMaterialsEmissiveStrength } from "@gltf-transform/extensions";
+import path from "node:path";
 import sharp from "sharp";
+import { prepareAssetTool } from "./environment.ts";
 import { prepareSharedModel } from "./shared-model.ts";
+
+// This suite can run first, before the pipeline tests have built the Rust tool.
+beforeAll(async () => {
+  await prepareAssetTool(path.resolve(import.meta.dirname, "../../.."));
+}, 300_000);
 
 async function fixture() {
   const doc = new Document();
