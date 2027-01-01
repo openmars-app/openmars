@@ -144,8 +144,3 @@ release tag:
     {{ just_executable() }} changelog-check "$tag"
     git tag -a "$tag" -m "Open Mars $tag"
     git push origin "$tag"
-
-[group('deploy')]
-[doc('Build and deploy to the Raspberry Pi (see scripts/deploy-pi.sh)')]
-deploy-pi:
-    ./scripts/deploy-pi.sh

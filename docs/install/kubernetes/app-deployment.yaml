@@ -1,21 +1,22 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: openmars
+  name: openmars-api
   labels:
     app.kubernetes.io/name: openmars
-    app.kubernetes.io/component: app
+    app.kubernetes.io/component: api
     app.kubernetes.io/part-of: openmars
 spec:
   replicas: 1
   selector:
     matchLabels:
       app.kubernetes.io/name: openmars
+      app.kubernetes.io/component: api
   template:
     metadata:
       labels:
         app.kubernetes.io/name: openmars
-        app.kubernetes.io/component: app
+        app.kubernetes.io/component: api
         app.kubernetes.io/part-of: openmars
     spec:
       imagePullSecrets:
@@ -28,8 +29,8 @@ spec:
               - key: private-key
                 path: private-key.pem
       containers:
-        - name: openmars
-          image: ghcr.io/openmars-app/openmars:latest
+        - name: api
+          image: ghcr.io/openmars-app/openmars/api:latest
           ports:
             - containerPort: 3001
               name: http

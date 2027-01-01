@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openmars-web
+  labels:
+    app.kubernetes.io/name: openmars
+    app.kubernetes.io/component: web
+    app.kubernetes.io/part-of: openmars
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: openmars
+      app.kubernetes.io/component: web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: openmars
+        app.kubernetes.io/component: web
+        app.kubernetes.io/part-of: openmars
+    spec:
+      containers:
+        - name: web
+          image: ghcr.io/openmars-app/openmars/web:latest
+          ports:
+            - containerPort: 3000
+              name: http

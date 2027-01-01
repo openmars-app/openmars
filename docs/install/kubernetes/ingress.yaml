@@ -22,6 +22,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: openmars
+                name: openmars-web
                 port:
-                  number: 3001
+                  number: 3000

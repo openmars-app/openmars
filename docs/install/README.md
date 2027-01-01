@@ -1,16 +1,20 @@
 # Deploying Open Mars
 
-One container, a reverse proxy in front. That's it.
+Two services, one origin:
+
+- `web` serves the built frontend and proxies API/WebSocket traffic.
+- `api` runs game state, authoritative rules, HTTP API, and WebSockets.
 
 ## The container
 
-`ghcr.io/openmars-app/openmars` is one Go server on port 3001. It runs the game logic and the bug report API, holds the WebSocket connections, and serves the React app. Everything is on one origin, so there's nothing to point the frontend at.
+`ghcr.io/openmars-app/openmars/api` is the Go game server on port 3001. `ghcr.io/openmars-app/openmars/web` serves the React app on port 3000 and proxies `/api` and `/ws` to the API over its Docker network. Both images are exposed through the web service on one origin.
 
-The image is built from the repo root with the root `Dockerfile`.
+The images are built from the repo root with `backend/Dockerfile` and `frontend/Dockerfile`.
 
 ## Reverse proxy
 
-Send every path for your hostname to the container on port 3001. TLS usually ends at the proxy.
+Send every path for your hostname to the web container on port 3000. TLS usually ends at the proxy. Keep port 3001 internal.
+The web image expects the API service to listen on its fixed internal port 3001.
 
 WebSocket connections (`/ws`) stay open for the duration of a game, so set proxy read/send timeouts to something high (3600s works). If your proxy drops idle connections after 60 seconds, players will get disconnected constantly.
 
@@ -19,8 +23,6 @@ WebSocket connections (`/ws`) stay open for the duration of a game, so set proxy
 | Variable | Required | Default | What it does |
 |----------|----------|---------|--------------|
 | `OPENMARS_LOG_LEVEL` | No | `info` | Log verbosity. Options: `debug`, `info`, `warn`, `error` |
-| `OPENMARS_ADDR` | No | `:3001` | Address the server listens on, e.g. `:3000` |
-| `OPENMARS_WEB_DIR` | No | `web` | Directory with the built frontend, relative to the working directory. The image has it at `/app/web`. When the directory is missing, only the API is served |
 | `OPENMARS_SERVER_ALIAS` | No | `local` | This server's permanent id on a gateway that fronts several servers (lowercase a-z, 0-9, -). It appears in shared links |
 | `OPENMARS_SERVER_NAME` | No | the alias | Display name on that gateway, e.g. `EU 1` |
 
