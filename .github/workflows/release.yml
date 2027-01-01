@@ -208,9 +208,11 @@ jobs:
       - name: Trigger Dokploy redeploy
         env:
           DOKPLOY_WEBHOOK_URL: ${{ secrets.DOKPLOY_OPENMARS_WEBHOOK_URL }}
+          DOKPLOY_SOURCE_BRANCH: ${{ vars.DOKPLOY_SOURCE_BRANCH || 'main' }}
         run: |
           test -n "$DOKPLOY_WEBHOOK_URL"
           curl --fail-with-body --retry 3 \
             --header "Content-Type: application/json" \
-            --data '{"source":"github-release"}' \
+            --header "X-GitHub-Event: push" \
+            --data "{\"ref\":\"refs/heads/$DOKPLOY_SOURCE_BRANCH\",\"commits\":[]}" \
             "$DOKPLOY_WEBHOOK_URL"
