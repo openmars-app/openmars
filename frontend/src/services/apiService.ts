@@ -5,6 +5,7 @@ import {
   GameModeDto,
   GameSetupDto,
   FeedbackDto,
+  FeedbackRequest,
   FeedbackResponse,
   CreateGameResponse,
   GameDto,
@@ -317,22 +318,33 @@ export class ApiService {
     }
   }
 
-  async submitFeedback(request: {
-    title: string;
-    description: string;
-    tags: string[];
-    author?: string;
-    gameState?: GameDto;
-  }): Promise<FeedbackDto> {
-    try {
-      const response = await fetch(`${this.baseUrl}/bugs`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(request),
-      });
+  async submitFeedback(
+    report: FeedbackRequest,
+    screenshots: File[],
+    gameState: GameDto | null,
+  ): Promise<FeedbackDto> {
+    const body = new FormData();
+    body.append("report", JSON.stringify(report));
+    for (const file of screenshots) {
+      body.append("screenshot", file, "screenshot");
+    }
+    if (gameState && !gameState.isSpectator) {
+      const snapshot = new Blob([JSON.stringify({ ...gameState, chatMessages: undefined })]);
+      if (snapshot.size > 8 * 1024 * 1024) {
+        throw new Error("Game state exceeds 8 MiB. Uncheck Include game state to send without it.");
+      }
+      const stream = snapshot.stream().pipeThrough(new CompressionStream("gzip"));
+      const gzip = await new Response(stream).blob();
+      if (gzip.size > 2 * 1024 * 1024) {
+        throw new Error(
+          "Compressed game state exceeds 2 MiB. Uncheck Include game state to send without it.",
+        );
+      }
+      body.append("gameState", gzip, "game-state.json.gz");
+    }
 
+    try {
+      const response = await fetch(`${this.baseUrl}/bugs`, { method: "POST", body });
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(
