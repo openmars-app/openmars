@@ -2,6 +2,8 @@
 
 One container, a reverse proxy in front. That's it.
 
+The production Compose definition is versioned at `deploy/docker-compose.yml`.
+
 ## The container
 
 `ghcr.io/openmars-app/openmars` is one Go server on port 3001. It runs the game logic and the bug report API, holds the WebSocket connections, and serves the React app. Everything is on one origin, so there's nothing to point the frontend at.

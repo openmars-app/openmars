@@ -10,7 +10,8 @@ on:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
 
 env:
-  REGISTRY: ghcr.io
+  APP_REGISTRY_HOST: ${{ vars.CONTAINER_REGISTRY_HOST || 'ghcr.io' }}
+  APP_IMAGE: ${{ vars.CONTAINER_IMAGE_PREFIX || github.repository }}
   GO_VERSION: '1.27.2'
 
 jobs:
@@ -71,21 +72,13 @@ jobs:
       matrix:
         include:
           - name: app
-            suffix: ''
-            context: .
             file: ./Dockerfile
-            lfs: true
-          - name: proxy
-            suffix: -proxy
-            context: .
-            file: ./proxy/Dockerfile
-            lfs: true
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-          lfs: ${{ matrix.lfs }}
+          lfs: true
 
       - name: Compute build version
         id: version
@@ -103,10 +96,11 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6.2.0
         with:
-          images: ${{ env.REGISTRY }}/${{ github.repository }}${{ matrix.suffix }}
+          images: ${{ env.APP_REGISTRY_HOST }}/${{ env.APP_IMAGE }}
           tags: |
             type=ref,event=tag
             type=raw,value=latest
+            type=sha,format=long
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4.4.0
@@ -128,14 +122,14 @@ jobs:
       - name: Log in to Container Registry
         uses: docker/login-action@v4.6.0
         with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          registry: ${{ env.APP_REGISTRY_HOST }}
+          username: ${{ vars.CONTAINER_REGISTRY_USERNAME || github.actor }}
+          password: ${{ secrets.CONTAINER_REGISTRY_PASSWORD || secrets.GITHUB_TOKEN }}
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v7.4.0
         with:
-          context: ${{ matrix.context }}
+          context: .
           file: ${{ matrix.file }}
           platforms: linux/amd64,linux/arm64
           push: true
@@ -145,5 +139,78 @@ jobs:
             BUILD_VERSION=${{ steps.version.outputs.build_version }}
           # A registry cache is shared across release tags. GitHub's cache is
           # ref-scoped, so one release tag cannot restore another tag's cache.
-          cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ github.repository }}${{ matrix.suffix }}:buildcache
-          cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ github.repository }}${{ matrix.suffix }}:buildcache,mode=max
+          cache-from: type=registry,ref=${{ env.APP_REGISTRY_HOST }}/${{ env.APP_IMAGE }}:buildcache
+          cache-to: type=registry,ref=${{ env.APP_REGISTRY_HOST }}/${{ env.APP_IMAGE }}:buildcache,mode=max
+
+  build-and-push-gateway:
+    name: Build & Push gateway image
+    needs: changelog
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          lfs: true
+
+      - name: Derive image metadata
+        id: meta
+        uses: docker/metadata-action@v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository }}-proxy
+          tags: |
+            type=ref,event=tag
+            type=raw,value=latest
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4.4.0
+        with:
+          image: mirror.gcr.io/tonistiigi/binfmt:latest
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          file: ./proxy/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository }}-proxy:buildcache
+          cache-to: type=registry,ref=ghcr.io/${{ github.repository }}-proxy:buildcache,mode=max
+
+  deploy-node:
+    name: Redeploy game node
+    if: vars.AUTO_DEPLOY_NODE == 'true'
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Dokploy redeploy
+        env:
+          DOKPLOY_WEBHOOK_URL: ${{ secrets.DOKPLOY_OPENMARS_WEBHOOK_URL }}
+          DOKPLOY_SOURCE_BRANCH: ${{ vars.DOKPLOY_SOURCE_BRANCH || 'main' }}
+        run: |
+          test -n "$DOKPLOY_WEBHOOK_URL"
+          curl --fail-with-body --retry 3 \
+            --header "Content-Type: application/json" \
+            --header "X-GitHub-Event: push" \
+            --data "{\"ref\":\"refs/heads/$DOKPLOY_SOURCE_BRANCH\",\"commits\":[]}" \
+            "$DOKPLOY_WEBHOOK_URL"

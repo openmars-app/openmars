@@ -1,0 +1,40 @@
+services:
+  app:
+    image: ${OPENMARS_IMAGE:-ghcr.io/openmars-app/openmars}:${OPENMARS_VERSION:-latest}
+    pull_policy: always
+    container_name: openmars-app
+    restart: unless-stopped
+    environment:
+      - OPENMARS_LOG_LEVEL=${OPENMARS_LOG_LEVEL:-info}
+      - OPENMARS_SERVER_ALIAS=${OPENMARS_SERVER_ALIAS:-local}
+      - OPENMARS_SERVER_NAME=${OPENMARS_SERVER_NAME:-}
+      - OPENMARS_ADDR=:3000
+      - GITHUB_APP_ID=${GITHUB_APP_ID:-}
+      - GITHUB_INSTALLATION_ID=${GITHUB_INSTALLATION_ID:-}
+      - GITHUB_PRIVATE_KEY_PATH=/etc/secrets/github/private-key.pem
+      - GITHUB_REPO_OWNER=${GITHUB_REPO_OWNER:-openmars-app}
+      - GITHUB_REPO_NAME=${GITHUB_REPO_NAME:-openmars}
+      - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN:-}
+    volumes:
+      - ${GITHUB_PRIVATE_KEY_FILE:-/dev/null}:/etc/secrets/github/private-key.pem:ro
+    networks:
+      openmars-network:
+        aliases:
+          - frontend
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: openmars-cloudflared
+    restart: unless-stopped
+    command: tunnel run
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN}
+    depends_on:
+      - app
+    networks:
+      - openmars-network
+
+networks:
+  openmars-network:
+    driver: bridge
+    name: openmars-network
