@@ -1016,6 +1016,9 @@ func (s *botSession) AfterAction() {
 	s.lastActionAt = time.Now()
 	s.actionCount++
 	s.mu.Unlock()
+	if g, err := s.bc.gameRepo.Get(s.ctx, s.gameID); err == nil {
+		g.RecordMove(false)
+	}
 	s.bc.broadcaster.BroadcastGameState(s.gameID, nil)
 }
 

@@ -67,21 +67,19 @@ func (ds *DataStore) ListGames(status *shared.GameStatus) ([]*GameState, error) 
 	txn := ds.db.Txn(false)
 	defer txn.Abort()
 
-	var it memdb.ResultIterator
-	var err error
-
-	if status != nil {
-		it, err = txn.Get("games", "status", *status)
-	} else {
-		it, err = txn.Get("games", "id")
-	}
+	// GameState is mutated in place. Indexing mutable status leaves old
+	// entries pointing at the game even after it has been deleted.
+	it, err := txn.Get("games", "id")
 	if err != nil {
 		return nil, fmt.Errorf("failed to list games: %w", err)
 	}
 
 	var games []*GameState
 	for obj := it.Next(); obj != nil; obj = it.Next() {
-		games = append(games, obj.(*GameState))
+		state := obj.(*GameState)
+		if status == nil || state.Status == *status {
+			games = append(games, state)
+		}
 	}
 	return games, nil
 }
@@ -167,7 +165,7 @@ func (ds *DataStore) enrichEntry(gameID string, seq int64) {
 		return
 	}
 	original, ok := raw.(*GameStateHistoryEntry)
-	if !ok {
+	if !ok || original != entry {
 		return
 	}
 
@@ -305,17 +303,33 @@ func (t *Txn) InsertGame(state *GameState) error {
 	return nil
 }
 
-func (t *Txn) DeleteGame(gameID string) error {
-	raw, err := t.txn.First("games", "id", gameID)
+// DeleteGame retires a game and its audit data in one transaction. Unlike a
+// restart, permanent removal also releases the sequence counter.
+func (ds *DataStore) DeleteGame(gameID string) error {
+	txn := ds.db.Txn(true)
+	defer txn.Abort()
+	raw, err := txn.First("games", "id", gameID)
 	if err != nil {
 		return fmt.Errorf("failed to find game %s for deletion: %w", gameID, err)
 	}
 	if raw == nil {
 		return fmt.Errorf("game %s not found", gameID)
 	}
-	if err := t.txn.Delete("games", raw); err != nil {
+	if err := txn.Delete("games", raw); err != nil {
 		return fmt.Errorf("failed to delete game %s: %w", gameID, err)
 	}
+	if _, err := txn.DeleteAll("game_history", "game_id", gameID); err != nil {
+		return fmt.Errorf("failed to delete game history for %s: %w", gameID, err)
+	}
+	for _, table := range []string{"snapshots", "difflogs"} {
+		if _, err := txn.DeleteAll(table, "id", gameID); err != nil {
+			return fmt.Errorf("failed to delete %s for %s: %w", table, gameID, err)
+		}
+	}
+	txn.Commit()
+	ds.historySeqMu.Lock()
+	delete(ds.historySequence, gameID)
+	ds.historySeqMu.Unlock()
 	return nil
 }
 

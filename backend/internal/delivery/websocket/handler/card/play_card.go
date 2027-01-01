@@ -21,7 +21,7 @@ type PlayCardHandler struct {
 
 // Broadcaster interface for explicit broadcasting
 type Broadcaster interface {
-	BroadcastGameState(gameID string, playerIDs []string)
+	GameplayCommitted(gameID string)
 }
 
 // NewPlayCardHandler creates a new play card handler
@@ -133,7 +133,7 @@ func (h *PlayCardHandler) HandleMessage(ctx context.Context, connection *core.Co
 
 	log.Debug("Play card completed")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 	log.Debug("Broadcasted game state to all players")
 
 }

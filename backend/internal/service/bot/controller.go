@@ -426,6 +426,7 @@ func (bc *BotController) StopAllBotsForGame(gameID string) {
 	bc.mu.Lock()
 	sessions := bc.sessions[gameID]
 	delete(bc.sessions, gameID)
+	delete(bc.leaving, gameID)
 	bc.mu.Unlock()
 	for _, s := range sessions {
 		s.stop()

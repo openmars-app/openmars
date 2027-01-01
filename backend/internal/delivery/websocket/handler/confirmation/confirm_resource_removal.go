@@ -74,6 +74,6 @@ func (h *ConfirmResourceRemovalHandler) HandleMessage(ctx context.Context, conne
 
 	log.Debug("Resource removal confirmed")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 
 }

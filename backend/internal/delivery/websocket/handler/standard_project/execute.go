@@ -15,7 +15,7 @@ import (
 
 // Broadcaster interface for explicit broadcasting
 type Broadcaster interface {
-	BroadcastGameState(gameID string, playerIDs []string)
+	GameplayCommitted(gameID string)
 }
 
 // ExecuteHandler handles all standard project requests via a single unified handler
@@ -79,7 +79,7 @@ func (h *ExecuteHandler) HandleMessage(ctx context.Context, connection *core.Con
 
 	log.Debug("Standard project executed")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 
 }
 

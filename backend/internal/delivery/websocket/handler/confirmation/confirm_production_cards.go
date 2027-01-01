@@ -88,7 +88,7 @@ func (h *ConfirmProductionCardsHandler) HandleMessage(ctx context.Context, conne
 
 	log.Debug("Production cards confirmed")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 	log.Debug("Broadcasted game state to all players")
 
 }

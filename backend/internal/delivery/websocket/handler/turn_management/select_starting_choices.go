@@ -14,6 +14,7 @@ import (
 
 // Broadcaster interface for explicit broadcasting
 type Broadcaster interface {
+	GameplayCommitted(gameID string)
 	BroadcastGameState(gameID string, playerIDs []string)
 }
 
@@ -109,6 +110,6 @@ func (h *SelectStartingChoicesHandler) HandleMessage(ctx context.Context, connec
 
 	log.Debug("Starting choices selected")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 
 }

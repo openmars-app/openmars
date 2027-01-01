@@ -62,6 +62,6 @@ func (h *ConfirmColonyResourceHandler) HandleMessage(ctx context.Context, connec
 
 	log.Debug("Colony resource placement confirmed")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 
 }

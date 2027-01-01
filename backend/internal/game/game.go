@@ -24,6 +24,7 @@ import (
 )
 
 type Game struct {
+	activity                sessionActivity
 	modeBehaviorsRegistered bool
 	resumeLobby             *ResumeLobby
 	mu                      sync.RWMutex
@@ -732,6 +733,9 @@ func (g *Game) UpdateStatus(ctx context.Context, newStatus shared.GameStatus) er
 		s.UpdatedAt = time.Now()
 	})
 
+	if oldStatus != newStatus && newStatus == shared.GameStatusCompleted && g.activity.monitor != nil {
+		g.activity.completedAt = g.activity.monitor.now()
+	}
 	if g.eventBus != nil && oldStatus != newStatus {
 		events.Publish(g.eventBus, events.GameStatusChangedEvent{
 			GameID:    g.id,

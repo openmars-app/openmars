@@ -70,7 +70,7 @@ func (h *ConfirmSellPatentsHandler) HandleMessage(ctx context.Context, connectio
 
 	log.Debug("Sell patents confirmed")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 	log.Debug("Broadcasted game state to all players")
 
 }

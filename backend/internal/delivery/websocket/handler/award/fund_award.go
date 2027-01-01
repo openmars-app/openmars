@@ -14,7 +14,7 @@ import (
 
 // Broadcaster defines the interface for broadcasting game state
 type Broadcaster interface {
-	BroadcastGameState(gameID string, playerIDs []string)
+	GameplayCommitted(gameID string)
 }
 
 // FundAwardHandler handles fund award requests
@@ -96,7 +96,7 @@ func (h *FundAwardHandler) HandleMessage(ctx context.Context, connection *core.C
 	log.Debug("Fund award completed",
 		slog.String("award_type", payload.AwardType))
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 	log.Debug("Broadcasted game state to all players")
 
 }

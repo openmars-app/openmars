@@ -21,6 +21,7 @@ type ConfirmCardDrawHandler struct {
 
 // Broadcaster interface for explicit broadcasting
 type Broadcaster interface {
+	GameplayCommitted(gameID string)
 	BroadcastGameState(gameID string, playerIDs []string)
 }
 
@@ -110,7 +111,7 @@ func (h *ConfirmCardDrawHandler) HandleMessage(ctx context.Context, connection *
 
 	log.Debug("Card draw confirmed")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 	log.Debug("Broadcasted game state to all players")
 
 }

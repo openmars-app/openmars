@@ -208,6 +208,7 @@ func (a *StartGameAction) Execute(ctx context.Context, gameID string, playerID s
 		}
 	}
 
+	g.RecordMove(true)
 	log.Info("Game started")
 	return nil
 }

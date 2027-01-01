@@ -60,7 +60,7 @@ func (h *ConvertPlantsHandler) HandleMessage(ctx context.Context, connection *co
 
 	log.Debug("Plant conversion completed")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 	log.Debug("Broadcasted game state to all players")
 
 }

@@ -119,6 +119,13 @@ func TestHTTP_AnonymousGameViewsRevealNoPrivateCards(t *testing.T) {
 	for _, path := range []string{"/api/v1/games", "/api/v1/games/" + game.ID} {
 		var raw map[string]any
 		srv.Request(t, http.MethodGet, path, nil, &raw)
+		if path == "/api/v1/games" {
+			for _, field := range []string{"board", "chatMessages", "currentPlayer", "otherPlayers", "pendingTileSelection", "hasClaudeOAuthToken"} {
+				if strings.Contains(mustJSON(raw), `"`+field+`":`) {
+					t.Fatalf("public listing includes %s", field)
+				}
+			}
+		}
 		if body := mustJSON(raw); strings.Contains(body, `"`+secret+`"`) {
 			t.Fatalf("GET %s without a player reveals alice's hand", path)
 		}
@@ -245,4 +252,13 @@ func TestHTTP_SaveLoadAndResumeThroughProductionWiring(t *testing.T) {
 	host.Send(t, dto.MessageTypeResumeGame, map[string]any{"gameId": imported.GameID})
 	host.AwaitState(t, "resumed game", func(g dto.GameDto) bool { return g.ResumeLobby == nil && g.CurrentPlayer.ID == aliceID })
 	guest.AwaitState(t, "resumed guest", func(g dto.GameDto) bool { return g.ResumeLobby == nil && g.CurrentPlayer.ID == bobID })
+
+	var games dto.ListGamesResponse
+	srv.Request(t, http.MethodGet, "/api/v1/games", nil, &games)
+	for _, g := range games.Games {
+		if g.ID == imported.GameID && g.ResumeLobby == nil && g.Activity == "live" && g.LastActivityAt > 0 {
+			return
+		}
+	}
+	t.Fatal("resumed game should appear as live with a fresh activity clock")
 }

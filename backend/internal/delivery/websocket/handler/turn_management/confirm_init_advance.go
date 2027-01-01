@@ -49,6 +49,6 @@ func (h *ConfirmInitAdvanceHandler) HandleMessage(ctx context.Context, connectio
 
 	log.Debug("Init advance completed")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 
 }

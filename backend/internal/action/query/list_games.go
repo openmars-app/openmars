@@ -2,40 +2,36 @@ package query
 
 import (
 	"context"
-	"log/slog"
 
 	"openmars/internal/game"
 	"openmars/internal/game/shared"
 )
 
-// ListGamesAction handles querying all games
+// ListGamesAction reads the roster and activity on the same serialized path as moves.
 type ListGamesAction struct {
 	gameRepo game.GameRepository
-	logger   *slog.Logger
+	do       func(context.Context, func()) error
 }
 
-// NewListGamesAction creates a new list games query action
-func NewListGamesAction(
-	gameRepo game.GameRepository,
-	logger *slog.Logger,
-) *ListGamesAction {
-	return &ListGamesAction{
-		gameRepo: gameRepo,
-		logger:   logger,
-	}
+func NewListGamesAction(repo game.GameRepository, do func(context.Context, func()) error) *ListGamesAction {
+	return &ListGamesAction{gameRepo: repo, do: do}
 }
 
-// Execute retrieves all games, optionally filtered by status
-func (a *ListGamesAction) Execute(ctx context.Context, status *shared.GameStatus) ([]*game.Game, error) {
-	log := a.logger
-	log.Debug("Querying all games")
-
-	games, err := a.gameRepo.List(ctx, status)
+// Execute visits live games on the hub. Only detached summaries may escape the callback.
+func (a *ListGamesAction) Execute(ctx context.Context, status *shared.GameStatus, visit func(*game.Game)) error {
+	var listErr error
+	err := a.do(ctx, func() {
+		games, err := a.gameRepo.List(ctx, status)
+		if err != nil {
+			listErr = err
+			return
+		}
+		for _, g := range games {
+			visit(g)
+		}
+	})
 	if err != nil {
-		log.Error("Failed to list games", slog.Any("error", err))
-		return nil, err
+		return err
 	}
-
-	log.Debug("Games query completed", slog.Int("count", len(games)))
-	return games, nil
+	return listErr
 }

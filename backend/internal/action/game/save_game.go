@@ -198,7 +198,6 @@ func (a *SaveGameAction) Import(ctx context.Context, prepared *PreparedGameImpor
 	defer func() {
 		if !registered {
 			_ = a.repo.Delete(context.Background(), newID)
-			_ = a.repo.DataStore().DeleteGameHistory(newID)
 			a.logs.DeleteLog(newID)
 		}
 	}()
@@ -334,6 +333,7 @@ func (a *SaveGameAction) Resume(ctx context.Context, gameID, requesterID string)
 		}
 	}
 	g.SetResumeLobby(nil)
+	g.RecordMove(true)
 	return nil
 }
 

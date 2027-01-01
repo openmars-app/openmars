@@ -5,6 +5,8 @@ import (
 
 	"openmars/internal/action/connection"
 	"openmars/internal/game"
+	"openmars/internal/game/datastore"
+	"openmars/internal/game/shared"
 	"openmars/test/testutil"
 )
 
@@ -38,10 +40,34 @@ func TestEndGame_HostCanEndActiveGame(t *testing.T) {
 	hostID := g.HostPlayerID()
 	gameID := g.ID()
 
-	err := action.Execute(ctx, gameID, hostID)
+	ds := repo.DataStore()
+	history, err := ds.GetGameHistory(gameID)
+	testutil.AssertNoError(t, err, "read initial history")
+	testutil.AssertTrue(t, len(history) > 0, "game has history")
+	txn := ds.BeginTxn()
+	defer txn.Abort()
+	testutil.AssertNoError(t, txn.InsertSnapshot(&datastore.GameSnapshot{GameID: gameID}), "store snapshot")
+	testutil.AssertNoError(t, txn.InsertDiffLog(&datastore.DiffLog{GameID: gameID}), "store diff log")
+	txn.Commit()
+
+	err = action.Execute(ctx, gameID, hostID)
 	testutil.AssertNoError(t, err, "Host should be able to end active game")
 
 	testutil.AssertFalse(t, repo.Exists(ctx, gameID), "Game should be deleted")
+	history, err = ds.GetGameHistory(gameID)
+	testutil.AssertNoError(t, err, "read deleted history")
+	testutil.AssertEqual(t, 0, len(history), "deleted game history")
+	lobby := shared.GameStatusLobby
+	lobbies, err := ds.ListGames(&lobby)
+	testutil.AssertNoError(t, err, "read status index")
+	testutil.AssertEqual(t, 0, len(lobbies), "deleted game status index")
+	check := ds.BeginTxn()
+	defer check.Abort()
+	snapshot, err := check.GetSnapshot(gameID)
+	testutil.AssertNoError(t, err, "read deleted snapshot")
+	log, err := check.GetDiffLog(gameID)
+	testutil.AssertNoError(t, err, "read deleted diff log")
+	testutil.AssertTrue(t, snapshot == nil && log == nil, "deleted game audit data")
 }
 
 // ============================================================================

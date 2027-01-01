@@ -49,6 +49,6 @@ func (h *ConfirmCardRevealHandler) HandleMessage(ctx context.Context, connection
 
 	log.Debug("Card reveal confirmed")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 
 }

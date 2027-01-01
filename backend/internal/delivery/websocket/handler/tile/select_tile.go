@@ -19,7 +19,7 @@ type SelectTileHandler struct {
 
 // Broadcaster interface for explicit broadcasting
 type Broadcaster interface {
-	BroadcastGameState(gameID string, playerIDs []string)
+	GameplayCommitted(gameID string)
 }
 
 // NewSelectTileHandler creates a new select tile handler
@@ -71,7 +71,7 @@ func (h *SelectTileHandler) HandleMessage(ctx context.Context, connection *core.
 
 	log.Debug("Tile selection completed")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 	log.Debug("Broadcasted game state to all players")
 
 }

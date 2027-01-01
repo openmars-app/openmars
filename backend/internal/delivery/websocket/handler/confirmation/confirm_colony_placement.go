@@ -63,7 +63,7 @@ func (h *ConfirmColonyPlacementHandler) HandleMessage(ctx context.Context, conne
 				connection.SendError(message.Type, err.Error())
 				return
 			}
-			h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+			h.broadcaster.GameplayCommitted(connection.GameID())
 			return
 		}
 	}
@@ -86,6 +86,6 @@ func (h *ConfirmColonyPlacementHandler) HandleMessage(ctx context.Context, conne
 
 	log.Debug("Colony placement confirmed")
 
-	h.broadcaster.BroadcastGameState(connection.GameID(), nil)
+	h.broadcaster.GameplayCommitted(connection.GameID())
 
 }

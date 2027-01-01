@@ -11,6 +11,7 @@ import (
 	gameaction "openmars/internal/action/game"
 	"openmars/internal/action/query"
 	"openmars/internal/delivery/dto"
+	"openmars/internal/game"
 	"openmars/internal/game/award"
 	"openmars/internal/game/cards"
 	"openmars/internal/game/milestone"
@@ -115,19 +116,15 @@ func (h *GameHandler) ListGames(w http.ResponseWriter, r *http.Request) {
 		statusFilter = &status
 	}
 
-	games, err := h.listGamesAction.Execute(ctx, statusFilter)
+	response := dto.ListGamesResponse{Games: []dto.GameSummaryDto{}}
+	err := h.listGamesAction.Execute(ctx, statusFilter, func(g *game.Game) {
+		response.Games = append(response.Games, dto.ToGameSummaryDto(g))
+	})
 	if err != nil {
 		log.Error("Failed to list games", slog.Any("error", err))
 		http.Error(w, "Failed to list games", http.StatusInternalServerError)
 		return
 	}
-
-	gameDtos := make([]dto.GameDto, len(games))
-	for i, game := range games {
-		gameDtos[i] = dto.ToGameDto(game, h.cardRegistry, "")
-	}
-
-	response := dto.ListGamesResponse{Games: gameDtos}
 
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(response); err != nil {
@@ -136,7 +133,7 @@ func (h *GameHandler) ListGames(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	log.Debug("Games listed", slog.Int("count", len(games)))
+	log.Debug("Games listed", slog.Int("count", len(response.Games)))
 }
 
 // CreateGame handles POST /api/v1/games
