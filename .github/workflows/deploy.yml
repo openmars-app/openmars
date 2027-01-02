@@ -11,7 +11,6 @@ on:
         type: choice
         options:
           - gateway
-          - pi
       version:
         description: Image version (latest or a release tag such as v7.0.1)
         required: true
@@ -50,34 +49,3 @@ jobs:
         run: |
           tar -C proxy/deploy -c Caddyfile gateway.env openmars-gateway.service \
             | ssh -o StrictHostKeyChecking=yes deploy@openmars.app "deploy $VERSION"
-
-  deploy-pi:
-    name: Deploy to Raspberry Pi
-    if: inputs.target == 'pi'
-    runs-on: ubuntu-latest
-    environment: raspberry-pi
-    steps:
-      - name: Validate version
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          [[ "$VERSION" =~ ^(latest|v[0-9]+\.[0-9]+\.[0-9]+)$ ]] || { echo "Invalid version: $VERSION"; exit 1; }
-
-      - name: Set up SSH
-        env:
-          SSH_KEY: ${{ secrets.PI_SSH_KEY }}
-          KNOWN_HOSTS: ${{ secrets.PI_KNOWN_HOSTS }}
-        run: |
-          install -d -m 700 ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-
-      # OPENMARS_VERSION takes effect once the Pi's compose file uses
-      # ${OPENMARS_VERSION:-latest} as its image tag
-      - name: Deploy
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          ssh -o StrictHostKeyChecking=yes mhm@ssh.mh-hemma.rackaracka.net \
-            "cd /home/mhm/openmars && export OPENMARS_VERSION=$VERSION && docker compose pull && docker compose up -d && docker image prune -f"

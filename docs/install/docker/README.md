@@ -11,19 +11,42 @@ docker build -t openmars .
 
 ## Running the game
 
-Minimal setup -- just the game, no bug reporting:
+The `docker-compose.yaml` in the repo root runs the published image, locally or on a server:
+
+```bash
+git clone https://github.com/openmars-app/openmars.git
+cd openmars
+cp .env.example .env
+docker compose up -d
+```
+
+To run an image you built yourself, without bug reporting:
 
 ```bash
 docker run -d --name openmars -p 3001:3001 openmars
 ```
 
-Or use the example compose file in this directory:
+Game is at `http://localhost:3001`. The same server answers the page, the API and the WebSocket.
+
+## Deploying with Dokploy
+
+Create a Compose service from this repo with the compose path `docker-compose.yaml`, and set every variable from `.env.example` in its environment. Inside the Compose network the app listens on port 3000, which is the port for a Dokploy domain or a Cloudflare tunnel (`http://frontend:3000`). For the tunnel, set `COMPOSE_PROFILES=cloudflare` and `TUNNEL_TOKEN`.
+
+Stop Dokploy from downloading the Git LFS art on every deploy (run once on the server):
 
 ```bash
-docker compose up -d
+docker service update --env-add GIT_LFS_SKIP_SMUDGE=1 dokploy
 ```
 
-Game is at `http://localhost:3001`. The same server answers the page, the API and the WebSocket.
+The Release workflow redeploys the service after each release when these are set on the GitHub repo:
+
+| Name | Kind | Value |
+|------|------|-------|
+| `AUTO_DEPLOY_NODE` | Variable | `true` |
+| `DOKPLOY_SOURCE_BRANCH` | Variable | The branch the Dokploy service uses |
+| `DOKPLOY_OPENMARS_WEBHOOK_URL` | Secret | The service's webhook URL, with Auto Deploy on |
+
+Each release shows up in Dokploy's deployments under its tag. To roll back, set `OPENMARS_IMAGE` to an older release tag and redeploy.
 
 ## Running with bug reporting
 

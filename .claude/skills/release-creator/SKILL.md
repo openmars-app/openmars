@@ -30,8 +30,8 @@ Tag messages carry no notes, only the subject `Open Mars vX.Y.Z`. `just release`
 5. **Draft both files** in the formats below. Show them to the user verbatim. Wait for approval. Never tag without approval.
 6. **Validate.** `just changelog-check vX.Y.Z`.
 7. **Open a PR.** On a new branch (never commit to `main`), commit `changelog/vX.Y.Z/`, run `just prepare-for-commit`, push the branch and open a PR. Follow the repo's PR rules.
-8. **Tag after the PR is merged.** `just release vX.Y.Z` on an up-to-date `main` checks both files, creates the annotated tag and pushes it. That push starts the Release workflow (images and a draft GitHub release), which is visible state, so ask the user before running it, or let them run it.
-9. **GitHub release.** The workflow creates it as a draft with the body built from both files. Publishing is a separate, explicit step for the user.
+8. **Tag after the PR is merged.** `just release vX.Y.Z` on an up-to-date `main` checks both files, creates the annotated tag and pushes it. That push starts the Release workflow (images, a published GitHub release and the game node redeploy), which is visible state, so ask the user before running it, or let them run it.
+9. **GitHub release.** The workflow publishes it once both images are pushed, with the body built from both files.
 
 ## Developer notes: CHANGELOG.md
 
@@ -127,5 +127,4 @@ Pick between servers like EU 1 and EU 2. Your choice is remembered.
 
 - It writes files under `changelog/` on a feature branch and opens a PR only after the user approves the drafts.
 - It does NOT run `just release` (which tags and pushes) without explicit user permission.
-- It does NOT publish a draft release without explicit user permission.
 - It does NOT amend, move, or delete existing tags.
